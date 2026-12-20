@@ -6,6 +6,7 @@ import (
   "reflect"
   "sort"
   "strings"
+  "unsafe"
 )
 
 // Many things have the following format
@@ -130,6 +131,12 @@ func GetObject(registry_name string, object interface{}) {
   field := object_val.Elem().FieldByName(cur_val.Elem().Type().Name())
   if !field.IsValid() {
     Error().Printf("Expected type %v to embed a %v", object_val.Elem().Type(), cur_val.Type())
+  }
+  // The embedded def types are unexported (e.g. *furnitureDef), and since Go
+  // 1.6 reflect refuses to Set unexported embedded fields, so write through an
+  // unrestricted view of the same field.
+  if !field.CanSet() {
+    field = reflect.NewAt(field.Type(), unsafe.Pointer(field.UnsafeAddr())).Elem()
   }
   field.Set(cur_val)
 }

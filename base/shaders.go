@@ -2,6 +2,7 @@ package base
 
 import (
   "fmt"
+  "runtime"
   "unsafe"
   "path/filepath"
   "io/ioutil"
@@ -104,7 +105,11 @@ func InitShaders() {
         vertex_id = uint32(gl.CreateShader(gl.VERTEX_SHADER))
         pointer := &vdata[0]
         length := int32(len(vdata))
+        // cgo forbids passing a Go pointer to an unpinned Go pointer.
+        var pin runtime.Pinner
+        pin.Pin(pointer)
         gl.ShaderSource(gl.Uint(vertex_id), 1, (**gl.Char)(unsafe.Pointer(&pointer)), (*gl.Int)(&length))
+        pin.Unpin()
         gl.CompileShader(gl.Uint(vertex_id))
         var param int32
         gl.GetShaderiv(gl.Uint(vertex_id), gl.COMPILE_STATUS, (*gl.Int)(&param))
@@ -120,7 +125,11 @@ func InitShaders() {
         fragment_id = uint32(gl.CreateShader(gl.FRAGMENT_SHADER))
         pointer := &fdata[0]
         length := int32(len(fdata))
+        // cgo forbids passing a Go pointer to an unpinned Go pointer.
+        var pin runtime.Pinner
+        pin.Pin(pointer)
         gl.ShaderSource(gl.Uint(fragment_id), 1, (**gl.Char)(unsafe.Pointer(&pointer)), (*gl.Int)(&length))
+        pin.Unpin()
         gl.CompileShader(gl.Uint(fragment_id))
         var param int32
         gl.GetShaderiv(gl.Uint(fragment_id), gl.COMPILE_STATUS, (*gl.Int)(&param))

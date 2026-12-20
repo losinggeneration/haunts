@@ -13,3 +13,8 @@ openme
 data/store
 *.fsb
 haunts.exe
+
+# Build output (datadir is resolved relative to the binary) and local workspace
+/data/bin/
+go.work
+go.work.sum

@@ -1,3 +1,19 @@
+BUILDING (Linux):
+The dependencies are checked out as sibling directories and tied together with a
+Go workspace one level up (not committed), e.g.:
+
+  haunts/          <- go.work lives here
+    haunts/ glop/ golua/ gogl/ opengl/ fmod/ mathgl/ memory/ cmwc/ ...
+
+  cd ..; go work init ./haunts ./GoLLRB ./cmwc ./fmod ./fsnotify ./glop ./gogl \
+      ./golua ./mathgl ./memory ./opengl ./stringz ./yedparse
+
+glop must be on its SDL linux branch (needs SDL 1.2 / sdl12-compat dev files),
+and FMOD Ex 4.40.05 shared libraries must be on the linker/loader path. The data
+directory is found relative to the binary, so build into data/bin:
+
+  go build -o data/bin/haunts . && ./data/bin/haunts
+
 NOTE: The repository contains everything you need *EXCEPT* sound.  To get the sound you should go to http://markleford.com/dock/haunts/build/ and grab the *.fsb file and add it to data/sound/.
 
 NOTE: All of the repositories that this project references are open-source.  Some might have made backward-incompatible changes since I last pulled them.  I have already made some such changes to glop.  Additionally I have cloned some repositories and have my own version of them (such as chsc's gogl), if you try to use the author's verisons you will need to make a lot of changes in haunts.
