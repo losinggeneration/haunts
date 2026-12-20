@@ -8,9 +8,10 @@ Go workspace one level up (not committed), e.g.:
   cd ..; go work init ./haunts ./GoLLRB ./cmwc ./fmod ./fsnotify ./glop ./gogl \
       ./golua ./mathgl ./memory ./opengl ./stringz ./yedparse
 
-glop must be on its SDL linux branch (needs SDL 1.2 / sdl12-compat dev files),
-and FMOD Ex 4.40.05 shared libraries must be on the linker/loader path. The data
-directory is found relative to the binary, so build into data/bin:
+glop must be on its SDL linux branch (needs SDL 1.2 / sdl12-compat dev files).
+The FMOD Ex 4.40.05 libraries are vendored in fmod/lib/linux and found through
+an rpath, so nothing needs installing. The data directory is found relative to
+the binary, so build into data/bin:
 
   go build -o data/bin/haunts . && ./data/bin/haunts
 
