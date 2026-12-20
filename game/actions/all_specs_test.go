@@ -1,12 +1,13 @@
 package actions_test
 
 import (
-  "github.com/orfjackal/gospec/src/gospec"
-  "testing"
+	"testing"
+
+	"github.com/orfjackal/gospec/src/gospec"
 )
 
 func TestAllSpecs(t *testing.T) {
-  r := gospec.NewRunner()
-  r.AddSpec(ActionSpec)
-  gospec.MainGoTest(r, t)
+	r := gospec.NewRunner()
+	r.AddSpec(ActionSpec)
+	gospec.MainGoTest(r, t)
 }

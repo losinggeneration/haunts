@@ -1,14 +1,15 @@
 package status_test
 
 import (
-  "testing"
-  "github.com/orfjackal/gospec/src/gospec"
-  "github.com/MobRulesGames/haunts/game/status"
+	"testing"
+
+	"github.com/MobRulesGames/haunts/game/status"
+	"github.com/orfjackal/gospec/src/gospec"
 )
 
 func TestAllSpecs(t *testing.T) {
-  status.RegisterAllConditions()
-  r := gospec.NewRunner()
-  r.AddSpec(ConditionsSpec)
-  gospec.MainGoTest(r, t)
+	status.RegisterAllConditions()
+	r := gospec.NewRunner()
+	r.AddSpec(ConditionsSpec)
+	gospec.MainGoTest(r, t)
 }
