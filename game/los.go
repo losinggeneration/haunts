@@ -486,6 +486,8 @@ func (g *Game) OnRound(do_scripts bool) {
 		g.selected_ent.hovered = false
 		g.selected_ent.selected = false
 	}
+	// The selected entity might be dead now, and it's the other side's turn.
+	g.selected_ent = nil
 	if g.hovered_ent != nil {
 		g.hovered_ent.hovered = false
 		g.hovered_ent.selected = false

@@ -196,7 +196,7 @@ func (a *BasicAttack) Readyable() bool {
 }
 
 func (a *BasicAttack) validTarget(source, target *game.Entity) bool {
-	if source.Stats == nil || target.Stats == nil {
+	if source.Stats == nil || target.Stats == nil || source.Dead() {
 		return false
 	}
 	if distBetweenEnts(source, target) > a.Range {

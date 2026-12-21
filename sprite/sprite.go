@@ -701,6 +701,9 @@ func (s *Sprite) findPathForCmd(cmd command, anim_node *yed.Node) []*yed.Node {
 			}
 		}
 		_, path := algorithm.Dijkstra(g, []int{s.shared.anim.NumNodes()}, end)
+		if len(path) == 0 {
+			continue
+		}
 		for _, id := range path[1:] {
 			node_path = append(node_path, s.shared.anim.Node(id))
 		}
@@ -861,26 +864,24 @@ func (s *Sprite) Think(dt int64) {
 		}
 	}()
 
-	var path []*yed.Node
 	if len(s.pending_cmds) > 0 && len(s.path) == 0 {
-		if s.pending_cmds[0].group == nil {
-			path = s.findPathForCmd(s.pending_cmds[0], s.anim_node)
-		} else if s.pending_cmds[0].group.ready() {
-			t := s.pending_cmds[0].group.eta[s]
-			t -= dt
-			if t <= 0 {
-				path = s.pending_cmds[0].group.paths[s]
-				s.anim_node = path[0]
-				s.doTrigger()
-				s.togo = s.shared.node_data[s.anim_node].time
-				path = path[1:]
+		// The path is empty if this sprite has no animation for the command, in
+		// which case the command is just dropped.
+		if group := s.pending_cmds[0].group; group == nil {
+			s.applyPath(s.findPathForCmd(s.pending_cmds[0], s.anim_node))
+			s.pending_cmds = s.pending_cmds[1:]
+		} else if group.ready() {
+			group.eta[s] -= dt
+			if group.eta[s] <= 0 {
+				if path := group.paths[s]; len(path) > 0 {
+					s.anim_node = path[0]
+					s.doTrigger()
+					s.togo = s.shared.node_data[s.anim_node].time
+					s.applyPath(path[1:])
+				}
+				s.pending_cmds = s.pending_cmds[1:]
 			}
-			s.pending_cmds[0].group.eta[s] = t
 		}
-	}
-	if path != nil {
-		s.applyPath(path)
-		s.pending_cmds = s.pending_cmds[1:]
 	}
 
 	if len(s.path) > 0 && s.anim_node.Group() != nil {

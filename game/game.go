@@ -119,6 +119,11 @@ func (g *Game) SetCurrentAction(action Action) bool {
 			base.Warn().Printf("Tried to SetCurrentAction() with an action that did not belong to the selected entity.")
 			return action == nil
 		}
+		// The sprite of a dead entity never becomes ready, so its action would
+		// never complete.
+		if g.selected_ent.Dead() {
+			return false
+		}
 	}
 	if g.current_action != nil {
 		g.current_action.Cancel()

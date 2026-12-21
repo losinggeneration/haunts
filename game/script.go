@@ -1447,6 +1447,8 @@ func removeEnt(gp *GamePanel) lua.LuaGoFunction {
 		if !LuaCheckParamsOk(L, "RemoveEnt", LuaEntity) {
 			return 0
 		}
+		gp.script.syncStart()
+		defer gp.script.syncEnd()
 		ent := LuaToEntity(L, gp.game, -1)
 		if ent == nil {
 			base.Warn().Printf("Tried to RemoveEnt on an entity that doesn't exist.")

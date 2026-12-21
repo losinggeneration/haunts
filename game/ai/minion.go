@@ -41,7 +41,7 @@ func allMinions(a *Ai) lua.LuaGoFunction {
 		L.NewTable()
 		count := 0
 		for _, ent := range a.game.Ents {
-			if ent.HauntEnt != nil {
+			if ent.HauntEnt != nil && ent.HauntEnt.Level == game.LevelMinion {
 				count++
 				L.PushInteger(int64(count))
 				game.LuaPushEntity(L, ent)

@@ -276,6 +276,9 @@ func (a *AoeAttack) AiBestTarget(ent *game.Entity, extra_dist int, spec AiAoeTar
 }
 
 func (a *AoeAttack) AiAttackPosition(ent *game.Entity, x, y int) game.ActionExec {
+	if ent.Dead() {
+		return nil
+	}
 	if !ent.HasLos(x, y, 1, 1) {
 		base.Log().Printf("Don't have los")
 		return nil
@@ -354,6 +357,10 @@ func (a *AoeAttack) Maintain(dt int64, g *game.Game, ae game.ActionExec) game.Ma
 			a.Current_ammo--
 		}
 		a.ent = g.EntityById(ae.EntityId())
+		if a.ent.Dead() {
+			base.Error().Printf("Entity %d tried to use an aoe but it is dead: %v", a.ent.Id, a.exec)
+			return game.Complete
+		}
 		if !a.ent.HasLos(a.exec.X, a.exec.Y, 1, 1) {
 			base.Error().Printf("Entity %d tried to target position (%d, %d) with an aoe but doesn't have los to it: %v", a.ent.Id, a.exec.X, a.exec.Y, a.exec)
 			return game.Complete

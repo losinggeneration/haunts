@@ -192,6 +192,9 @@ func limitPath(ent *game.Entity, start int, path []int, max int) []int {
 }
 
 func (a *Move) AiMoveToPos(ent *game.Entity, dst []int, max_ap int) game.ActionExec {
+	if ent.Dead() {
+		return nil
+	}
 	base.Log().Printf("PATH: Request move to %v", dst)
 	graph := ent.Game().Graph(ent.Side(), false, nil)
 	src := []int{ent.Game().ToVertex(ent.Pos())}

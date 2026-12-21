@@ -695,6 +695,12 @@ func (e *Entity) SetGear(gear_name string) bool {
 	return true
 }
 
+// Dead returns whether e has run out of hit points. Dead entities stay on the
+// board until the end of the turn.
+func (e *Entity) Dead() bool {
+	return e.Stats != nil && e.Stats.HpCur() <= 0
+}
+
 func (e *Entity) OnRound() {
 	if e.Stats != nil {
 		e.Stats.OnRound()
