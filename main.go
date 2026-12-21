@@ -19,7 +19,6 @@ import (
 	"github.com/MobRulesGames/haunts/game"
 	"github.com/MobRulesGames/haunts/house"
 	"github.com/MobRulesGames/haunts/sound"
-	"github.com/MobRulesGames/memory"
 
 	// Need to pull in all of the actions we define here and not in
 	// haunts/game because haunts/game/actions depends on it
@@ -326,10 +325,6 @@ func main() {
 				} else {
 					base.Warn().Printf("Unable to create heap profile: %v", err)
 				}
-			}
-
-			if key_map["manual mem"].FramePressCount() > 0 {
-				base.Log().Printf(memory.TotalAllocations())
 			}
 
 			if key_map["game mode"].FramePressCount()%2 == 1 {

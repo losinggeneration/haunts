@@ -5,7 +5,7 @@ import (
 
 	"github.com/MobRulesGames/glop/gin"
 	"github.com/MobRulesGames/glop/gui"
-	"github.com/MobRulesGames/glop/util/algorithm"
+	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 )
 
@@ -61,7 +61,7 @@ func makeFurniturePanel(room *roomDef, viewer *RoomViewer) *FurniturePanel {
 	fp.wall_path = gui.MakeFileWidget(room.Wall.Path.String(), imagePathFilter)
 
 	var args []string
-	algorithm.Map2(tags.RoomSizes, &args, func(a RoomSize) string { return a.String() })
+	algorithm.Map(tags.RoomSizes, &args, func(a RoomSize) string { return a.String() })
 	fp.room_size = gui.MakeComboTextBox(args, 300)
 	for i := range tags.RoomSizes {
 		if tags.RoomSizes[i].String() == room.Size.String() {

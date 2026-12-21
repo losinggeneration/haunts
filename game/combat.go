@@ -11,6 +11,6 @@ func (g *Game) DoAttack(attacker, defender *Entity, strength int, kind status.Ki
 	// successful attack = strength + attack bonus + 1d10 >= defense bonus + ego/corpus
 	attack := attacker.Stats.AttackBonusWith(kind)
 	defense := defender.Stats.DefenseVs(kind)
-	roll := int(g.Rand.Int63()%10) + 1
+	roll := g.RandN(10) + 1
 	return strength+attack+roll >= defense
 }

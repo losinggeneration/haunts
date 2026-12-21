@@ -7,8 +7,8 @@ import (
 
 	"github.com/MobRulesGames/glop/gin"
 	"github.com/MobRulesGames/glop/gui"
-	"github.com/MobRulesGames/glop/util/algorithm"
 	gl "github.com/MobRulesGames/gogl/gl21"
+	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/sound"
 	"github.com/MobRulesGames/haunts/texture"
@@ -224,7 +224,7 @@ func InsertMapChooser(ui gui.WidgetParent, chosen func(string), resert func(ui g
 		return err
 	}
 	var opts []Option
-	algorithm.Map2(bops, &opts, func(ob OptionBasic) Option { return &ob })
+	algorithm.Map(bops, &opts, func(ob OptionBasic) Option { return &ob })
 	for _, opt := range opts {
 		base.Log().Printf(opt.String())
 	}

@@ -4,11 +4,10 @@ import (
 	"bytes"
 	"encoding/gob"
 	"path/filepath"
+	"testing"
 
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game/status"
-	"github.com/orfjackal/gospec/src/gospec"
-	. "github.com/orfjackal/gospec/src/gospec"
 )
 
 var datadir string
@@ -18,71 +17,96 @@ func init() {
 	base.SetDatadir(datadir)
 }
 
-func ConditionsSpec(c gospec.Context) {
-	c.Specify("Conditions are loaded properly.", func() {
+func TestConditions(t *testing.T) {
+	status.RegisterAllConditions()
+
+	t.Run("Conditions are loaded properly.", func(t *testing.T) {
 		basic := status.MakeCondition("Basic Test")
-		_, ok := basic.(*status.BasicCondition)
-		c.Expect(ok, Equals, true)
-		c.Expect(basic.Strength(), Equals, 5)
-		c.Expect(basic.Kind(), Equals, status.Fire)
+		if _, ok := basic.(*status.BasicCondition); !ok {
+			t.Errorf("MakeCondition(%q) type = %T, want *status.BasicCondition", "Basic Test", basic)
+		}
+		if got, want := basic.Strength(), 5; got != want {
+			t.Errorf("Strength() = %d, want %d", got, want)
+		}
+		if got, want := basic.Kind(), status.Fire; got != want {
+			t.Errorf("Kind() = %v, want %v", got, want)
+		}
 		var b status.Base
 		b = basic.ModifyBase(b, status.Unspecified)
-		c.Expect(b.Attack, Equals, 3)
+		if got, want := b.Attack, 3; got != want {
+			t.Errorf("ModifyBase(...).Attack = %d, want %d", got, want)
+		}
 	})
 
-	c.Specify("Conditions can be gobbed without loss of type.", func() {
+	t.Run("Conditions can be gobbed without loss of type.", func(t *testing.T) {
 		buf := bytes.NewBuffer(nil)
 		enc := gob.NewEncoder(buf)
 
 		var cs []status.Condition
 		cs = append(cs, status.MakeCondition("Basic Test"))
 
-		err := enc.Encode(cs)
-		c.Assume(err, Equals, nil)
+		if err := enc.Encode(cs); err != nil {
+			t.Fatalf("Encode() error = %v, want nil", err)
+		}
 
 		dec := gob.NewDecoder(buf)
 		var cs2 []status.Condition
-		err = dec.Decode(&cs2)
-		c.Assume(err, Equals, nil)
+		if err := dec.Decode(&cs2); err != nil {
+			t.Fatalf("Decode() error = %v, want nil", err)
+		}
 
-		_, ok := cs2[0].(*status.BasicCondition)
-		c.Expect(ok, Equals, true)
+		if _, ok := cs2[0].(*status.BasicCondition); !ok {
+			t.Errorf("decoded condition type = %T, want *status.BasicCondition", cs2[0])
+		}
 	})
 
-	c.Specify("Conditions stack properly", func() {
+	t.Run("Conditions stack properly", func(t *testing.T) {
 		var s status.Inst
 		fd := status.MakeCondition("Fire Debuff Attack")
 		pd := status.MakeCondition("Poison Debuff Attack")
 		pd2 := status.MakeCondition("Poison Debuff Attack 2")
-		c.Expect(s.AttackBonusWith(status.Unspecified), Equals, 0)
+		expectAttack := func(want int) {
+			t.Helper()
+			if got := s.AttackBonusWith(status.Unspecified); got != want {
+				t.Errorf("AttackBonusWith(Unspecified) = %d, want %d", got, want)
+			}
+		}
+		expectAttack(0)
 		s.ApplyCondition(pd)
-		c.Expect(s.AttackBonusWith(status.Unspecified), Equals, -1)
+		expectAttack(-1)
 		s.ApplyCondition(fd)
-		c.Expect(s.AttackBonusWith(status.Unspecified), Equals, -2)
+		expectAttack(-2)
 		s.ApplyCondition(fd)
-		c.Expect(s.AttackBonusWith(status.Unspecified), Equals, -2)
+		expectAttack(-2)
 		s.ApplyCondition(pd)
-		c.Expect(s.AttackBonusWith(status.Unspecified), Equals, -2)
+		expectAttack(-2)
 		s.ApplyCondition(pd2)
-		c.Expect(s.AttackBonusWith(status.Unspecified), Equals, -3)
+		expectAttack(-3)
 	})
 
-	c.Specify("Resistances work", func() {
+	t.Run("Resistances work", func(t *testing.T) {
 		var s status.Inst
 		fr1 := status.MakeCondition("Fire Resistance")
 		fr2 := status.MakeCondition("Greater Fire Resistance")
-		c.Expect(s.CorpusVs("Fire"), Equals, s.CorpusVs("Unspecified"))
+		expectCorpus := func(kind status.Kind, delta int) {
+			t.Helper()
+			got, want := s.CorpusVs(kind), s.CorpusVs("Unspecified")+delta
+			if got != want {
+				t.Errorf("CorpusVs(%q) = %d, want %d", kind, got, want)
+			}
+		}
+		expectCorpus("Fire", 0)
 		s.ApplyCondition(fr1)
-		c.Expect(s.CorpusVs("Fire"), Equals, s.CorpusVs("Unspecified")+1)
-		c.Expect(s.CorpusVs("Panic"), Equals, s.CorpusVs("Unspecified"))
-		c.Expect(s.CorpusVs("Brutal"), Equals, s.CorpusVs("Unspecified"))
+		expectCorpus("Fire", 1)
+		expectCorpus("Panic", 0)
+		expectCorpus("Brutal", 0)
 		s.ApplyCondition(fr2)
-		c.Expect(s.CorpusVs("Fire"), Equals, s.CorpusVs("Unspecified")+3)
-		c.Expect(s.CorpusVs("Panic"), Equals, s.CorpusVs("Unspecified"))
-		c.Expect(s.CorpusVs("Brutal"), Equals, s.CorpusVs("Unspecified"))
+		expectCorpus("Fire", 3)
+		expectCorpus("Panic", 0)
+		expectCorpus("Brutal", 0)
 	})
 
-	c.Specify("Basic conditions last the appropriate amount of time", func() {
+	t.Run("Basic conditions last the appropriate amount of time", func(t *testing.T) {
 		var s status.Inst
 		s.UnmarshalJSON([]byte(`
       {
@@ -98,61 +122,67 @@ func ConditionsSpec(c gospec.Context) {
 		pd2 := status.MakeCondition("Poison Debuff Attack 2")
 		pd.Strength()
 		pd2.Strength()
-		c.Expect(s.HpCur(), Equals, 100)
+		expectHp := func(want int) {
+			t.Helper()
+			if got := s.HpCur(); got != want {
+				t.Errorf("HpCur() = %d, want %d", got, want)
+			}
+		}
+		expectHp(100)
 		s.ApplyCondition(status.MakeCondition("Fire Debuff Attack"))
-		c.Expect(s.HpCur(), Equals, 100)
+		expectHp(100)
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 99)
+		expectHp(99)
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 98)
+		expectHp(98)
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 97)
+		expectHp(97)
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 97)
+		expectHp(97)
 
 		s.ApplyCondition(status.MakeCondition("Fire Debuff Attack"))
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 96)
+		expectHp(96)
 		s.ApplyCondition(status.MakeCondition("Fire Debuff Attack"))
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 95)
+		expectHp(95)
 		s.ApplyCondition(status.MakeCondition("Fire Debuff Attack"))
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 94)
+		expectHp(94)
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 93)
+		expectHp(93)
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 92)
+		expectHp(92)
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 92)
-
-		s.ApplyCondition(status.MakeCondition("Fire Debuff Attack"))
-		s.ApplyCondition(status.MakeCondition("Poison Debuff Attack"))
-		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 90)
-		s.ApplyCondition(status.MakeCondition("Fire Debuff Attack"))
-		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 88)
-		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 86)
-		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 85)
-		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 85)
+		expectHp(92)
 
 		s.ApplyCondition(status.MakeCondition("Fire Debuff Attack"))
 		s.ApplyCondition(status.MakeCondition("Poison Debuff Attack"))
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 83)
+		expectHp(90)
+		s.ApplyCondition(status.MakeCondition("Fire Debuff Attack"))
+		s.OnRound()
+		expectHp(88)
+		s.OnRound()
+		expectHp(86)
+		s.OnRound()
+		expectHp(85)
+		s.OnRound()
+		expectHp(85)
+
+		s.ApplyCondition(status.MakeCondition("Fire Debuff Attack"))
+		s.ApplyCondition(status.MakeCondition("Poison Debuff Attack"))
+		s.OnRound()
+		expectHp(83)
 		s.ApplyCondition(status.MakeCondition("Poison Debuff Attack 2"))
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 80)
+		expectHp(80)
 		s.ApplyCondition(status.MakeCondition("Poison Debuff Attack"))
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 77)
+		expectHp(77)
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 75)
+		expectHp(75)
 		s.OnRound()
-		c.Expect(s.HpCur(), Equals, 75)
+		expectHp(75)
 	})
 }

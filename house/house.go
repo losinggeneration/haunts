@@ -8,8 +8,8 @@ import (
 
 	"github.com/MobRulesGames/glop/gin"
 	"github.com/MobRulesGames/glop/gui"
-	"github.com/MobRulesGames/glop/util/algorithm"
 	gl "github.com/MobRulesGames/gogl/gl21"
+	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/texture"
 )
@@ -486,8 +486,8 @@ func (f *Floor) canAddDoor(target *Room, door *Door) bool {
 
 func (f *Floor) removeInvalidDoors() {
 	for _, room := range f.Rooms {
-		algorithm.Choose(&room.Doors, func(a interface{}) bool {
-			_, other_door := f.FindMatchingDoor(room, a.(*Door))
+		algorithm.Choose(&room.Doors, func(d *Door) bool {
+			_, other_door := f.FindMatchingDoor(room, d)
 			return other_door != nil && !other_door.temporary
 		})
 	}
@@ -528,7 +528,7 @@ func (f *Floor) RoomFurnSpawnAtPos(x, y int) (room *Room, furn *Furniture, spawn
 
 func (f *Floor) render(region gui.Region, focusx, focusy, angle, zoom float32, drawables []Drawable, los_tex *LosTexture, floor_drawers []FloorDrawer) {
 	var ros []RectObject
-	algorithm.Map2(f.Rooms, &ros, func(r *Room) RectObject { return r })
+	algorithm.Map(f.Rooms, &ros, func(r *Room) RectObject { return r })
 	// Do not include temporary objects in the ordering, since they will likely
 	// overlap with other objects and make it difficult to determine the proper
 	// ordering.  Just draw the temporary ones last.

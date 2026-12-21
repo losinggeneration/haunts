@@ -5,7 +5,7 @@ import (
 	"reflect"
 
 	"github.com/MobRulesGames/glop/gui"
-	"github.com/MobRulesGames/glop/util/algorithm"
+	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/mathgl"
 )
 

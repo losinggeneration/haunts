@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 
 	"github.com/MobRulesGames/glop/gui"
-	"github.com/MobRulesGames/glop/util/algorithm"
+	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 )
 
@@ -25,7 +25,7 @@ func makeChooserFromOptionBasicsFile(path string) (*Chooser, <-chan []string, er
 		return nil, nil, err
 	}
 	var opts []Option
-	algorithm.Map2(bops, &opts, func(ob OptionBasic) Option { return &ob })
+	algorithm.Map(bops, &opts, func(ob OptionBasic) Option { return &ob })
 	return MakeChooser(opts)
 }
 

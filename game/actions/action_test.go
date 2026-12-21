@@ -4,12 +4,11 @@ import (
 	"bytes"
 	"encoding/gob"
 	"path/filepath"
+	"testing"
 
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game"
 	"github.com/MobRulesGames/haunts/game/actions"
-	"github.com/orfjackal/gospec/src/gospec"
-	. "github.com/orfjackal/gospec/src/gospec"
 )
 
 var datadir string
@@ -19,15 +18,17 @@ func init() {
 	base.SetDatadir(datadir)
 }
 
-func ActionSpec(c gospec.Context) {
+func TestActions(t *testing.T) {
 	game.RegisterActions()
-	c.Specify("Actions are loaded properly.", func() {
+
+	t.Run("Actions are loaded properly.", func(t *testing.T) {
 		basic := game.MakeAction("Basic Test")
-		_, ok := basic.(*actions.BasicAttack)
-		c.Expect(ok, Equals, true)
+		if _, ok := basic.(*actions.BasicAttack); !ok {
+			t.Errorf("MakeAction(%q) type = %T, want *actions.BasicAttack", "Basic Test", basic)
+		}
 	})
 
-	c.Specify("Actions can be gobbed without loss of type.", func() {
+	t.Run("Actions can be gobbed without loss of type.", func(t *testing.T) {
 		buf := bytes.NewBuffer(nil)
 		enc := gob.NewEncoder(buf)
 
@@ -35,18 +36,21 @@ func ActionSpec(c gospec.Context) {
 		as = append(as, game.MakeAction("Move Test"))
 		as = append(as, game.MakeAction("Basic Test"))
 
-		err := enc.Encode(as)
-		c.Assume(err, Equals, nil)
+		if err := enc.Encode(as); err != nil {
+			t.Fatalf("Encode() error = %v, want nil", err)
+		}
 
 		dec := gob.NewDecoder(buf)
 		var as2 []game.Action
-		err = dec.Decode(&as2)
-		c.Assume(err, Equals, nil)
+		if err := dec.Decode(&as2); err != nil {
+			t.Fatalf("Decode() error = %v, want nil", err)
+		}
 
-		_, ok := as2[0].(*actions.Move)
-		c.Expect(ok, Equals, true)
-
-		_, ok = as2[1].(*actions.BasicAttack)
-		c.Expect(ok, Equals, true)
+		if _, ok := as2[0].(*actions.Move); !ok {
+			t.Errorf("decoded action[0] type = %T, want *actions.Move", as2[0])
+		}
+		if _, ok := as2[1].(*actions.BasicAttack); !ok {
+			t.Errorf("decoded action[1] type = %T, want *actions.BasicAttack", as2[1])
+		}
 	})
 }

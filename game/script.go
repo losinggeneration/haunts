@@ -9,9 +9,9 @@ import (
 	"time"
 
 	"github.com/MobRulesGames/glop/gui"
-	"github.com/MobRulesGames/glop/util/algorithm"
 	gl "github.com/MobRulesGames/gogl/gl21"
 	lua "github.com/MobRulesGames/golua"
+	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game/hui"
 	"github.com/MobRulesGames/haunts/game/status"
@@ -885,7 +885,7 @@ func spawnEntitySomewhereInSpawnPoints(gp *GamePanel) lua.GoFunction {
 					// This will choose a random position from all positions and giving
 					// all positions an equal chance of being chosen.
 					count++
-					if gp.game.Rand.Int63()%count == 0 {
+					if gp.game.RandN(int(count)) == 0 {
 						tx = x
 						ty = y
 					}
@@ -1675,7 +1675,7 @@ func randFunc(gp *GamePanel) lua.GoFunction {
 			return 0
 		}
 		n := L.ToInteger(-1)
-		L.PushInteger(int(gp.game.Rand.Int63()%int64(n)) + 1)
+		L.PushInteger(gp.game.RandN(n) + 1)
 		return 1
 	}
 }

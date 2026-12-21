@@ -1,10 +1,10 @@
 package house
 
 import (
+	"slices"
 	"sort"
 
-	"github.com/MobRulesGames/GoLLRB/llrb"
-	"github.com/MobRulesGames/glop/util/algorithm"
+	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 )
 
@@ -128,9 +128,7 @@ func order(input []RectObject) []int {
 	}
 	sort.Sort(e)
 	var sweep_pos int
-	less_func := func(_a, _b interface{}) bool {
-		a := _a.(RectObject)
-		b := _b.(RectObject)
+	less := func(a, b RectObject) bool {
 		ax, ay, ax2, ay2 := firstAndLastPoints(a)
 		da := ax*ax + ay*ay
 		da2 := ax2*ax2 + ay2*ay2
@@ -143,26 +141,42 @@ func order(input []RectObject) []int {
 		vb := w_a * (w_b*db + (db2-db)*(sweep_pos-pos(bx, by)))
 		return va < vb
 	}
-	l := llrb.New(less_func)
+	cmp := func(a, b RectObject) int {
+		switch {
+		case less(a, b):
+			return -1
+		case less(b, a):
+			return 1
+		}
+		return 0
+	}
+	// The rects currently crossed by the sweep line, kept in sweep order.
+	// ponytail: O(n) inserts, fine for the few dozen rects in a room.
+	var active []RectObject
 
 	dag := make(adag, len(ra))
 
 	for _, p := range e {
-		if p.first {
-			sweep_pos = pos(firstPoint(p.RectObject))
-			l.ReplaceOrInsert(p.RectObject)
-			lower := l.LowerBound(p.RectObject)
-			upper := l.UpperBound(p.RectObject)
-			if lower != nil {
-				index := mapping[lower.(RectObject)]
-				dag[index] = append(dag[index], mapping[p.RectObject])
+		if !p.first {
+			if i := slices.Index(active, p.RectObject); i >= 0 {
+				active = slices.Delete(active, i, i+1)
 			}
-			if upper != nil {
-				index := mapping[p.RectObject]
-				dag[index] = append(dag[index], mapping[upper.(RectObject)])
-			}
+			continue
+		}
+		sweep_pos = pos(firstPoint(p.RectObject))
+		i, found := slices.BinarySearchFunc(active, p.RectObject, cmp)
+		if found {
+			active[i] = p.RectObject
 		} else {
-			l.Delete(p.RectObject)
+			active = slices.Insert(active, i, p.RectObject)
+		}
+		if i > 0 {
+			index := mapping[active[i-1]]
+			dag[index] = append(dag[index], mapping[p.RectObject])
+		}
+		if i+1 < len(active) {
+			index := mapping[p.RectObject]
+			dag[index] = append(dag[index], mapping[active[i+1]])
 		}
 	}
 	return algorithm.TopoSort(dag)

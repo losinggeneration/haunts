@@ -10,10 +10,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MobRulesGames/fsnotify"
 	lua "github.com/MobRulesGames/golua"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game"
+	"github.com/fsnotify/fsnotify"
 )
 
 // The Ai struct contains a glop.AiGraph object as well as a few channels for
@@ -106,7 +106,7 @@ func (a *Ai) setupLuaState() error {
 		return errors.New(fmt.Sprintf("Unable to load ai file %s: %v", a.path, err))
 	}
 	a.Prog = string(prog)
-	a.watcher.Watch(a.path)
+	a.watch(a.path)
 	a.L = lua.NewState()
 	a.L.OpenLibs()
 	switch a.kind {
@@ -163,9 +163,39 @@ func (a *Ai) setupLuaState() error {
 	return nil
 }
 
+// watch reloads this ai when path changes. Reloading is a dev convenience,
+// so failures are only logged.
+func (a *Ai) watch(path string) {
+	if a.watcher == nil {
+		return
+	}
+	if err := a.watcher.Add(path); err != nil {
+		base.Warn().Printf("Unable to watch '%s' for changes: %v", path, err)
+	}
+}
+
+// drainWatcher empties the watcher's channels without blocking and reports
+// whether any watched file changed.
+func (a *Ai) drainWatcher() bool {
+	if a.watcher == nil {
+		return false
+	}
+	changed := false
+	for {
+		select {
+		case <-a.watcher.Events:
+			changed = true
+		case err := <-a.watcher.Errors:
+			base.Warn().Printf("File watcher error: %v", err)
+		default:
+			return changed
+		}
+	}
+}
+
 func (a *Ai) loadUtils(dir string) {
 	root := filepath.Join(filepath.Join(filepath.Dir(a.path), "utils", dir))
-	a.watcher.Watch(root)
+	a.watch(root)
 	filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 		if err != nil || info.IsDir() {
 			return nil
@@ -260,17 +290,7 @@ func (a *Ai) Activate() {
 	if a.ent != nil {
 		base.Log().Printf("Activated entity: %v", a.ent.Name)
 	}
-	reload := false
-	for {
-		select {
-		case <-a.watcher.Event:
-			reload = true
-		default:
-			goto no_more_events
-		}
-	}
-no_more_events:
-	if reload {
+	if a.drainWatcher() {
 		a.setupLuaState()
 		base.Log().Printf("Reloaded lua state for '%p'", a)
 	}

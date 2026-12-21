@@ -12,7 +12,6 @@ import (
 	"github.com/MobRulesGames/glop/render"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/mathgl"
-	"github.com/MobRulesGames/memory"
 	"github.com/MobRulesGames/opengl/gl"
 	"github.com/MobRulesGames/opengl/glu"
 )
@@ -303,7 +302,7 @@ func handleLoadRequest(req loadRequest) {
 		pix = ga.Pix
 		canvas = ga
 	} else {
-		pix = memory.GetBlock(4 * req.data.dx * req.data.dy)
+		pix = make([]byte, 4*req.data.dx*req.data.dy)
 		canvas = &image.RGBA{pix, 4 * req.data.dx, im.Bounds()}
 	}
 	draw.Draw(canvas, im.Bounds(), im, image.Point{}, draw.Src)
@@ -335,7 +334,6 @@ func handleLoadRequest(req loadRequest) {
 		} else {
 			glu.Build2DMipmaps(gl.TEXTURE_2D, gl.RGBA, req.data.dx, req.data.dy, gl.RGBA, pix)
 		}
-		memory.FreeBlock(pix)
 		if manual_unlock {
 			load_count = 0
 			load_mutex.Unlock()

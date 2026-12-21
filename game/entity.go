@@ -7,8 +7,8 @@ import (
 	"regexp"
 
 	"github.com/MobRulesGames/glop/sprite"
-	"github.com/MobRulesGames/glop/util/algorithm"
 	gl "github.com/MobRulesGames/gogl/gl21"
+	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game/status"
 	"github.com/MobRulesGames/haunts/house"

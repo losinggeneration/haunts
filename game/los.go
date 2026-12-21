@@ -4,14 +4,14 @@ import (
 	"bytes"
 	"encoding/gob"
 	"errors"
+	"math/rand/v2"
 	"reflect"
 	"regexp"
 	"time"
 
-	"github.com/MobRulesGames/cmwc"
 	"github.com/MobRulesGames/glop/sprite"
-	"github.com/MobRulesGames/glop/util/algorithm"
 	gl "github.com/MobRulesGames/gogl/gl21"
+	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/house"
 	"github.com/MobRulesGames/haunts/mrgnet"
@@ -198,8 +198,9 @@ type gameDataGobbable struct {
 	Turn int
 
 	// PRNG, need it here so that we serialize it along with everything
-	// else so that replays work properly.
-	Rand *cmwc.Cmwc
+	// else so that replays work properly. gob encodes it through
+	// rand.PCG's MarshalBinary.
+	Rand *rand.PCG
 
 	// Waypoints, used for signaling things to the player on the map
 	Waypoints []waypoint
@@ -813,14 +814,19 @@ func (g *Game) setup() {
 	g.Ai.intruders = inactiveAi{}
 }
 
+// RandN returns a random int in [0, n) from the game's own PRNG, so replays
+// see the same rolls.
+func (g *Game) RandN(n int) int {
+	return rand.New(g.Rand).IntN(n)
+}
+
 func makeGame(h *house.HouseDef) *Game {
 	var g Game
 	g.Side = SideExplorers
 	g.House = h
 	g.House.Normalize()
 	g.viewer = house.MakeHouseViewer(g.House, 62)
-	g.Rand = cmwc.MakeCmwc(4285415527, 3)
-	g.Rand.SeedWithDevRand()
+	g.Rand = rand.NewPCG(rand.Uint64(), rand.Uint64())
 
 	// This way an unset id will be invalid
 	g.Entity_id = 1

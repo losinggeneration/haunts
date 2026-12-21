@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/MobRulesGames/glop/util/algorithm"
+	"github.com/MobRulesGames/haunts/algorithm"
 )
 
 type Kind string

@@ -8,7 +8,6 @@
   "noise down" : "shift+Down",
   "cpu profile"  : "alt+p",
   "heap profile" : "alt+h",
-  "manual mem"   : "alt+m",
   "console"      : "os+c",
   "zoom in"      : "gui+up",
   "zoom out"     : "gui+down",

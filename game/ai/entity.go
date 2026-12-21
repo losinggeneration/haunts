@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/MobRulesGames/glop/util/algorithm"
 	lua "github.com/MobRulesGames/golua"
+	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game"
 	"github.com/MobRulesGames/haunts/game/actions"
@@ -1074,7 +1074,7 @@ func randFunc(a *Ai) lua.GoFunction {
 			return 0
 		}
 		n := L.ToInteger(-1)
-		L.PushInteger(int(a.game.Rand.Int63()%int64(n)) + 1)
+		L.PushInteger(a.game.RandN(n) + 1)
 		return 1
 	}
 }

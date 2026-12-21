@@ -3,8 +3,6 @@ package texture
 import (
 	"image"
 	"image/color"
-
-	"github.com/MobRulesGames/memory"
 )
 
 // NOTE: All of this code is basically ripped from the Go source, it's just
@@ -78,7 +76,7 @@ func NewGrayAlpha(r image.Rectangle) *GrayAlpha {
 	}
 	dy = r.Dy()
 	return &GrayAlpha{
-		Pix:    memory.GetBlock(dx * dy * 2),
+		Pix:    make([]byte, dx*dy*2),
 		Stride: dx * 2,
 		Rect:   r,
 	}
