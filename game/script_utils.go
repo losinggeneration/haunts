@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strings"
 
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/house"
@@ -36,7 +37,7 @@ func LuaEncodeValue(w io.Writer, L *lua.State, index int) error {
 			v = 1
 		}
 		err2 = binary.Write(w, binary.LittleEndian, v)
-	case L.IsNumber(index):
+	case L.Type(index) == lua.LUA_TNUMBER: // IsNumber is also true for strings like "42"
 		err1 = binary.Write(w, binary.LittleEndian, luaEncNumber)
 		err2 = binary.Write(w, binary.LittleEndian, L.ToNumber(index))
 	case L.IsNil(index):
@@ -105,9 +106,9 @@ func LuaDecodeValue(r io.Reader, L *lua.State, g *Game) error {
 		if err != nil {
 			return err
 		}
-		sb := make([]byte, length)
-		err = binary.Read(r, binary.LittleEndian, &sb)
-		L.PushString(string(sb))
+		var sb strings.Builder
+		_, err = io.CopyN(&sb, r, int64(length))
+		L.PushString(sb.String())
 	default:
 		return errors.New(fmt.Sprintf("Unknown lua value id == %d.", le))
 	}
@@ -137,26 +138,34 @@ func LuaEncodeTable(w io.Writer, L *lua.State, index int) error {
 // decodes a lua table and pushes it onto the stack
 func LuaDecodeTable(r io.Reader, L *lua.State, g *Game) error {
 	L.NewTable()
-	var cont byte
-	err := binary.Read(r, binary.LittleEndian, &cont)
-	for cont != 0 && err == nil {
-		for i := 0; i < 2 && err == nil; i++ {
-			err = LuaDecodeValue(r, L, g)
+	for {
+		var cont byte
+		if err := binary.Read(r, binary.LittleEndian, &cont); err != nil {
+			return err
 		}
-		if err == nil {
-			err = binary.Read(r, binary.LittleEndian, &cont)
+		if cont == 0 {
+			return nil
 		}
-
+		for range 2 {
+			if err := LuaDecodeValue(r, L, g); err != nil {
+				return err
+			}
+		}
+		if L.IsNil(-2) {
+			// An entity that doesn't exist anymore. Lua aborts the whole process if
+			// this is used as a key.
+			L.Pop(2)
+			continue
+		}
 		L.SetTable(-3)
 	}
-	if err != nil {
-		return err
-	}
-
-	return nil
 }
 
 func LuaIsEntity(L *lua.State, index int) bool {
+	// Lua aborts the whole process when indexing most other things.
+	if !L.IsTable(index) {
+		return false
+	}
 	L.PushString("type")
 	L.GetTable(index - 1)
 	if L.IsNil(-1) {

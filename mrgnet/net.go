@@ -1,3 +1,4 @@
+// Package mrgnet is the client and the server for online games.
 package mrgnet
 
 import (
@@ -5,12 +6,12 @@ import (
 	"compress/gzip"
 	"crypto/rand"
 	"encoding/gob"
+	"errors"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"math/big"
 	"net/http"
-	"net/url"
+	"strings"
 	"time"
 )
 
@@ -19,50 +20,59 @@ type (
 	GameKey string
 )
 
-const Host_url = "http://mobrulesgames.appspot.com/"
+// Host is the url of the server that DoAction talks to.
+var Host = "http://localhost:8080"
 
-// const Host_url = "http://localhost:8080"
+// maxMessage limits how much is read of a request or a response, it's well above
+// what a long game needs.
+const maxMessage = 256 << 20
 
-func DoAction(name string, input, output interface{}) error {
-	zipit := true
-	buf := bytes.NewBuffer(nil)
-	var gzw io.Writer
-	if zipit {
-		gzw = gzip.NewWriter(buf)
-	} else {
-		gzw = buf
-	}
-	err := gob.NewEncoder(gzw).Encode(input)
-	if err != nil {
+// ErrNoConnection is in the errors from DoAction that aren't the server's answer.
+var ErrNoConnection = errors.New("couldn't connect to the server")
+
+// The user is waiting for most of these, so don't wait forever.
+var client = http.Client{Timeout: 10 * time.Second}
+
+// DoAction sends input to the server and stores what it returns in output,
+// which has to be a pointer.
+func DoAction(name string, input, output any) error {
+	var buf bytes.Buffer
+	if err := encode(&buf, input); err != nil {
 		return err
 	}
-	if zipit {
-		gzw.(*gzip.Writer).Close()
-	}
-	host_url := fmt.Sprintf("%s/%s", Host_url, name)
-	// fmt.Printf("Sending %d bytes\n", buf.Len())
-	r, err := http.PostForm(host_url, url.Values{"data": []string{string(buf.Bytes())}})
+	resp, err := client.Post(strings.TrimSuffix(Host, "/")+"/"+name, "application/octet-stream", &buf)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: %w", ErrNoConnection, err)
 	}
-
-	var gzr io.Reader
-	if zipit {
-		gzr, err = gzip.NewReader(r.Body)
-		if err != nil {
-			panic(err.Error())
-			return nil
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		msg, _ := io.ReadAll(io.LimitReader(resp.Body, 200))
+		if resp.StatusCode == http.StatusForbidden { // this is from our server
+			return errors.New(string(bytes.TrimSpace(msg)))
 		}
-	} else {
-		gzr = r.Body
+		return fmt.Errorf("%w: %s: %s", ErrNoConnection, resp.Status, bytes.TrimSpace(msg))
 	}
-	data, err := ioutil.ReadAll(gzr)
+	if err := decode(resp.Body, output); err != nil {
+		return fmt.Errorf("%w: %w", ErrNoConnection, err)
+	}
+	return nil
+}
+
+// Messages are gzipped gobs.
+func encode(w io.Writer, val any) error {
+	gz := gzip.NewWriter(w)
+	if err := gob.NewEncoder(gz).Encode(val); err != nil {
+		return err
+	}
+	return gz.Close()
+}
+
+func decode(r io.Reader, val any) error {
+	gz, err := gzip.NewReader(r)
 	if err != nil {
-		panic(err.Error())
-		return nil
+		return err
 	}
-	dec := gob.NewDecoder(bytes.NewBuffer(data))
-	return dec.Decode(output)
+	return gob.NewDecoder(io.LimitReader(gz, maxMessage)).Decode(val)
 }
 
 // Creates a random id that will be unique among all other engines with high
@@ -84,10 +94,7 @@ type User struct {
 
 type (
 	UpdateUserRequest  User
-	UpdateUserResponse struct {
-		User
-		Err string
-	}
+	UpdateUserResponse User
 )
 
 type NewGameRequest struct {
@@ -95,7 +102,6 @@ type NewGameRequest struct {
 }
 
 type NewGameResponse struct {
-	Err      string
 	Name     string
 	Game_key GameKey
 }
@@ -106,39 +112,35 @@ type ListGamesRequest struct {
 }
 
 type ListGamesResponse struct {
-	Err       string
 	Games     []Game
 	Game_keys []GameKey
 }
 
 // Updates an active game by appending a Playback, or updating the last
-// playback, with either new State or new Execs
+// playback, with either new State or new Execs. Turns are numbered by Round and
+// Intruders, the Denizens always go first.
 type UpdateGameRequest struct {
 	Id        NetId
 	Game_key  GameKey
 	Round     int
 	Intruders bool
 
-	// Exactly one of the following should be set
+	// Set either Before at the start of a turn, Execs and After at the end of one,
+	// or Script when creating the game.
 	Before []byte
 	Execs  []byte
 	After  []byte
 	Script []byte
 }
 
-type UpdateGameResponse struct {
-	Err string
-}
+type UpdateGameResponse struct{}
 
 type JoinGameRequest struct {
 	Id       NetId
 	Game_key GameKey
 }
 
-type JoinGameResponse struct {
-	Err        string
-	Successful bool
-}
+type JoinGameResponse struct{}
 
 type StatusRequest struct {
 	Id         NetId
@@ -147,7 +149,6 @@ type StatusRequest struct {
 }
 
 type StatusResponse struct {
-	Err  string
 	Game *Game
 }
 
@@ -156,22 +157,22 @@ type KillRequest struct {
 	Game_key GameKey
 }
 
-type KillResponse struct {
-	Err string
-}
+type KillResponse struct{}
 
 type Game struct {
 	Name string
 
 	Created time.Time
 
+	// Users only get to see their own id, the other one is 0. Knowing an id is all
+	// it takes to play as that user.
 	Denizens_name  string
 	Denizens_id    NetId
 	Intruders_name string
 	Intruders_id   NetId
 
-	// When in the datastore each of these []byte is a blobstore key for the
-	// actual data.  When sent to a user the data is fetched and filled out.
+	// One for each turn. These are empty, but still the right number of them, if
+	// only the sizes were asked for.
 	Before [][]byte
 	Execs  [][]byte
 	After  [][]byte

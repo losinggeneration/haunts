@@ -87,6 +87,9 @@ function intrudersSetup()
     intruder_names = {"Teen", "Occultist", "Ghost Hunter"}
     intruder_spawn = Script.GetSpawnPointsMatching("Intruders_Start")
   end
+  if Side() ~= "Denizens" then
+    Script.FocusPos(intruder_spawn[1].Pos)
+  end
 
   for _, name in pairs(intruder_names) do
     ent = Script.SpawnEntitySomewhereInSpawnPoints(name, intruder_spawn, false)
@@ -109,6 +112,8 @@ function denizensSetup()
 
   end
 
+  Script.FocusPos(Script.GetSpawnPointsMatching("Master_Start")[1].Pos)
+
   -- If the game is Intruders vs. Ai then the computer needs to do the setup.
   if Side() == "Intruders" then
     master_spawn = Script.GetSpawnPointsMatching("Master_.*")
@@ -120,8 +125,6 @@ function denizensSetup()
     setLosModeToRoomsWithSpawnsMatching("denizens", "Master_.*")
     placed = Script.PlaceEntities("Master_.*", ents, 1, 1)
   end
-
-  Script.FocusPos(Script.GetSpawnPointsMatching("Master_Start")[1].Pos)
 
   if placed[1].Name == "Chosen One" then
     store.MasterName = "Chosen One"

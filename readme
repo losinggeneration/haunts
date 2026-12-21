@@ -7,6 +7,20 @@ The data directory is found relative to the binary, so build into data/bin:
 
   go build -o data/bin/haunts . && ./data/bin/haunts
 
+PLAYING ONLINE:
+The original server is gone, so somebody has to run one:
+
+  go run ./tools/server -addr :8080
+
+It keeps its games in games.gob in the current directory.  Both players then
+start the game with the address of that server, the default is
+http://localhost:8080:
+
+  HAUNTS_SERVER=http://192.168.1.2:8080 ./data/bin/haunts
+
+There are no passwords and nothing is encrypted, so only use it on a network
+that you trust.  Lvl01 to Lvl04 have support for online games.
+
 - base/
 Useful things that you might want anywhere.
   - Logging: you can do base.Log().Printf("Foo: %d", foo) to get that line (with line number and file) to show up in the log
@@ -32,7 +46,7 @@ Contains all of the code for rendering rooms and houses, as well as all of the l
   - Los_textures: This describes what a player can see.  This is represented as a greyscale image that is used to render rooms such that certain parts are dark or light depending on what a player can see.  The relevant fragment shader that handles this is data/shaders/fragment/los.fs.
 
 - mrgnet/
-All of the code for communicating with the server.
+All of the code for communicating with the server, and the server itself.  The command that runs it is in tools/server.
 
 - sound/
 All of the code for playing sound and music.

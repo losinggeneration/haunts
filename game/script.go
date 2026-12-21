@@ -163,9 +163,8 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 			req.Game_key = game_key
 			req.Id = net_id
 			var resp mrgnet.StatusResponse
-			mrgnet.DoAction("status", req, &resp)
-			if resp.Err != "" {
-				base.Error().Printf("%s", resp.Err)
+			if err := mrgnet.DoAction("status", req, &resp); err != nil {
+				base.Error().Printf("Unable to get the game: %v", err)
 				return
 			}
 
@@ -191,38 +190,24 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 					return
 				}
 				if len(resp.Game.Execs) > 0 {
-					var side Side
-					if net_id == resp.Game.Denizens_id {
-						side = SideHaunt
-					} else {
-						side = SideExplorers
-					}
-					var states []byte
-					if (len(resp.Game.Execs)%2 == 1) == (side == SideExplorers) {
-						// It is our turn to play, so we grab the last state so that we
-						// can do the replay.
-						states = resp.Game.After[len(resp.Game.Execs)-1]
-					} else {
-						// We made the last move, so we can grab what the state of the
-						// game was after we finished our turn and then just wait.
-						states = resp.Game.After[len(resp.Game.Execs)-1]
-					}
-					loadGameStateRaw(gp, gp.script.L, string(states))
-					LuaDoString(gp.script.L, "OnStartup()")
-
+					// Continue from how things were at the end of the last turn.
+					state := string(resp.Game.After[len(resp.Game.Execs)-1])
+					gp.script.syncStart()
+					loadGameStateRaw(gp, gp.script.L, state)
 					gp.game.net.game = resp.Game
 					gp.game.net.key = game_key
 					gp.game.Turn = len(resp.Game.Execs) + 1
-
+					side := SideExplorers
 					if net_id == resp.Game.Denizens_id {
-						base.Log().Printf("Setting side to Denizens, Turn %d", gp.game.Turn)
-						gp.game.net.side = SideHaunt
-						gp.game.Side = SideHaunt
-					} else {
-						base.Log().Printf("Setting side to Intruders, Turn %d", gp.game.Turn)
-						gp.game.net.side = SideExplorers
-						gp.game.Side = SideExplorers
+						side = SideHaunt
 					}
+					gp.game.net.side = side
+					gp.game.Side = side
+					base.Log().Printf("Setting side to %d, Turn %d", side, gp.game.Turn)
+					gp.script.syncEnd()
+
+					// This has to know which side we're on.
+					LuaDoString(gp.script.L, "OnStartup()")
 
 					if (len(resp.Game.Execs)%2 == 1) == (side == SideExplorers) {
 						gp.game.OnRound(false)
@@ -1748,9 +1733,8 @@ func updateStateFunc(gp *GamePanel) lua.LuaGoFunction {
 		req.Intruders = gp.game.Side == SideExplorers
 		req.Before = []byte(L.ToString(-1))
 		var resp mrgnet.UpdateGameResponse
-		mrgnet.DoAction("update", req, &resp)
-		if resp.Err != "" {
-			base.Error().Printf("Error updating game state: %v", resp.Err)
+		if err := mrgnet.DoAction("update", req, &resp); err != nil {
+			base.Error().Printf("Error updating game state: %v", err)
 			return 0
 		}
 		base.Log().Printf("UpdateState: Turn = %d, Side = %d", gp.game.Turn, gp.game.Side)
@@ -1785,9 +1769,8 @@ func updateExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 		req.Execs = buf.Bytes()
 		req.After = []byte(L.ToString(-2))
 		var resp mrgnet.UpdateGameResponse
-		mrgnet.DoAction("update", req, &resp)
-		if resp.Err != "" {
-			base.Error().Printf("Error updating game execs: %v", resp.Err)
+		if err := mrgnet.DoAction("update", req, &resp); err != nil {
+			base.Error().Printf("Error updating game execs: %v", err)
 			return 0
 		}
 		base.Log().Printf("Successfully update game execs: %v", gp.game.net.key)
@@ -1812,23 +1795,17 @@ func netWaitFunc(gp *GamePanel) lua.LuaGoFunction {
 		req.Sizes_only = true
 		for {
 			var resp mrgnet.StatusResponse
-			mrgnet.DoAction("status", req, &resp)
-			if resp.Err != "" {
-				base.Error().Printf("%s", resp.Err)
-				return 0
-			}
 			expect := gp.game.Turn + 1
-			if len(resp.Game.Before) == len(resp.Game.Execs) && len(resp.Game.Before) == expect {
+			// The script relies on the other turn being there once this returns, so
+			// keep trying even if the server can't be reached.
+			if err := mrgnet.DoAction("status", req, &resp); err != nil {
+				base.Error().Printf("Unable to check for the other player's turn: %v", err)
+			} else if len(resp.Game.Before) == expect && len(resp.Game.Execs) == expect {
 				base.Log().Printf("Found the expected %d states", expect)
-				req.Sizes_only = false
-				mrgnet.DoAction("status", req, &resp)
-				if resp.Err != "" {
-					base.Error().Printf("%s", resp.Err)
-					return 0
-				}
 				break
+			} else {
+				base.Log().Printf("Found %d instead of %d states", len(resp.Game.Execs), expect)
 			}
-			base.Log().Printf("Found %d instead of %d states", len(resp.Game.Execs), expect)
 			time.Sleep(time.Second * 5)
 		}
 		return 0
@@ -1850,13 +1827,12 @@ func netLatestStateAndExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 		req.Game_key = gp.game.net.key
 		req.Id = net_id
 		var resp mrgnet.StatusResponse
-		mrgnet.DoAction("status", req, &resp)
-		if resp.Err != "" {
-			base.Error().Printf("%s", resp.Err)
+		if err := mrgnet.DoAction("status", req, &resp); err != nil {
+			base.Error().Printf("Unable to get the latest turn: %v", err)
 			return 0
 		}
-		if len(resp.Game.Before) != len(resp.Game.Execs) {
-			base.Error().Printf("Not the same number of States and Execss")
+		if len(resp.Game.Before) == 0 || len(resp.Game.Before) != len(resp.Game.Execs) {
+			base.Error().Printf("Not the same number of States and Execs")
 			return 0
 		}
 		state := resp.Game.Before[len(resp.Game.Before)-1]

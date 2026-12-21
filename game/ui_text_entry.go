@@ -62,6 +62,7 @@ func (te *TextEntry) Text() string {
 
 func (te *TextEntry) SetText(text string) {
 	te.Entry.text = text
+	te.Entry.Default = "" // Think would replace the text with it
 	te.Entry.prev = text
 	te.Entry.cursor.index = 0
 	te.Entry.cursor.offset = -1

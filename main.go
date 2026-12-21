@@ -14,6 +14,7 @@ import (
 	"github.com/MobRulesGames/haunts/gin"
 	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/house"
+	"github.com/MobRulesGames/haunts/mrgnet"
 	"github.com/MobRulesGames/haunts/render"
 	"github.com/MobRulesGames/haunts/sound"
 	"github.com/Zyko0/go-sdl3/sdl"
@@ -222,6 +223,9 @@ func main() {
 	}()
 	setup()
 	base.Log().Printf("Version %s", revision())
+	if host := os.Getenv("HAUNTS_SERVER"); host != "" {
+		mrgnet.Host = host
+	}
 	if err := openWindow("Haunts", wdx, wdy); err != nil {
 		panic(err)
 	}

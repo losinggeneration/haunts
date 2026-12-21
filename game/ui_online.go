@@ -1,6 +1,7 @@
 package game
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 	"time"
@@ -129,28 +130,18 @@ func InsertOnlineMenu(ui gui.WidgetParent) error {
 			var req mrgnet.NewGameRequest
 			req.Id = net_id
 			var resp mrgnet.NewGameResponse
-			done := make(chan bool, 1)
-			go func() {
-				mrgnet.DoAction("new", req, &resp)
-				done <- true
-			}()
-			select {
-			case <-done:
-			case <-time.After(5 * time.Second):
-				resp.Err = "Couldn't connect to server."
-			}
+			err := mrgnet.DoAction("new", req, &resp)
 			<-sm.control.in
 			defer func() {
 				in_newgame = false
 				sm.control.out <- struct{}{}
 			}()
-			if resp.Err != "" {
-				sm.layout.Error.err = resp.Err
-				base.Error().Printf("Couldn't make new game: %v", resp.Err)
+			if err != nil {
+				sm.showError("Couldn't make new game", err)
 				return
 			}
 			ui.RemoveChild(&sm)
-			err := InsertMapChooser(
+			err = InsertMapChooser(
 				ui,
 				func(name string) {
 					ui.AddChild(MakeGamePanel(name, nil, nil, resp.Game_key))
@@ -180,43 +171,50 @@ func InsertOnlineMenu(ui gui.WidgetParent) error {
 
 		glb.update = make(chan mrgnet.ListGamesResponse)
 	}
-	go func() {
-		var resp mrgnet.ListGamesResponse
-		mrgnet.DoAction("list", mrgnet.ListGamesRequest{Id: net_id, Unstarted: true}, &resp)
-		sm.layout.Unstarted.update <- resp
-	}()
-	go func() {
-		var resp mrgnet.ListGamesResponse
-		mrgnet.DoAction("list", mrgnet.ListGamesRequest{Id: net_id, Unstarted: false}, &resp)
-		sm.layout.Active.update <- resp
-	}()
-
-	sm.layout.User.Button.f = func(interface{}) {
-		var req mrgnet.UpdateUserRequest
-		req.Name = sm.layout.User.Entry.text
-		req.Id = net_id
-		var resp mrgnet.UpdateUserResponse
+	for glb, unstarted := range map[*gameListBox]bool{&sm.layout.Active: false, &sm.layout.Unstarted: true} {
 		go func() {
-			mrgnet.DoAction("user", req, &resp)
-			<-sm.control.in
-			sm.layout.User.SetText(resp.Name)
-			sm.update_alpha = 1.0
-			sm.update_time = time.Now()
-			sm.control.out <- struct{}{}
+			var resp mrgnet.ListGamesResponse
+			err := mrgnet.DoAction("list", mrgnet.ListGamesRequest{Id: net_id, Unstarted: unstarted}, &resp)
+			if err != nil {
+				<-sm.control.in
+				sm.showError("Couldn't list games", err)
+				sm.control.out <- struct{}{}
+				return
+			}
+			glb.update <- resp
 		}()
 	}
-	go func() {
+
+	// Without a name this only gets the current one.
+	update_user := func(name string) {
 		var resp mrgnet.UpdateUserResponse
-		mrgnet.DoAction("user", mrgnet.UpdateUserRequest{Id: net_id}, &resp)
+		err := mrgnet.DoAction("user", mrgnet.UpdateUserRequest{Id: net_id, Name: name}, &resp)
 		<-sm.control.in
+		defer func() { sm.control.out <- struct{}{} }()
+		if err != nil {
+			sm.showError("Couldn't update the user", err)
+			return
+		}
 		sm.layout.User.SetText(resp.Name)
 		sm.update_alpha = 1.0
 		sm.update_time = time.Now()
-		sm.control.out <- struct{}{}
-	}()
+	}
+	sm.layout.User.Button.f = func(interface{}) {
+		go update_user(sm.layout.User.Entry.text)
+	}
+	go update_user("")
 
 	ui.AddChild(&sm)
 	return nil
+}
+
+// showError has to be called while holding sm.control.
+func (sm *OnlineMenu) showError(what string, err error) {
+	base.Error().Printf("%s: %v", what, err)
+	if errors.Is(err, mrgnet.ErrNoConnection) {
+		err = mrgnet.ErrNoConnection // the rest is too long to show
+	}
+	sm.layout.Error.err = err.Error()
 }
 
 func (sm *OnlineMenu) Requested() gui.Dims {
@@ -293,24 +291,14 @@ func (sm *OnlineMenu) Think(g *gui.Gui, t int64) {
 							req.Id = net_id
 							req.Game_key = game_key
 							var resp mrgnet.StatusResponse
-							done := make(chan bool, 1)
-							go func() {
-								mrgnet.DoAction("status", req, &resp)
-								done <- true
-							}()
-							select {
-							case <-done:
-							case <-time.After(5 * time.Second):
-								resp.Err = "Couldn't connect to server."
-							}
+							err := mrgnet.DoAction("status", req, &resp)
 							<-sm.control.in
 							defer func() {
 								in_joingame = false
 								sm.control.out <- struct{}{}
 							}()
-							if resp.Err != "" || resp.Game == nil {
-								sm.layout.Error.err = resp.Err
-								base.Error().Printf("Couldn't join game: %v", resp.Err)
+							if err != nil {
+								sm.showError("Couldn't join game", err)
 								return
 							}
 							sm.ui.RemoveChild(sm)
@@ -322,24 +310,14 @@ func (sm *OnlineMenu) Think(g *gui.Gui, t int64) {
 							req.Id = net_id
 							req.Game_key = game_key
 							var resp mrgnet.JoinGameResponse
-							done := make(chan bool, 1)
-							go func() {
-								mrgnet.DoAction("join", req, &resp)
-								done <- true
-							}()
-							select {
-							case <-done:
-							case <-time.After(5 * time.Second):
-								resp.Err = "Couldn't connect to server."
-							}
+							err := mrgnet.DoAction("join", req, &resp)
 							<-sm.control.in
 							defer func() {
 								in_joingame = false
 								sm.control.out <- struct{}{}
 							}()
-							if resp.Err != "" || !resp.Successful {
-								sm.layout.Error.err = resp.Err
-								base.Error().Printf("Couldn't join game: %v", resp.Err)
+							if err != nil {
+								sm.showError("Couldn't join game", err)
 								return
 							}
 							sm.ui.RemoveChild(sm)
@@ -358,20 +336,10 @@ func (sm *OnlineMenu) Think(g *gui.Gui, t int64) {
 							req.Id = net_id
 							req.Game_key = game_key
 							var resp mrgnet.KillResponse
-							done := make(chan bool, 1)
-							go func() {
-								mrgnet.DoAction("kill", req, &resp)
-								done <- true
-							}()
-							select {
-							case <-done:
-							case <-time.After(5 * time.Second):
-								resp.Err = "Couldn't connect to server."
-							}
+							err := mrgnet.DoAction("kill", req, &resp)
 							<-sm.control.in
-							if resp.Err != "" {
-								sm.layout.Error.err = resp.Err
-								base.Error().Printf("Couldn't kill game: %v", resp.Err)
+							if err != nil {
+								sm.showError("Couldn't kill game", err)
 							} else {
 								algorithm.Choose(&glb.games, func(gf gameField) bool {
 									return gf.key != req.Game_key
