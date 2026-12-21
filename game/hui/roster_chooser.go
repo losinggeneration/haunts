@@ -61,6 +61,10 @@ type RosterChooser struct {
 
 	on_undo func()
 
+	// Set once on_complete was called. The widget might not be removed right away,
+	// and anything that is clicked until then has to be ignored.
+	finished bool
+
 	// Render regions - makes it easy to remember where we rendered things so we
 	// know where to check for clicks.
 	render struct {
@@ -168,6 +172,9 @@ func (rc *RosterChooser) Think(ui *gui.Gui, t int64) {
 }
 
 func (rc *RosterChooser) Respond(ui *gui.Gui, group gui.EventGroup) bool {
+	if rc.finished {
+		return true
+	}
 	base.Log().Printf("RosterChooser.Respond")
 	if found, event := group.FindEvent('l'); found && event.Type == gin.Press {
 		rc.focus += rc.layout.Num_options
@@ -196,6 +203,7 @@ func (rc *RosterChooser) Respond(ui *gui.Gui, group gui.EventGroup) bool {
 		} else if gp.Inside(rc.render.done) {
 			if rc.selector(-1, rc.selected, false) {
 				base.Log().Printf("calling on-complete")
+				rc.finished = true
 				rc.on_complete(rc.selected)
 			}
 			return true

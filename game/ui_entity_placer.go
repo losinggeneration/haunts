@@ -57,6 +57,10 @@ type EntityPlacer struct {
 	pattern      string
 	mx, my       int
 	last_t       int64
+
+	// Set once Done was clicked. The script removes this widget a bit later, and
+	// anything that is clicked until then has to be ignored.
+	finished bool
 }
 
 func MakeEntityPlacer(game *Game, roster_names []string, roster_costs []int, min, max int, pattern string) (*EntityPlacer, <-chan []*Entity, error) {
@@ -88,6 +92,7 @@ func MakeEntityPlacer(game *Game, roster_names []string, roster_costs []int, min
 	}
 	done := make(chan []*Entity)
 	ep.layout.Done.f = func(interface{}) {
+		ep.finished = true
 		done <- ep.ents
 		close(done)
 		house.PopSpawnRegexp()
@@ -181,6 +186,9 @@ func (ep *EntityPlacer) Think(g *gui.Gui, t int64) {
 }
 
 func (ep *EntityPlacer) Respond(g *gui.Gui, group gui.EventGroup) bool {
+	if ep.finished {
+		return true
+	}
 	cursor := group.Events[0].Key.Cursor()
 	if cursor != nil {
 		ep.mx, ep.my = cursor.Point()

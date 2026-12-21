@@ -213,6 +213,10 @@ type Chooser struct {
 	mx, my             int
 
 	last_t int64
+
+	// Set once Back or Next was clicked. The script removes this widget a bit
+	// later, and anything that is clicked until then has to be ignored.
+	finished bool
 }
 
 func InsertMapChooser(ui gui.WidgetParent, chosen func(string), resert func(ui gui.WidgetParent) error) error {
@@ -313,6 +317,7 @@ func MakeChooser(opts []Option) (*Chooser, <-chan []string, error) {
 	done := make(chan []string, 1)
 	ch.selected = make(map[int]bool)
 	ch.layout.Back.f = func(interface{}) {
+		ch.finished = true
 		done <- nil
 		close(done)
 	}
@@ -323,6 +328,7 @@ func MakeChooser(opts []Option) (*Chooser, <-chan []string, error) {
 				res = append(res, ch.options[i].String())
 			}
 		}
+		ch.finished = true
 		done <- res
 		close(done)
 	}
@@ -421,6 +427,9 @@ func (c *Chooser) Think(g *gui.Gui, t int64) {
 }
 
 func (c *Chooser) Respond(g *gui.Gui, group gui.EventGroup) bool {
+	if c.finished {
+		return true
+	}
 	cursor := group.Events[0].Key.Cursor()
 	if cursor != nil {
 		c.mx, c.my = cursor.Point()
