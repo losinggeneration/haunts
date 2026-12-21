@@ -12,8 +12,8 @@ import (
 	"os"
 	"path/filepath"
 
-	lua "github.com/MobRulesGames/golua"
 	"github.com/MobRulesGames/haunts/base"
+	"github.com/aarzilli/golua/lua"
 )
 
 type Player struct {

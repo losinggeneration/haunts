@@ -1,11 +1,11 @@
 github.com/MobRulesGames/fmod v0.0.0-20121207023041-90f897047d59 h1:liMev5j3+XXrPwj4Cw47bHvUFDvwLB7C5AuFv+mR2Io=
 github.com/MobRulesGames/fmod v0.0.0-20121207023041-90f897047d59/go.mod h1:6X6o4I+6yNjDUZpbmGIK94Ia6BCrRkxCK/No4CaifWw=
-github.com/MobRulesGames/golua v0.0.0-20120622212636-5a5ec5615e86 h1:dyvn2yZrPZHqdFFy/C9k4KkVw1Y2rRgMq8Qgz1u7wNY=
-github.com/MobRulesGames/golua v0.0.0-20120622212636-5a5ec5615e86/go.mod h1:rssLrxruUVO+6SAH+bWvwxJbkDiqrZhIO2v3xKdweII=
 github.com/Zyko0/go-sdl3 v0.1.4 h1:gqEmtgZKVTF+ch+XKgacODw7bBgUqZWDUS0CvjjOgxQ=
 github.com/Zyko0/go-sdl3 v0.1.4/go.mod h1:pnJeEnZgR5w7fO4SEE1q1rDMSzu8Xz+uLwBgkEtmgYs=
 github.com/Zyko0/purego-gen v0.0.2 h1:V7YERu8PkMTxmyskhliA/73TN8+ey2dCGgQspWasdH8=
 github.com/Zyko0/purego-gen v0.0.2/go.mod h1:iuFOr+sU1vpV+qI5CFZj3v54BgQVGQYKqXjRbYNBMJw=
+github.com/aarzilli/golua v0.0.0-20261010104443-b6fbcfdc648e h1:ktNSC5kQiQzq9+U9y0g/JuX0ki66rIaQcZOF7xGVe0U=
+github.com/aarzilli/golua v0.0.0-20261010104443-b6fbcfdc648e/go.mod h1:hMjfaJVSqVnxenMlsxrq3Ni+vrm9Hs64tU4M7dhUoO4=
 github.com/ebitengine/purego v0.10.2 h1:W809HbnvzAxgdm+aOvlSekrM16wGCdT/e76+9tS7gzE=
 github.com/ebitengine/purego v0.10.2/go.mod h1:iIjxzd6CiRiOG0UyXP+V1+jWqUXVjPKLAI0mRfJZTmQ=
 github.com/fsnotify/fsnotify v1.10.1 h1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx59Ho=

@@ -3,8 +3,8 @@ package ai
 import (
 	"fmt"
 
-	lua "github.com/MobRulesGames/golua"
 	"github.com/MobRulesGames/haunts/game"
+	"github.com/aarzilli/golua/lua"
 )
 
 func (a *Ai) addDenizensContext() {
@@ -14,7 +14,7 @@ func (a *Ai) addDenizensContext() {
 	a.L.Register("AllDenizens", allDenizens(a))
 }
 
-func isActiveDenizen(a *Ai) lua.GoFunction {
+func isActiveDenizen(a *Ai) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !game.LuaCheckParamsOk(L, "IsActive", game.LuaEntity) {
 			return 0
@@ -33,7 +33,7 @@ func isActiveDenizen(a *Ai) lua.GoFunction {
 	}
 }
 
-func allDenizens(a *Ai) lua.GoFunction {
+func allDenizens(a *Ai) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !game.LuaCheckParamsOk(L, "AllDenizens") {
 			return 0
@@ -43,7 +43,7 @@ func allDenizens(a *Ai) lua.GoFunction {
 		for _, ent := range a.game.Ents {
 			if ent.HauntEnt != nil {
 				count++
-				L.PushInteger(count)
+				L.PushInteger(int64(count))
 				game.LuaPushEntity(L, ent)
 				L.SetTable(-3)
 			}
@@ -52,7 +52,7 @@ func allDenizens(a *Ai) lua.GoFunction {
 	}
 }
 
-func setDenizenMasterInfo(a *Ai) lua.GoFunction {
+func setDenizenMasterInfo(a *Ai) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !game.LuaCheckParamsOk(L, "SetEntityMasterInfo", game.LuaEntity, game.LuaString, game.LuaAnything) {
 			return 0
@@ -78,7 +78,7 @@ func setDenizenMasterInfo(a *Ai) lua.GoFunction {
 	}
 }
 
-func execDenizen(a *Ai) lua.GoFunction {
+func execDenizen(a *Ai) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !game.LuaNumParamsOk(L, 1, "ExecDenizen") {
 			return 0

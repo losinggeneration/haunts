@@ -5,7 +5,6 @@ import (
 	"math"
 	"path/filepath"
 
-	lua "github.com/MobRulesGames/golua"
 	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game"
@@ -14,6 +13,7 @@ import (
 	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/house"
 	"github.com/MobRulesGames/haunts/texture"
+	"github.com/aarzilli/golua/lua"
 	"github.com/go-gl/gl/v2.1/gl"
 )
 
@@ -115,7 +115,7 @@ func (exec *moveExec) Push(L *lua.State, g *game.Game) {
 	L.PushString("Path")
 	L.NewTable()
 	for i := range exec.Path {
-		L.PushInteger(i + 1)
+		L.PushInteger(int64(i + 1))
 		_, x, y := g.FromVertex(exec.Path[i])
 		game.LuaPushPoint(L, x, y)
 		L.SetTable(-3)

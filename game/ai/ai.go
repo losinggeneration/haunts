@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	lua "github.com/MobRulesGames/golua"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game"
+	"github.com/aarzilli/golua/lua"
 	"github.com/fsnotify/fsnotify"
 )
 
@@ -107,8 +107,7 @@ func (a *Ai) setupLuaState() error {
 	}
 	a.Prog = string(prog)
 	a.watch(a.path)
-	a.L = lua.NewState()
-	a.L.OpenLibs()
+	a.L = game.LuaNewState()
 	switch a.kind {
 	case game.EntityAi:
 		a.addEntityContext()
@@ -156,10 +155,10 @@ func (a *Ai) setupLuaState() error {
 			base.Error().Printf("Can't call randN with a value <= 0.")
 			return 0
 		}
-		L.PushInteger(rand.Intn(val) + 1)
+		L.PushInteger(int64(rand.Intn(val) + 1))
 		return 1
 	})
-	a.L.DoString(a.Prog)
+	game.LuaDoString(a.L, a.Prog)
 	return nil
 }
 
@@ -211,7 +210,7 @@ func (a *Ai) loadUtils(dir string) {
 				return nil
 			}
 			base.Log().Printf("Loaded lua utils file '%s'", path)
-			a.L.DoString(string(data))
+			game.LuaDoString(a.L, string(data))
 		}
 		return nil
 	})
@@ -263,11 +262,9 @@ func (a *Ai) masterRoutine() {
 					base.Log().Printf("Evaluating lua script: %s", a.Prog)
 					// Reset the execution limit in case it was set to 0 due to a
 					// previous error
-					a.L.SetExecutionLimit(2500000)
+					game.LuaSetExecutionLimit(a.L, 2500000)
 
-					// DoString will panic, and we can catch that, calling it manually
-					// will exit() if it fails, which we cannot catch
-					a.L.DoString("Think()")
+					game.LuaDoString(a.L, "Think()")
 					if a.ent == nil {
 						base.Log().Printf("Completed master")
 					} else {

@@ -4,7 +4,6 @@ import (
 	"encoding/gob"
 	"path/filepath"
 
-	lua "github.com/MobRulesGames/golua"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game"
 	"github.com/MobRulesGames/haunts/game/status"
@@ -12,6 +11,7 @@ import (
 	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/sprite"
 	"github.com/MobRulesGames/haunts/texture"
+	"github.com/aarzilli/golua/lua"
 	"github.com/go-gl/gl/v2.1/gl"
 )
 
@@ -112,22 +112,22 @@ func (a *BasicAttack) Push(L *lua.State) {
 	L.PushString(a.Name)
 	L.SetTable(-3)
 	L.PushString("Ap")
-	L.PushInteger(a.Ap)
+	L.PushInteger(int64(a.Ap))
 	L.SetTable(-3)
 	L.PushString("Damage")
-	L.PushInteger(a.Damage)
+	L.PushInteger(int64(a.Damage))
 	L.SetTable(-3)
 	L.PushString("Strength")
-	L.PushInteger(a.Strength)
+	L.PushInteger(int64(a.Strength))
 	L.SetTable(-3)
 	L.PushString("Range")
-	L.PushInteger(a.Range)
+	L.PushInteger(int64(a.Range))
 	L.SetTable(-3)
 	L.PushString("Ammo")
 	if a.Current_ammo == -1 {
 		L.PushInteger(1000)
 	} else {
-		L.PushInteger(a.Current_ammo)
+		L.PushInteger(int64(a.Current_ammo))
 	}
 	L.SetTable(-3)
 }

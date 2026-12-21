@@ -5,11 +5,11 @@ import (
 	"encoding/gob"
 	"fmt"
 
-	lua "github.com/MobRulesGames/golua"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/house"
 	"github.com/MobRulesGames/haunts/texture"
+	"github.com/aarzilli/golua/lua"
 )
 
 var action_map map[string]func() Action

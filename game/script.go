@@ -8,7 +8,6 @@ import (
 	"regexp"
 	"time"
 
-	lua "github.com/MobRulesGames/golua"
 	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game/hui"
@@ -18,6 +17,7 @@ import (
 	"github.com/MobRulesGames/haunts/mrgnet"
 	"github.com/MobRulesGames/haunts/sound"
 	"github.com/MobRulesGames/haunts/texture"
+	"github.com/aarzilli/golua/lua"
 	"github.com/go-gl/gl/v2.1/gl"
 )
 
@@ -61,55 +61,54 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 	gp.script = &gameScript{}
 	base.Log().Printf("script = %p", gp.script)
 
-	gp.script.L = lua.NewState()
-	gp.script.L.OpenLibs()
-	gp.script.L.SetExecutionLimit(25000)
+	gp.script.L = LuaNewState()
+	LuaSetExecutionLimit(gp.script.L, 25000)
 	gp.script.L.NewTable()
 	LuaPushSmartFunctionTable(gp.script.L, FunctionTable{
-		"ChooserFromFile":                   func() { gp.script.L.PushGoFunctionAsCFunction(chooserFromFile(gp)) },
-		"StartScript":                       func() { gp.script.L.PushGoFunctionAsCFunction(startScript(gp, player)) },
-		"GameOnRound":                       func() { gp.script.L.PushGoFunctionAsCFunction(doGameOnRound(gp)) },
-		"SaveGameState":                     func() { gp.script.L.PushGoFunctionAsCFunction(saveGameState(gp)) },
-		"LoadGameState":                     func() { gp.script.L.PushGoFunctionAsCFunction(loadGameState(gp)) },
-		"DoExec":                            func() { gp.script.L.PushGoFunctionAsCFunction(doExec(gp)) },
-		"SelectEnt":                         func() { gp.script.L.PushGoFunctionAsCFunction(selectEnt(gp)) },
-		"FocusPos":                          func() { gp.script.L.PushGoFunctionAsCFunction(focusPos(gp)) },
-		"FocusZoom":                         func() { gp.script.L.PushGoFunctionAsCFunction(focusZoom(gp)) },
-		"SelectHouse":                       func() { gp.script.L.PushGoFunctionAsCFunction(selectHouse(gp)) },
-		"LoadHouse":                         func() { gp.script.L.PushGoFunctionAsCFunction(loadHouse(gp)) },
-		"SaveStore":                         func() { gp.script.L.PushGoFunctionAsCFunction(saveStore(gp, player)) },
-		"ShowMainBar":                       func() { gp.script.L.PushGoFunctionAsCFunction(showMainBar(gp, player)) },
-		"SpawnEntityAtPosition":             func() { gp.script.L.PushGoFunctionAsCFunction(spawnEntityAtPosition(gp)) },
-		"GetSpawnPointsMatching":            func() { gp.script.L.PushGoFunctionAsCFunction(getSpawnPointsMatching(gp)) },
-		"SpawnEntitySomewhereInSpawnPoints": func() { gp.script.L.PushGoFunctionAsCFunction(spawnEntitySomewhereInSpawnPoints(gp)) },
-		"IsSpawnPointInLos":                 func() { gp.script.L.PushGoFunctionAsCFunction(isSpawnPointInLos(gp)) },
-		"PlaceEntities":                     func() { gp.script.L.PushGoFunctionAsCFunction(placeEntities(gp)) },
-		"RoomAtPos":                         func() { gp.script.L.PushGoFunctionAsCFunction(roomAtPos(gp)) },
-		"SetLosMode":                        func() { gp.script.L.PushGoFunctionAsCFunction(setLosMode(gp)) },
-		"GetAllEnts":                        func() { gp.script.L.PushGoFunctionAsCFunction(getAllEnts(gp)) },
-		"DialogBox":                         func() { gp.script.L.PushGoFunctionAsCFunction(dialogBox(gp)) },
-		"PickFromN":                         func() { gp.script.L.PushGoFunctionAsCFunction(pickFromN(gp)) },
-		"SetGear":                           func() { gp.script.L.PushGoFunctionAsCFunction(setGear(gp)) },
-		"BindAi":                            func() { gp.script.L.PushGoFunctionAsCFunction(bindAi(gp)) },
-		"SetVisibility":                     func() { gp.script.L.PushGoFunctionAsCFunction(setVisibility(gp)) },
-		"EndPlayerInteraction":              func() { gp.script.L.PushGoFunctionAsCFunction(endPlayerInteraction(gp)) },
-		"GetLos":                            func() { gp.script.L.PushGoFunctionAsCFunction(getLos(gp)) },
-		"SetVisibleSpawnPoints":             func() { gp.script.L.PushGoFunctionAsCFunction(setVisibleSpawnPoints(gp)) },
-		"SetCondition":                      func() { gp.script.L.PushGoFunctionAsCFunction(setCondition(gp)) },
-		"SetPosition":                       func() { gp.script.L.PushGoFunctionAsCFunction(setPosition(gp)) },
-		"SetHp":                             func() { gp.script.L.PushGoFunctionAsCFunction(setHp(gp)) },
-		"SetAp":                             func() { gp.script.L.PushGoFunctionAsCFunction(setAp(gp)) },
-		"RemoveEnt":                         func() { gp.script.L.PushGoFunctionAsCFunction(removeEnt(gp)) },
-		"PlayAnimations":                    func() { gp.script.L.PushGoFunctionAsCFunction(playAnimations(gp)) },
-		"PlayMusic":                         func() { gp.script.L.PushGoFunctionAsCFunction(playMusic(gp)) },
-		"StopMusic":                         func() { gp.script.L.PushGoFunctionAsCFunction(stopMusic(gp)) },
-		"SetMusicParam":                     func() { gp.script.L.PushGoFunctionAsCFunction(setMusicParam(gp)) },
-		"PlaySound":                         func() { gp.script.L.PushGoFunctionAsCFunction(playSound(gp)) },
-		"SetWaypoint":                       func() { gp.script.L.PushGoFunctionAsCFunction(setWaypoint(gp)) },
-		"RemoveWaypoint":                    func() { gp.script.L.PushGoFunctionAsCFunction(removeWaypoint(gp)) },
-		"Rand":                              func() { gp.script.L.PushGoFunctionAsCFunction(randFunc(gp)) },
-		"Sleep":                             func() { gp.script.L.PushGoFunctionAsCFunction(sleepFunc(gp)) },
-		"EndGame":                           func() { gp.script.L.PushGoFunctionAsCFunction(endGameFunc(gp)) },
+		"ChooserFromFile":                   func() { gp.script.L.PushGoClosure(chooserFromFile(gp)) },
+		"StartScript":                       func() { gp.script.L.PushGoClosure(startScript(gp, player)) },
+		"GameOnRound":                       func() { gp.script.L.PushGoClosure(doGameOnRound(gp)) },
+		"SaveGameState":                     func() { gp.script.L.PushGoClosure(saveGameState(gp)) },
+		"LoadGameState":                     func() { gp.script.L.PushGoClosure(loadGameState(gp)) },
+		"DoExec":                            func() { gp.script.L.PushGoClosure(doExec(gp)) },
+		"SelectEnt":                         func() { gp.script.L.PushGoClosure(selectEnt(gp)) },
+		"FocusPos":                          func() { gp.script.L.PushGoClosure(focusPos(gp)) },
+		"FocusZoom":                         func() { gp.script.L.PushGoClosure(focusZoom(gp)) },
+		"SelectHouse":                       func() { gp.script.L.PushGoClosure(selectHouse(gp)) },
+		"LoadHouse":                         func() { gp.script.L.PushGoClosure(loadHouse(gp)) },
+		"SaveStore":                         func() { gp.script.L.PushGoClosure(saveStore(gp, player)) },
+		"ShowMainBar":                       func() { gp.script.L.PushGoClosure(showMainBar(gp, player)) },
+		"SpawnEntityAtPosition":             func() { gp.script.L.PushGoClosure(spawnEntityAtPosition(gp)) },
+		"GetSpawnPointsMatching":            func() { gp.script.L.PushGoClosure(getSpawnPointsMatching(gp)) },
+		"SpawnEntitySomewhereInSpawnPoints": func() { gp.script.L.PushGoClosure(spawnEntitySomewhereInSpawnPoints(gp)) },
+		"IsSpawnPointInLos":                 func() { gp.script.L.PushGoClosure(isSpawnPointInLos(gp)) },
+		"PlaceEntities":                     func() { gp.script.L.PushGoClosure(placeEntities(gp)) },
+		"RoomAtPos":                         func() { gp.script.L.PushGoClosure(roomAtPos(gp)) },
+		"SetLosMode":                        func() { gp.script.L.PushGoClosure(setLosMode(gp)) },
+		"GetAllEnts":                        func() { gp.script.L.PushGoClosure(getAllEnts(gp)) },
+		"DialogBox":                         func() { gp.script.L.PushGoClosure(dialogBox(gp)) },
+		"PickFromN":                         func() { gp.script.L.PushGoClosure(pickFromN(gp)) },
+		"SetGear":                           func() { gp.script.L.PushGoClosure(setGear(gp)) },
+		"BindAi":                            func() { gp.script.L.PushGoClosure(bindAi(gp)) },
+		"SetVisibility":                     func() { gp.script.L.PushGoClosure(setVisibility(gp)) },
+		"EndPlayerInteraction":              func() { gp.script.L.PushGoClosure(endPlayerInteraction(gp)) },
+		"GetLos":                            func() { gp.script.L.PushGoClosure(getLos(gp)) },
+		"SetVisibleSpawnPoints":             func() { gp.script.L.PushGoClosure(setVisibleSpawnPoints(gp)) },
+		"SetCondition":                      func() { gp.script.L.PushGoClosure(setCondition(gp)) },
+		"SetPosition":                       func() { gp.script.L.PushGoClosure(setPosition(gp)) },
+		"SetHp":                             func() { gp.script.L.PushGoClosure(setHp(gp)) },
+		"SetAp":                             func() { gp.script.L.PushGoClosure(setAp(gp)) },
+		"RemoveEnt":                         func() { gp.script.L.PushGoClosure(removeEnt(gp)) },
+		"PlayAnimations":                    func() { gp.script.L.PushGoClosure(playAnimations(gp)) },
+		"PlayMusic":                         func() { gp.script.L.PushGoClosure(playMusic(gp)) },
+		"StopMusic":                         func() { gp.script.L.PushGoClosure(stopMusic(gp)) },
+		"SetMusicParam":                     func() { gp.script.L.PushGoClosure(setMusicParam(gp)) },
+		"PlaySound":                         func() { gp.script.L.PushGoClosure(playSound(gp)) },
+		"SetWaypoint":                       func() { gp.script.L.PushGoClosure(setWaypoint(gp)) },
+		"RemoveWaypoint":                    func() { gp.script.L.PushGoClosure(removeWaypoint(gp)) },
+		"Rand":                              func() { gp.script.L.PushGoClosure(randFunc(gp)) },
+		"Sleep":                             func() { gp.script.L.PushGoClosure(sleepFunc(gp)) },
+		"EndGame":                           func() { gp.script.L.PushGoClosure(endGameFunc(gp)) },
 	})
 	gp.script.L.SetMetaTable(-2)
 	gp.script.L.SetGlobal("Script")
@@ -117,17 +116,17 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 	gp.script.L.NewTable()
 	LuaPushSmartFunctionTable(gp.script.L, FunctionTable{
 		"Active": func() {
-			gp.script.L.PushGoFunctionAsCFunction(
+			gp.script.L.PushGoClosure(
 				func(L *lua.State) int {
 					L.PushBoolean(game_key != "")
 					return 1
 				})
 		},
-		"Side":                func() { gp.script.L.PushGoFunctionAsCFunction(netSideFunc(gp)) },
-		"UpdateState":         func() { gp.script.L.PushGoFunctionAsCFunction(updateStateFunc(gp)) },
-		"UpdateExecs":         func() { gp.script.L.PushGoFunctionAsCFunction(updateExecsFunc(gp)) },
-		"Wait":                func() { gp.script.L.PushGoFunctionAsCFunction(netWaitFunc(gp)) },
-		"LatestStateAndExecs": func() { gp.script.L.PushGoFunctionAsCFunction(netLatestStateAndExecsFunc(gp)) },
+		"Side":                func() { gp.script.L.PushGoClosure(netSideFunc(gp)) },
+		"UpdateState":         func() { gp.script.L.PushGoClosure(updateStateFunc(gp)) },
+		"UpdateExecs":         func() { gp.script.L.PushGoClosure(updateExecsFunc(gp)) },
+		"Wait":                func() { gp.script.L.PushGoClosure(netWaitFunc(gp)) },
+		"LatestStateAndExecs": func() { gp.script.L.PushGoClosure(netLatestStateAndExecsFunc(gp)) },
 	})
 	gp.script.L.SetMetaTable(-2)
 	gp.script.L.SetGlobal("Net")
@@ -146,8 +145,8 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 	}
 
 	if game_key == "" {
-		res := gp.script.L.DoString(string(prog))
-		if !res {
+		err := LuaDoString(gp.script.L, string(prog))
+		if err != nil {
 			base.Error().Printf("There was an error running script %s:\n%s", path, prog)
 		}
 	}
@@ -186,8 +185,8 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 				} else {
 					prog = resp.Game.Script
 				}
-				res := gp.script.L.DoString(string(prog))
-				if !res {
+				err := LuaDoString(gp.script.L, string(prog))
+				if err != nil {
 					base.Error().Printf("There was an error running script %s:\n%s", path, prog)
 					return
 				}
@@ -209,7 +208,7 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 						states = resp.Game.After[len(resp.Game.Execs)-1]
 					}
 					loadGameStateRaw(gp, gp.script.L, string(states))
-					gp.script.L.DoString("OnStartup()")
+					LuaDoString(gp.script.L, "OnStartup()")
 
 					gp.game.net.game = resp.Game
 					gp.game.net.key = game_key
@@ -239,17 +238,17 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 				gp.script.L.SetTable(-3)
 			}
 			gp.script.L.SetGlobal("__data")
-			gp.script.L.SetExecutionLimit(250000)
+			LuaSetExecutionLimit(gp.script.L, 250000)
 			if player.No_init {
 				gp.script.syncStart()
 				loadGameStateRaw(gp, gp.script.L, player.Game_state)
 				gp.game.script = gp.script
 				gp.script.syncEnd()
 			} else {
-				if !gp.script.L.DoString("Init(__data)") {
-					base.Error().Printf("Error running Init(): %s", gp.script.L.ToString(-1))
+				if err := LuaDoString(gp.script.L, "Init(__data)"); err != nil {
+					base.Error().Printf("Error running Init(): %v", err)
 				}
-				gp.script.L.DoString("OnStartup()")
+				LuaDoString(gp.script.L, "OnStartup()")
 				for i := range gp.game.Ents {
 					gp.game.Ents[i].Ai.Activate()
 				}
@@ -284,10 +283,10 @@ func (gs *gameScript) OnRoundWaiting(g *Game) {
 		// <- round end done
 		// base.Log().Printf("Game script: %p", gs)
 		// base.Log().Printf("Lua state: %p", gs.L)
-		// gs.L.SetExecutionLimit(250000)
+		// LuaSetExecutionLimit(gs.L, 250000)
 		// cmd := fmt.Sprintf("RoundStart(%t, %d)", g.Side == SideExplorers, (g.Turn+1)/2)
 		// base.Log().Printf("cmd: '%s'", cmd)
-		// gs.L.DoString(cmd)
+		// LuaDoString(gs.L, cmd)
 
 		// signals to the game that we're done with the startup stuff
 		g.comm.script_to_game <- nil
@@ -299,9 +298,9 @@ func (gs *gameScript) OnRoundWaiting(g *Game) {
 			panic("Got an exec when we shouldn't have gotten one.")
 		}
 
-		gs.L.SetExecutionLimit(250000)
+		LuaSetExecutionLimit(gs.L, 250000)
 		base.Log().Printf("Doing RoundEnd(%t, %d)", g.Side == SideExplorers, (g.Turn+1)/2)
-		gs.L.DoString(fmt.Sprintf("RoundEnd(%t, %d)", g.Side == SideExplorers, (g.Turn+1)/2))
+		LuaDoString(gs.L, fmt.Sprintf("RoundEnd(%t, %d)", g.Side == SideExplorers, (g.Turn+1)/2))
 
 		base.Log().Printf("ScriptComm: Starting the RoundEnd phase out")
 		g.comm.script_to_game <- nil
@@ -333,10 +332,10 @@ func (gs *gameScript) OnRound(g *Game) {
 		// <- round end done
 		base.Log().Printf("Game script: %p", gs)
 		base.Log().Printf("Lua state: %p", gs.L)
-		gs.L.SetExecutionLimit(250000)
+		LuaSetExecutionLimit(gs.L, 250000)
 		cmd := fmt.Sprintf("RoundStart(%t, %d)", g.Side == SideExplorers, (g.Turn+1)/2)
 		base.Log().Printf("cmd: '%s'", cmd)
-		gs.L.DoString(cmd)
+		LuaDoString(gs.L, cmd)
 
 		// signals to the game that we're done with the startup stuff
 		g.comm.script_to_game <- nil
@@ -354,11 +353,11 @@ func (gs *gameScript) OnRound(g *Game) {
 
 			exec := _exec.(ActionExec)
 			if vpath := exec.GetPath(); vpath != nil {
-				gs.L.SetExecutionLimit(250000)
+				LuaSetExecutionLimit(gs.L, 250000)
 				exec.Push(gs.L, g)
 				gs.L.NewTable()
 				for i := range vpath {
-					gs.L.PushInteger(i + 1)
+					gs.L.PushInteger(int64(i + 1))
 					_, x, y := g.FromVertex(vpath[i])
 					LuaPushPoint(gs.L, x, y)
 					gs.L.SetTable(-3)
@@ -375,7 +374,7 @@ func (gs *gameScript) OnRound(g *Game) {
 							base.Error().Printf("OnMove(): %v", r)
 						}
 					}()
-					gs.L.DoString(cmd)
+					LuaDoString(gs.L, cmd)
 					gs.L.GetGlobal("__truncate")
 					truncate := gs.L.ToInteger(-1)
 					gs.L.Pop(1)
@@ -392,7 +391,7 @@ func (gs *gameScript) OnRound(g *Game) {
 			<-g.comm.game_to_script
 			base.Log().Printf("ScriptComm: Got action secondary")
 			// Run OnAction here
-			gs.L.SetExecutionLimit(250000)
+			LuaSetExecutionLimit(gs.L, 250000)
 			exec.Push(gs.L, g)
 			str, err := base.ToGobToBase64([]ActionExec{exec})
 			if err != nil {
@@ -407,13 +406,13 @@ func (gs *gameScript) OnRound(g *Game) {
 			gs.L.SetGlobal("__exec")
 			cmd = fmt.Sprintf("OnAction(%t, %d, %s)", g.Side == SideExplorers, (g.Turn+1)/2, "__exec")
 			base.Log().Printf("cmd: '%s'", cmd)
-			gs.L.DoString(cmd)
+			LuaDoString(gs.L, cmd)
 			g.comm.script_to_game <- nil
 			base.Log().Printf("ScriptComm: Done with OnAction")
 		}
 
-		gs.L.SetExecutionLimit(250000)
-		gs.L.DoString(fmt.Sprintf("RoundEnd(%t, %d)", g.Side == SideExplorers, (g.Turn+1)/2))
+		LuaSetExecutionLimit(gs.L, 250000)
+		LuaDoString(gs.L, fmt.Sprintf("RoundEnd(%t, %d)", g.Side == SideExplorers, (g.Turn+1)/2))
 
 		base.Log().Printf("ScriptComm: Starting the RoundEnd phase out")
 		g.comm.script_to_game <- nil
@@ -447,7 +446,7 @@ func (gp *GamePanel) scriptThinkOnce() {
 	}
 }
 
-func startScript(gp *GamePanel, player *Player) lua.GoFunction {
+func startScript(gp *GamePanel, player *Player) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "StartScript", LuaString) {
 			return 0
@@ -458,9 +457,9 @@ func startScript(gp *GamePanel, player *Player) lua.GoFunction {
 		player.Script_path = script
 		player.No_init = false
 		gp.script.syncEnd()
-		res := gp.script.L.DoString("Script.SaveStore()")
+		err := LuaDoString(gp.script.L, "Script.SaveStore()")
 		gp.script.syncStart()
-		if !res {
+		if err != nil {
 			base.Error().Printf("Unable to properly autosave.")
 		}
 		startGameScript(gp, script, player, nil, gp.game.net.key)
@@ -468,7 +467,7 @@ func startScript(gp *GamePanel, player *Player) lua.GoFunction {
 	}
 }
 
-func selectHouse(gp *GamePanel) lua.GoFunction {
+func selectHouse(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SelectHouse") {
 			return 0
@@ -498,7 +497,7 @@ type totalState struct {
 	Store []byte
 }
 
-func saveGameState(gp *GamePanel) lua.GoFunction {
+func saveGameState(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SaveGameState") {
 			return 0
@@ -527,7 +526,7 @@ func saveGameState(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func doGameOnRound(gp *GamePanel) lua.GoFunction {
+func doGameOnRound(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "GameOnRound") {
 			return 0
@@ -598,7 +597,7 @@ func loadGameStateRaw(gp *GamePanel, L *lua.State, state string) {
 	gp.AnchorBox.AddChild(MakeOverlay(gp.game), gui.Anchor{0.5, 0.5, 0.5, 0.5})
 }
 
-func loadGameState(gp *GamePanel) lua.GoFunction {
+func loadGameState(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "LoadGameState", LuaString) {
 			return 0
@@ -610,7 +609,7 @@ func loadGameState(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func doExec(gp *GamePanel) lua.GoFunction {
+func doExec(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "DoExec", LuaTable) {
 			return 0
@@ -658,7 +657,7 @@ func doExec(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func selectEnt(gp *GamePanel) lua.GoFunction {
+func selectEnt(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SelectEnt", LuaEntity) {
 			return 0
@@ -679,7 +678,7 @@ func selectEnt(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func focusPos(gp *GamePanel) lua.GoFunction {
+func focusPos(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "FocusPos", LuaPoint) {
 			return 0
@@ -692,7 +691,7 @@ func focusPos(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func focusZoom(gp *GamePanel) lua.GoFunction {
+func focusZoom(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "FocusZoom", LuaFloat) {
 			return 0
@@ -704,7 +703,7 @@ func focusZoom(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func chooserFromFile(gp *GamePanel) lua.GoFunction {
+func chooserFromFile(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "ChooserFromFile", LuaString) {
 			return 0
@@ -723,7 +722,7 @@ func chooserFromFile(gp *GamePanel) lua.GoFunction {
 		res := <-done
 		L.NewTable()
 		for i, s := range res {
-			L.PushInteger(i + 1)
+			L.PushInteger(int64(i + 1))
 			L.PushString(s)
 			L.SetTable(-3)
 		}
@@ -733,7 +732,7 @@ func chooserFromFile(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func loadHouse(gp *GamePanel) lua.GoFunction {
+func loadHouse(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "LoadHouse", LuaString) {
 			return 0
@@ -761,7 +760,7 @@ func loadHouse(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func showMainBar(gp *GamePanel, player *Player) lua.GoFunction {
+func showMainBar(gp *GamePanel, player *Player) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "ShowMainBar", LuaBoolean) {
 			return 0
@@ -797,7 +796,7 @@ func showMainBar(gp *GamePanel, player *Player) lua.GoFunction {
 	}
 }
 
-func spawnEntityAtPosition(gp *GamePanel) lua.GoFunction {
+func spawnEntityAtPosition(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SpawnEntityAtPosition", LuaString, LuaPoint) {
 			return 0
@@ -816,7 +815,7 @@ func spawnEntityAtPosition(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func getSpawnPointsMatching(gp *GamePanel) lua.GoFunction {
+func getSpawnPointsMatching(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "GetSpawnPointsMatching", LuaString) {
 			return 0
@@ -836,7 +835,7 @@ func getSpawnPointsMatching(gp *GamePanel) lua.GoFunction {
 				continue
 			}
 			count++
-			L.PushInteger(count)
+			L.PushInteger(int64(count))
 			LuaPushSpawnPoint(L, gp.game, sp)
 			L.SetTable(-3)
 		}
@@ -844,7 +843,7 @@ func getSpawnPointsMatching(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func spawnEntitySomewhereInSpawnPoints(gp *GamePanel) lua.GoFunction {
+func spawnEntitySomewhereInSpawnPoints(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SpawnEntitySomewhereInSpawnPoints", LuaString, LuaArray, LuaBoolean) {
 			return 0
@@ -909,7 +908,7 @@ func spawnEntitySomewhereInSpawnPoints(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func isSpawnPointInLos(gp *GamePanel) lua.GoFunction {
+func isSpawnPointInLos(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "IsSpawnPointInLos", LuaSpawnPoint, LuaString) {
 			return 0
@@ -931,7 +930,7 @@ func isSpawnPointInLos(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func placeEntities(gp *GamePanel) lua.GoFunction {
+func placeEntities(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "PlaceEntities", LuaString, LuaTable, LuaInteger, LuaInteger) {
 			return 0
@@ -964,7 +963,7 @@ func placeEntities(gp *GamePanel) lua.GoFunction {
 		ents := <-done
 		L.NewTable()
 		for i := range ents {
-			L.PushInteger(i + 1)
+			L.PushInteger(int64(i + 1))
 			LuaPushEntity(L, ents[i])
 			L.SetTable(-3)
 		}
@@ -974,7 +973,7 @@ func placeEntities(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func roomAtPos(gp *GamePanel) lua.GoFunction {
+func roomAtPos(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "RoomAtPos", LuaPoint) {
 			return 0
@@ -985,7 +984,7 @@ func roomAtPos(gp *GamePanel) lua.GoFunction {
 		room, _, _ := gp.game.House.Floors[0].RoomFurnSpawnAtPos(x, y)
 		for i, r := range gp.game.House.Floors[0].Rooms {
 			if r == room {
-				L.PushInteger(i)
+				L.PushInteger(int64(i))
 				return 1
 			}
 		}
@@ -994,7 +993,7 @@ func roomAtPos(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func getAllEnts(gp *GamePanel) lua.GoFunction {
+func getAllEnts(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "GetAllEnts") {
 			return 0
@@ -1003,7 +1002,7 @@ func getAllEnts(gp *GamePanel) lua.GoFunction {
 		defer gp.script.syncEnd()
 		L.NewTable()
 		for i := range gp.game.Ents {
-			L.PushInteger(i + 1)
+			L.PushInteger(int64(i + 1))
 			LuaPushEntity(L, gp.game.Ents[i])
 			L.SetTable(-3)
 		}
@@ -1011,7 +1010,7 @@ func getAllEnts(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func dialogBox(gp *GamePanel) lua.GoFunction {
+func dialogBox(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if L.GetTop() == 1 {
 			if !LuaCheckParamsOk(L, "DialogBox", LuaString) {
@@ -1054,7 +1053,7 @@ func dialogBox(gp *GamePanel) lua.GoFunction {
 		gp.AnchorBox.RemoveChild(box)
 		L.NewTable()
 		for i, choice := range choices {
-			L.PushInteger(i + 1)
+			L.PushInteger(int64(i + 1))
 			L.PushString(choice)
 			L.SetTable(-3)
 		}
@@ -1111,7 +1110,7 @@ func (c *iconWithText) Draw(hovered, selected, selectable bool, region gui.Regio
 func (c *iconWithText) Think(dt int64) {
 }
 
-func pickFromN(gp *GamePanel) lua.GoFunction {
+func pickFromN(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "PickFromN", LuaInteger, LuaInteger, LuaTable) {
 			return 0
@@ -1150,7 +1149,7 @@ func pickFromN(gp *GamePanel) lua.GoFunction {
 			for i := range options {
 				if m[i] {
 					count++
-					L.PushInteger(count)
+					L.PushInteger(int64(count))
 					L.PushString(option_names[i])
 					L.SetTable(-3)
 				}
@@ -1166,7 +1165,7 @@ func pickFromN(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func setGear(gp *GamePanel) lua.GoFunction {
+func setGear(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SetGear", LuaEntity, LuaString) {
 			return 0
@@ -1191,7 +1190,7 @@ func setGear(gp *GamePanel) lua.GoFunction {
 // bindAi(ent, "fudgecake.lua")
 // special sources: "human", "inactive", and in the future: "net"
 // special targets: "denizen", "intruder", "minions", or an entity table
-func bindAi(gp *GamePanel) lua.GoFunction {
+func bindAi(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "BindAi", LuaAnything, LuaString) {
 			return 0
@@ -1264,7 +1263,7 @@ func bindAi(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func setVisibility(gp *GamePanel) lua.GoFunction {
+func setVisibility(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SetVisibility", LuaString) {
 			return 0
@@ -1288,7 +1287,7 @@ func setVisibility(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func endPlayerInteraction(gp *GamePanel) lua.GoFunction {
+func endPlayerInteraction(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "EndPlayerInteraction") {
 			return 0
@@ -1300,7 +1299,7 @@ func endPlayerInteraction(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func saveStore(gp *GamePanel, player *Player) lua.GoFunction {
+func saveStore(gp *GamePanel, player *Player) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SaveStore") {
 			return 0
@@ -1323,7 +1322,7 @@ func saveStore(gp *GamePanel, player *Player) lua.GoFunction {
 	}
 }
 
-func getLos(gp *GamePanel) lua.GoFunction {
+func getLos(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "GetLos", LuaEntity) {
 			return 0
@@ -1343,7 +1342,7 @@ func getLos(gp *GamePanel) lua.GoFunction {
 			for y := range ent.los.grid[x] {
 				if ent.los.grid[x][y] {
 					count++
-					L.PushInteger(count)
+					L.PushInteger(int64(count))
 					LuaPushPoint(L, x, y)
 					L.SetTable(-3)
 				}
@@ -1353,7 +1352,7 @@ func getLos(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func setVisibleSpawnPoints(gp *GamePanel) lua.GoFunction {
+func setVisibleSpawnPoints(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SetVisibleSpawnPoints", LuaString, LuaString) {
 			return 0
@@ -1371,7 +1370,7 @@ func setVisibleSpawnPoints(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func setCondition(gp *GamePanel) lua.GoFunction {
+func setCondition(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SetCondition", LuaEntity, LuaString, LuaBoolean) {
 			return 0
@@ -1397,7 +1396,7 @@ func setCondition(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func setPosition(gp *GamePanel) lua.GoFunction {
+func setPosition(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SetPosition", LuaEntity, LuaPoint) {
 			return 0
@@ -1416,7 +1415,7 @@ func setPosition(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func setHp(gp *GamePanel) lua.GoFunction {
+func setHp(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SetHp", LuaEntity, LuaInteger) {
 			return 0
@@ -1437,7 +1436,7 @@ func setHp(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func setAp(gp *GamePanel) lua.GoFunction {
+func setAp(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SetAp", LuaEntity, LuaInteger) {
 			return 0
@@ -1458,7 +1457,7 @@ func setAp(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func removeEnt(gp *GamePanel) lua.GoFunction {
+func removeEnt(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "RemoveEnt", LuaEntity) {
 			return 0
@@ -1485,7 +1484,7 @@ func removeEnt(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func playAnimations(gp *GamePanel) lua.GoFunction {
+func playAnimations(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "PlayAnimations", LuaEntity, LuaArray) {
 			return 0
@@ -1510,7 +1509,7 @@ func playAnimations(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func playMusic(gp *GamePanel) lua.GoFunction {
+func playMusic(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "PlayMusic", LuaString) {
 			return 0
@@ -1520,7 +1519,7 @@ func playMusic(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func stopMusic(gp *GamePanel) lua.GoFunction {
+func stopMusic(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "StopMusic", LuaString) {
 			return 0
@@ -1530,7 +1529,7 @@ func stopMusic(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func setMusicParam(gp *GamePanel) lua.GoFunction {
+func setMusicParam(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SetMusicParam", LuaString, LuaFloat) {
 			return 0
@@ -1540,7 +1539,7 @@ func setMusicParam(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func playSound(gp *GamePanel) lua.GoFunction {
+func playSound(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "PlaySound", LuaString) {
 			return 0
@@ -1550,7 +1549,7 @@ func playSound(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func removeWaypoint(gp *GamePanel) lua.GoFunction {
+func removeWaypoint(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "RemoveWaypoint", LuaString) {
 			return 0
@@ -1576,7 +1575,7 @@ func removeWaypoint(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func setWaypoint(gp *GamePanel) lua.GoFunction {
+func setWaypoint(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SetWaypoint", LuaString, LuaString, LuaPoint, LuaFloat) {
 			return 0
@@ -1609,7 +1608,7 @@ func setWaypoint(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func setLosMode(gp *GamePanel) lua.GoFunction {
+func setLosMode(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "SetLosMode", LuaString, LuaAnything) {
 			return 0
@@ -1669,18 +1668,18 @@ func setLosMode(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func randFunc(gp *GamePanel) lua.GoFunction {
+func randFunc(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "Rand", LuaInteger) {
 			return 0
 		}
 		n := L.ToInteger(-1)
-		L.PushInteger(gp.game.RandN(n) + 1)
+		L.PushInteger(int64(gp.game.RandN(n) + 1))
 		return 1
 	}
 }
 
-func sleepFunc(gp *GamePanel) lua.GoFunction {
+func sleepFunc(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "Sleep", LuaFloat) {
 			return 0
@@ -1691,7 +1690,7 @@ func sleepFunc(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func endGameFunc(gp *GamePanel) lua.GoFunction {
+func endGameFunc(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "EndGame") {
 			return 0
@@ -1703,7 +1702,7 @@ func endGameFunc(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func netSideFunc(gp *GamePanel) lua.GoFunction {
+func netSideFunc(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "Side") {
 			return 0
@@ -1729,7 +1728,7 @@ func netSideFunc(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func updateStateFunc(gp *GamePanel) lua.GoFunction {
+func updateStateFunc(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "UpdateState", LuaString) {
 			return 0
@@ -1759,7 +1758,7 @@ func updateStateFunc(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func updateExecsFunc(gp *GamePanel) lua.GoFunction {
+func updateExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "UpdateExecs", LuaString, LuaArray) {
 			return 0
@@ -1796,7 +1795,7 @@ func updateExecsFunc(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func netWaitFunc(gp *GamePanel) lua.GoFunction {
+func netWaitFunc(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "Wait") {
 			return 0
@@ -1836,7 +1835,7 @@ func netWaitFunc(gp *GamePanel) lua.GoFunction {
 	}
 }
 
-func netLatestStateAndExecsFunc(gp *GamePanel) lua.GoFunction {
+func netLatestStateAndExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "LatestStateAndExecs") {
 			return 0

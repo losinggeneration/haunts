@@ -1,14 +1,15 @@
 BUILDING (Linux):
-You need Go, a C compiler, the OpenGL development files and SDL3 (libSDL3.so.0,
-loaded at runtime, so no SDL development files).
+You need Go, a C compiler, the OpenGL and Lua 5.1 development files (libgl-dev
+and liblua5.1-0-dev on Debian) and SDL3 (libSDL3.so.0, loaded at runtime, so no
+SDL development files).
 
-A few of the dependencies are forks that are checked out as sibling directories
-and tied together with a Go workspace one level up (not committed):
+fmod is a fork that is checked out as a sibling directory and tied together with
+a Go workspace one level up (not committed):
 
   haunts/          <- go.work lives here
-    haunts/ fmod/ golua/
+    haunts/ fmod/
 
-  cd ..; go work init ./haunts ./fmod ./golua
+  cd ..; go work init ./haunts ./fmod
 
 The FMOD Ex 4.40.05 libraries are vendored in fmod/lib/linux and found through
 an rpath, so nothing needs installing. The data directory is found relative to

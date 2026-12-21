@@ -4,7 +4,6 @@ import (
 	"encoding/gob"
 	"path/filepath"
 
-	lua "github.com/MobRulesGames/golua"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game"
 	"github.com/MobRulesGames/haunts/game/status"
@@ -12,6 +11,7 @@ import (
 	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/house"
 	"github.com/MobRulesGames/haunts/texture"
+	"github.com/aarzilli/golua/lua"
 )
 
 func registerInteracts() map[string]func() game.Action {
@@ -128,10 +128,10 @@ func (a *Interact) Push(L *lua.State) {
 	L.PushString("Interact")
 	L.SetTable(-3)
 	L.PushString("Ap")
-	L.PushInteger(a.Ap)
+	L.PushInteger(int64(a.Ap))
 	L.SetTable(-3)
 	L.PushString("Range")
-	L.PushInteger(a.Range)
+	L.PushInteger(int64(a.Range))
 	L.SetTable(-3)
 }
 
