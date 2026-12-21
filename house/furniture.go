@@ -3,8 +3,8 @@ package house
 import (
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/texture"
-	"github.com/MobRulesGames/mathgl"
 	"github.com/go-gl/gl/v2.1/gl"
+	"github.com/go-gl/mathgl/mgl32"
 )
 
 func MakeFurniture(name string) *Furniture {
@@ -123,7 +123,7 @@ func (f *Furniture) Color() (r, g, b, a byte) {
 	return 255, 255, 255, 255
 }
 
-func (f *Furniture) Render(pos mathgl.Vec2, width float32) {
+func (f *Furniture) Render(pos mgl32.Vec2, width float32) {
 	var rgba [4]float64
 	gl.GetDoublev(gl.CURRENT_COLOR, &rgba[0])
 	gl.PushAttrib(gl.CURRENT_BIT)
@@ -134,7 +134,7 @@ func (f *Furniture) Render(pos mathgl.Vec2, width float32) {
 	gl.Color4ub(uint8(tff*rgba[0]), uint8(tff*rgba[1]), uint8(tff*rgba[2]), uint8(tff*rgba[3]*float64(f.alpha)))
 	orientation := f.Orientations[f.Rotation]
 	dy := width * float32(orientation.Texture.Data().Dy()) / float32(orientation.Texture.Data().Dx())
-	// orientation.Texture.Data().Render(float64(pos.X), float64(pos.Y), float64(width), float64(dy))
-	orientation.Texture.Data().RenderAdvanced(float64(pos.X), float64(pos.Y), float64(width), float64(dy), 0, !f.Flip)
+	// orientation.Texture.Data().Render(float64(pos.X()), float64(pos.Y()), float64(width), float64(dy))
+	orientation.Texture.Data().RenderAdvanced(float64(pos.X()), float64(pos.Y()), float64(width), float64(dy), 0, !f.Flip)
 	gl.PopAttrib()
 }

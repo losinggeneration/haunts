@@ -6,8 +6,8 @@ import (
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/gin"
 	"github.com/MobRulesGames/haunts/gui"
-	"github.com/MobRulesGames/mathgl"
 	"github.com/go-gl/gl/v2.1/gl"
+	"github.com/go-gl/mathgl/mgl32"
 )
 
 type RectObject interface {
@@ -29,7 +29,7 @@ type FloorDrawer interface {
 type Drawable interface {
 	RectObject
 	FPos() (float64, float64)
-	Render(pos mathgl.Vec2, width float32)
+	Render(pos mgl32.Vec2, width float32)
 	Color() (r, g, b, a byte)
 }
 
@@ -73,14 +73,14 @@ type RoomViewer struct {
 
 	// The modelview matrix that is sent to opengl.  Updated any time focus, zoom, or viewing
 	// angle changes
-	mat            mathgl.Mat4
-	left_wall_mat  mathgl.Mat4
-	right_wall_mat mathgl.Mat4
+	mat            mgl32.Mat4
+	left_wall_mat  mgl32.Mat4
+	right_wall_mat mgl32.Mat4
 
 	// Inverse of mat
-	imat            mathgl.Mat4
-	left_wall_imat  mathgl.Mat4
-	right_wall_imat mathgl.Mat4
+	imat            mgl32.Mat4
+	left_wall_imat  mgl32.Mat4
+	right_wall_imat mgl32.Mat4
 
 	Temp struct {
 		Furniture   *Furniture
@@ -126,75 +126,47 @@ func (rv *RoomViewer) AdjAngle(ang float32) {
 }
 
 func (rv *RoomViewer) Drag(dx, dy float64) {
-	v := mathgl.Vec3{X: rv.fx, Y: rv.fy}
-	vx := mathgl.Vec3{1, -1, 0}
-	vx.Normalize()
-	vy := mathgl.Vec3{1, 1, 0}
-	vy.Normalize()
-	vx.Scale(float32(dx) / rv.zoom * 2)
-	vy.Scale(float32(dy) / rv.zoom * 2)
-	v.Add(&vx)
-	v.Add(&vy)
-	rv.fx, rv.fy = v.X, v.Y
+	rv.fx, rv.fy = dragFocus(rv.fx, rv.fy, dx, dy, rv.zoom).Elem()
 	rv.makeMat()
+}
+
+// dragFocus moves the focus by a distance in the window. The board is rotated
+// by 45 degrees, so the window axes are its diagonals.
+func dragFocus(fx, fy float32, dx, dy float64, zoom float32) mgl32.Vec2 {
+	vx := mgl32.Vec2{1, -1}.Normalize().Mul(float32(dx) / zoom * 2)
+	vy := mgl32.Vec2{1, 1}.Normalize().Mul(float32(dy) / zoom * 2)
+	return mgl32.Vec2{fx, fy}.Add(vx).Add(vy)
 }
 
 func (rv *RoomViewer) makeMat() {
 	rv.mat, rv.imat, rv.left_wall_mat, rv.left_wall_imat, rv.right_wall_mat, rv.right_wall_imat = makeRoomMats(rv.room.roomDef, rv.Render_region, rv.fx, rv.fy, rv.angle, rv.zoom)
 }
 
-func makeRoomMats(room *roomDef, region gui.Region, focusx, focusy, angle, zoom float32) (floor, ifloor, left, ileft, right, iright mathgl.Mat4) {
-	var m mathgl.Mat4
-	floor.Translation(float32(region.Dx/2+region.X), float32(region.Dy/2+region.Y), 0)
-
+func makeRoomMats(room *roomDef, region gui.Region, focusx, focusy, angle, zoom float32) (floor, ifloor, left, ileft, right, iright mgl32.Mat4) {
 	// NOTE: If we want to change 45 to *anything* else then we need to do the
 	// appropriate math for rendering quads for furniture
-	m.RotationZ(45 * math.Pi / 180)
-	floor.Multiply(&m)
-	m.RotationAxisAngle(mathgl.Vec3{X: -1, Y: 1}, -float32(angle)*math.Pi/180)
-	floor.Multiply(&m)
-
-	s := float32(zoom)
-	m.Scaling(s, s, s)
-	floor.Multiply(&m)
-
-	// Move the viewer so that the focus is at the origin, and hence becomes centered
-	// in the window
-	m.Translation(-focusx, -focusy, 0)
-	floor.Multiply(&m)
-
-	ifloor.Assign(&floor)
-	ifloor.Inverse()
+	floor = mgl32.Translate3D(float32(region.Dx/2+region.X), float32(region.Dy/2+region.Y), 0).
+		Mul4(mgl32.HomogRotate3DZ(mgl32.DegToRad(45))).
+		Mul4(mgl32.HomogRotate3D(-mgl32.DegToRad(angle), mgl32.Vec3{-1, 1, 0}.Normalize())).
+		Mul4(mgl32.Scale3D(zoom, zoom, zoom)).
+		// Move the viewer so that the focus is at the origin, and hence becomes
+		// centered in the window
+		Mul4(mgl32.Translate3D(-focusx, -focusy, 0))
 
 	// Also make the mats for the left and right walls based on this mat
-	left.Assign(&floor)
-	m.RotationX(-math.Pi / 2)
-	left.Multiply(&m)
-	m.Translation(0, 0, float32(room.Size.Dy))
-	left.Multiply(&m)
-	ileft.Assign(&left)
-	ileft.Inverse()
-
-	right.Assign(&floor)
-	m.RotationX(-math.Pi / 2)
-	right.Multiply(&m)
-	m.RotationY(-math.Pi / 2)
-	right.Multiply(&m)
-	m.Scaling(1, 1, 1)
-	right.Multiply(&m)
-	m.Translation(0, 0, -float32(room.Size.Dx))
-	right.Multiply(&m)
-	swap_x_y := mathgl.Mat4{
+	wall := floor.Mul4(mgl32.HomogRotate3DX(-math.Pi / 2))
+	left = wall.Mul4(mgl32.Translate3D(0, 0, float32(room.Size.Dy)))
+	swap_x_y := mgl32.Mat4{
 		0, 1, 0, 0,
 		1, 0, 0, 0,
 		0, 0, 1, 0,
 		0, 0, 0, 1,
 	}
-	right.Multiply(&swap_x_y)
-	iright.Assign(&right)
-	iright.Inverse()
+	right = wall.Mul4(mgl32.HomogRotate3DY(-math.Pi / 2)).
+		Mul4(mgl32.Translate3D(0, 0, -float32(room.Size.Dx))).
+		Mul4(swap_x_y)
 
-	return floor, ifloor, left, ileft, right, iright
+	return floor, floor.Inv(), left, left.Inv(), right, right.Inv()
 }
 
 // Transforms a cursor position in window coordinates to board coordinates.
@@ -240,70 +212,42 @@ func (rv *RoomViewer) BoardToWindowf(bx, by float32) (float32, float32) {
 }
 
 func (rv *RoomViewer) modelviewToLeftWall(mx, my float32) (x, y, dist float32) {
-	mz := d2p(rv.left_wall_mat, mathgl.Vec3{mx, my, 0}, mathgl.Vec3{0, 0, 1})
-	v := mathgl.Vec4{X: mx, Y: my, Z: mz, W: 1}
-	v.Transform(&rv.left_wall_imat)
-	if v.X > float32(rv.room.Size.Dx) {
-		v.X = float32(rv.room.Size.Dx)
-	}
-	return v.X, v.Y + float32(rv.room.Size.Dy), mz
+	mz := d2p(rv.left_wall_mat, mgl32.Vec3{mx, my, 0}, mgl32.Vec3{0, 0, 1})
+	v := rv.left_wall_imat.Mul4x1(mgl32.Vec4{mx, my, mz, 1})
+	return min(v.X(), float32(rv.room.Size.Dx)), v.Y() + float32(rv.room.Size.Dy), mz
 }
 
 func (rv *RoomViewer) modelviewToRightWall(mx, my float32) (x, y, dist float32) {
-	mz := d2p(rv.right_wall_mat, mathgl.Vec3{mx, my, 0}, mathgl.Vec3{0, 0, 1})
-	v := mathgl.Vec4{X: mx, Y: my, Z: mz, W: 1}
-	v.Transform(&rv.right_wall_imat)
-	if v.Y > float32(rv.room.Size.Dy) {
-		v.Y = float32(rv.room.Size.Dy)
-	}
-	return v.X + float32(rv.room.Size.Dx), v.Y, mz
+	mz := d2p(rv.right_wall_mat, mgl32.Vec3{mx, my, 0}, mgl32.Vec3{0, 0, 1})
+	v := rv.right_wall_imat.Mul4x1(mgl32.Vec4{mx, my, mz, 1})
+	return v.X() + float32(rv.room.Size.Dx), min(v.Y(), float32(rv.room.Size.Dy)), mz
 }
 
 func (rv *RoomViewer) leftWallToModelview(bx, by float32) (x, y, z float32) {
-	v := mathgl.Vec4{X: bx, Y: by - float32(rv.room.Size.Dy), W: 1}
-	v.Transform(&rv.left_wall_mat)
-	return v.X, v.Y, v.Z
+	return rv.left_wall_mat.Mul4x1(mgl32.Vec4{bx, by - float32(rv.room.Size.Dy), 0, 1}).Vec3().Elem()
 }
 
 func (rv *RoomViewer) rightWallToModelview(bx, by float32) (x, y, z float32) {
-	v := mathgl.Vec4{X: bx - float32(rv.room.Size.Dx), Y: by, W: 1}
-	v.Transform(&rv.right_wall_mat)
-	return v.X, v.Y, v.Z
+	return rv.right_wall_mat.Mul4x1(mgl32.Vec4{bx - float32(rv.room.Size.Dx), by, 0, 1}).Vec3().Elem()
 }
 
-// Distance to Plane(Point?)?  WTF IS THIS!?
-func d2p(tmat mathgl.Mat4, point, ray mathgl.Vec3) float32 {
-	var mat mathgl.Mat4
-	mat.Assign(&tmat)
-	var sub mathgl.Vec3
-	sub.X = mat[12]
-	sub.Y = mat[13]
-	sub.Z = mat[14]
-	mat[12], mat[13], mat[14] = 0, 0, 0
-	point.Subtract(&sub)
-	point.Scale(-1)
-	ray.Normalize()
-	dist := point.Dot(mat.GetForwardVec3())
-
-	var forward mathgl.Vec3
-	forward.Assign(mat.GetForwardVec3())
-	cos := float64(forward.Dot(&ray))
-	return dist / float32(cos)
+// d2p returns how far along ray you have to go from point to hit the xy plane
+// of mat.
+func d2p(mat mgl32.Mat4, point, ray mgl32.Vec3) float32 {
+	normal := mat.Col(2).Vec3().Normalize()
+	dist := mat.Col(3).Vec3().Sub(point).Dot(normal)
+	return dist / normal.Dot(ray.Normalize())
 }
 
 func (rv *RoomViewer) modelviewToBoard(mx, my float32) (x, y, dist float32) {
-	mz := d2p(rv.mat, mathgl.Vec3{mx, my, 0}, mathgl.Vec3{0, 0, 1})
+	mz := d2p(rv.mat, mgl32.Vec3{mx, my, 0}, mgl32.Vec3{0, 0, 1})
 	//  mz := (my - float32(rv.Render_region.Y+rv.Render_region.Dy/2)) * float32(math.Tan(float64(rv.angle*math.Pi/180)))
-	v := mathgl.Vec4{X: mx, Y: my, Z: mz, W: 1}
-	v.Transform(&rv.imat)
-	return v.X, v.Y, mz
+	v := rv.imat.Mul4x1(mgl32.Vec4{mx, my, mz, 1})
+	return v.X(), v.Y(), mz
 }
 
 func (rv *RoomViewer) boardToModelview(mx, my float32) (x, y, z float32) {
-	v := mathgl.Vec4{X: mx, Y: my, W: 1}
-	v.Transform(&rv.mat)
-	x, y, z = v.X, v.Y, v.Z
-	return
+	return rv.mat.Mul4x1(mgl32.Vec4{mx, my, 0, 1}).Vec3().Elem()
 }
 
 func clamp(f, min, max float32) float32 {
@@ -353,7 +297,7 @@ var g_stuff []RectObject
 // temp: an additional texture to render along with the other detail textures
 // specified in room
 // left,right: the xy planes of the left and right walls
-func drawWall(room *Room, floor, left, right mathgl.Mat4, temp_tex *WallTexture, temp_door doorInfo, cstack base.ColorStack, los_tex *LosTexture, los_alpha float64) {
+func drawWall(room *Room, floor, left, right mgl32.Mat4, temp_tex *WallTexture, temp_door doorInfo, cstack base.ColorStack, los_tex *LosTexture, los_alpha float64) {
 	gl.Enable(gl.STENCIL_TEST)
 	defer gl.Disable(gl.STENCIL_TEST)
 
@@ -647,7 +591,7 @@ func drawWall(room *Room, floor, left, right mathgl.Mat4, temp_tex *WallTexture,
 	}
 }
 
-func drawFloor(room *Room, floor mathgl.Mat4, temp *WallTexture, cstack base.ColorStack, los_tex *LosTexture, los_alpha float64, floor_drawer []FloorDrawer) {
+func drawFloor(room *Room, floor mgl32.Mat4, temp *WallTexture, cstack base.ColorStack, los_tex *LosTexture, los_alpha float64, floor_drawer []FloorDrawer) {
 	gl.MatrixMode(gl.MODELVIEW)
 	gl.PushMatrix()
 	gl.LoadIdentity()
@@ -788,17 +732,14 @@ func (rv *RoomViewer) drawFloor() {
 	gl.Disable(gl.STENCIL_TEST)
 }
 
-func drawFurniture(roomx, roomy int, mat mathgl.Mat4, zoom float32, furniture []*Furniture, temp_furniture *Furniture, extras []Drawable, cstack base.ColorStack, los_tex *LosTexture, los_alpha float64) {
+func drawFurniture(roomx, roomy int, mat mgl32.Mat4, zoom float32, furniture []*Furniture, temp_furniture *Furniture, extras []Drawable, cstack base.ColorStack, los_tex *LosTexture, los_alpha float64) {
 	gl.Enable(gl.TEXTURE_2D)
 	gl.Color4d(1, 1, 1, los_alpha)
 	gl.PushMatrix()
 	gl.LoadIdentity()
 
 	board_to_window := func(mx, my float32) (x, y float32) {
-		v := mathgl.Vec4{X: mx, Y: my, W: 1}
-		v.Transform(&mat)
-		x, y = v.X, v.Y
-		return
+		return mat.Mul4x1(mgl32.Vec4{mx, my, 0, 1}).Vec2().Elem()
 	}
 
 	g_stuff = g_stuff[0:0]
@@ -886,12 +827,12 @@ func drawFurniture(roomx, roomy int, mat mathgl.Mat4, zoom float32, furniture []
 		cstack.Pop()
 		switch d := f.(type) {
 		case *Furniture:
-			d.Render(mathgl.Vec2{leftx, boty}, rightx-leftx)
+			d.Render(mgl32.Vec2{leftx, boty}, rightx-leftx)
 
 		case Drawable:
 			gl.Enable(gl.TEXTURE_2D)
 			x := (leftx + rightx) / 2
-			d.Render(mathgl.Vec2{x, boty}, rightx-leftx)
+			d.Render(mgl32.Vec2{x, boty}, rightx-leftx)
 		}
 	}
 	gl.PopMatrix()

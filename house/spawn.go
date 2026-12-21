@@ -6,8 +6,8 @@ import (
 
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/texture"
-	"github.com/MobRulesGames/mathgl"
 	"github.com/go-gl/gl/v2.1/gl"
+	"github.com/go-gl/mathgl/mgl32"
 )
 
 var spawn_regex []*regexp.Regexp
@@ -64,14 +64,14 @@ func (sp *SpawnPoint) Color() (r, g, b, a byte) {
 	return 255, 255, 255, 255
 }
 
-func (sp *SpawnPoint) Render(pos mathgl.Vec2, width float32) {
+func (sp *SpawnPoint) Render(pos mgl32.Vec2, width float32) {
 	gl.Disable(gl.TEXTURE_2D)
 	gl.Color4d(1, 1, 1, 0.1)
 	gl.Begin(gl.QUADS)
-	gl.Vertex2f(float32(pos.X-width/2), float32(pos.Y))
-	gl.Vertex2f(float32(pos.X-width/2), float32(pos.Y+width))
-	gl.Vertex2f(float32(pos.X+width/2), float32(pos.Y+width))
-	gl.Vertex2f(float32(pos.X+width/2), float32(pos.Y))
+	gl.Vertex2f(float32(pos.X()-width/2), float32(pos.Y()))
+	gl.Vertex2f(float32(pos.X()-width/2), float32(pos.Y()+width))
+	gl.Vertex2f(float32(pos.X()+width/2), float32(pos.Y()+width))
+	gl.Vertex2f(float32(pos.X()+width/2), float32(pos.Y()))
 	gl.End()
 }
 

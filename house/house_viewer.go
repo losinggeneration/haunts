@@ -6,7 +6,7 @@ import (
 
 	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/gui"
-	"github.com/MobRulesGames/mathgl"
+	"github.com/go-gl/mathgl/mgl32"
 )
 
 // This structure is used for temporary doors (that are being dragged around in
@@ -19,7 +19,7 @@ type doorInfo struct {
 
 type HouseViewerState struct {
 	zoom, angle, fx, fy float32
-	floor, ifloor       mathgl.Mat4
+	floor, ifloor       mgl32.Mat4
 
 	// target[xy] are the values that f[xy] approach, this gives us a nice way
 	// to change what the camera is looking at
@@ -102,13 +102,8 @@ func (hv *HouseViewer) Think(g *gui.Gui, t int64) {
 	scale := 1 - float32(math.Pow(0.005, float64(dt)/1000))
 
 	if hv.target_on {
-		f := mathgl.Vec2{hv.fx, hv.fy}
-		v := mathgl.Vec2{hv.targetx, hv.targety}
-		v.Subtract(&f)
-		v.Scale(scale)
-		f.Add(&v)
-		hv.fx = f.X
-		hv.fy = f.Y
+		hv.fx += (hv.targetx - hv.fx) * scale
+		hv.fy += (hv.targety - hv.fy) * scale
 	}
 
 	if hv.target_zoom_on {
@@ -142,17 +137,13 @@ func (hv *HouseViewer) RemoveFloorDrawable(fd FloorDrawer) {
 }
 
 func (hv *HouseViewer) modelviewToBoard(mx, my float32) (x, y, dist float32) {
-	mz := d2p(hv.floor, mathgl.Vec3{mx, my, 0}, mathgl.Vec3{0, 0, 1})
-	v := mathgl.Vec4{X: mx, Y: my, Z: mz, W: 1}
-	v.Transform(&hv.ifloor)
-	return v.X, v.Y, mz
+	mz := d2p(hv.floor, mgl32.Vec3{mx, my, 0}, mgl32.Vec3{0, 0, 1})
+	v := hv.ifloor.Mul4x1(mgl32.Vec4{mx, my, mz, 1})
+	return v.X(), v.Y(), mz
 }
 
 func (hv *HouseViewer) boardToModelview(mx, my float32) (x, y, z float32) {
-	v := mathgl.Vec4{X: mx, Y: my, W: 1}
-	v.Transform(&hv.floor)
-	x, y, z = v.X, v.Y, v.Z
-	return
+	return hv.floor.Mul4x1(mgl32.Vec4{mx, my, 0, 1}).Vec3().Elem()
 }
 
 func (hv *HouseViewer) WindowToBoard(wx, wy int) (float32, float32) {
@@ -218,20 +209,12 @@ func (hv *HouseViewer) SetBounds() {
 }
 
 func (hv *HouseViewer) Drag(dx, dy float64) {
-	v := mathgl.Vec3{X: hv.fx, Y: hv.fy}
-	vx := mathgl.Vec3{1, -1, 0}
-	vx.Normalize()
-	vy := mathgl.Vec3{1, 1, 0}
-	vy.Normalize()
-	vx.Scale(float32(dx) / hv.zoom * 2)
-	vy.Scale(float32(dy) / hv.zoom * 2)
-	v.Add(&vx)
-	v.Add(&vy)
+	v := dragFocus(hv.fx, hv.fy, dx, dy, hv.zoom)
 	if hv.bounds.on {
-		hv.fx = clamp(v.X, hv.bounds.min.x, hv.bounds.max.x)
-		hv.fy = clamp(v.Y, hv.bounds.min.y, hv.bounds.max.y)
+		hv.fx = clamp(v.X(), hv.bounds.min.x, hv.bounds.max.x)
+		hv.fy = clamp(v.Y(), hv.bounds.min.y, hv.bounds.max.y)
 	} else {
-		hv.fx, hv.fy = v.X, v.Y
+		hv.fx, hv.fy = v.Elem()
 	}
 	hv.target_on = false
 	hv.target_zoom_on = false

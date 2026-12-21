@@ -6,9 +6,9 @@ A few of the dependencies are forks that are checked out as sibling directories
 and tied together with a Go workspace one level up (not committed):
 
   haunts/          <- go.work lives here
-    haunts/ fmod/ golua/ mathgl/
+    haunts/ fmod/ golua/
 
-  cd ..; go work init ./haunts ./fmod ./golua ./mathgl
+  cd ..; go work init ./haunts ./fmod ./golua
 
 The FMOD Ex 4.40.05 libraries are vendored in fmod/lib/linux and found through
 an rpath, so nothing needs installing. The data directory is found relative to

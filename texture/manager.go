@@ -11,8 +11,8 @@ import (
 
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/render"
-	"github.com/MobRulesGames/mathgl"
 	"github.com/go-gl/gl/v2.1/gl"
+	"github.com/go-gl/mathgl/mgl32"
 )
 
 type Object struct {
@@ -81,12 +81,7 @@ func (d *Data) RenderNatural(x, y int) {
 }
 
 func Render(x, y, dx, dy float64) {
-	var run, op mathgl.Mat4
-	run.Identity()
-	op.Translation(float32(x), float32(y), 0)
-	run.Multiply(&op)
-	op.Scaling(float32(dx), float32(dy), 1)
-	run.Multiply(&op)
+	run := mgl32.Translate3D(float32(x), float32(y), 0).Mul4(mgl32.Scale3D(float32(dx), float32(dy), 1))
 
 	gl.PushMatrix()
 	gl.Enable(gl.TEXTURE_2D)
@@ -109,25 +104,14 @@ func (d *Data) RenderAdvanced(x, y, dx, dy, rot float64, flip bool) {
 
 func RenderAdvanced(x, y, dx, dy, rot float64, flip bool) {
 	if textureList != 0 {
-		var run, op mathgl.Mat4
-		run.Identity()
-		op.Translation(float32(x), float32(y), 0)
-		run.Multiply(&op)
-		op.Translation(float32(dx/2), float32(dy/2), 0)
-		run.Multiply(&op)
-		op.RotationZ(float32(rot))
-		run.Multiply(&op)
-		if flip {
-			op.Translation(float32(-dx/2), float32(-dy/2), 0)
-			run.Multiply(&op)
-			op.Scaling(float32(dx), float32(dy), 1)
-			run.Multiply(&op)
-		} else {
-			op.Translation(float32(dx/2), float32(-dy/2), 0)
-			run.Multiply(&op)
-			op.Scaling(float32(-dx), float32(dy), 1)
-			run.Multiply(&op)
+		cx, cy := x+dx/2, y+dy/2
+		if !flip {
+			dx = -dx
 		}
+		run := mgl32.Translate3D(float32(cx), float32(cy), 0).
+			Mul4(mgl32.HomogRotate3DZ(float32(rot))).
+			Mul4(mgl32.Translate3D(float32(-dx/2), float32(-dy/2), 0)).
+			Mul4(mgl32.Scale3D(float32(dx), float32(dy), 1))
 		gl.PushMatrix()
 		gl.MultMatrixf(&run[0])
 		gl.Enable(gl.TEXTURE_2D)

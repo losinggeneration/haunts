@@ -11,8 +11,8 @@ import (
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/texture"
-	"github.com/MobRulesGames/mathgl"
 	"github.com/go-gl/gl/v2.1/gl"
+	"github.com/go-gl/mathgl/mgl32"
 )
 
 func GetAllRoomNames() []string {
@@ -97,7 +97,7 @@ type roomVertex struct {
 type plane struct {
 	index_buffer uint32
 	texture      texture.Object
-	mat          *mathgl.Mat4
+	mat          *mgl32.Mat4
 }
 
 func visibilityOfObject(xoff, yoff int, ro RectObject, los_tex *LosTexture) byte {
@@ -139,12 +139,9 @@ func visibilityOfObject(xoff, yoff int, ro RectObject, los_tex *LosTexture) byte
 	return byte(v)
 }
 
-func (room *Room) renderFurniture(floor mathgl.Mat4, base_alpha byte, drawables []Drawable, los_tex *LosTexture) {
+func (room *Room) renderFurniture(floor mgl32.Mat4, base_alpha byte, drawables []Drawable, los_tex *LosTexture) {
 	board_to_window := func(mx, my float32) (x, y float32) {
-		v := mathgl.Vec4{X: mx, Y: my, W: 1}
-		v.Transform(&floor)
-		x, y = v.X, v.Y
-		return
+		return floor.Mul4x1(mgl32.Vec4{mx, my, 0, 1}).Vec2().Elem()
 	}
 
 	var all []RectObject
@@ -198,7 +195,7 @@ func (room *Room) renderFurniture(floor mathgl.Mat4, base_alpha byte, drawables 
 		a = alphaMult(a, vis)
 		a = alphaMult(a, base_alpha)
 		gl.Color4ub(r, g, b, a)
-		d.Render(mathgl.Vec2{leftx, boty}, rightx-leftx)
+		d.Render(mgl32.Vec2{leftx, boty}, rightx-leftx)
 	}
 }
 
@@ -265,7 +262,7 @@ var (
 )
 
 // Need floor, right wall, and left wall matrices to draw the details
-func (room *Room) render(floor, left, right mathgl.Mat4, zoom float32, base_alpha byte, drawables []Drawable, los_tex *LosTexture, floor_drawers []FloorDrawer) {
+func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, base_alpha byte, drawables []Drawable, los_tex *LosTexture, floor_drawers []FloorDrawer) {
 	do_color := func(r, g, b, a byte) {
 		R, G, B, A := room.Color()
 		A = alphaMult(A, base_alpha)
@@ -309,10 +306,8 @@ func (room *Room) render(floor, left, right mathgl.Mat4, zoom float32, base_alph
 		base.SetUniformI("los", "tex2", 1)
 	}
 
-	var mul, run mathgl.Mat4
 	for _, plane := range planes {
 		gl.LoadMatrixf(&floor[0])
-		run.Assign(&floor)
 
 		// Render the doors and cut out the stencil buffer so we leave them empty
 		// if they're open
@@ -518,9 +513,7 @@ func (room *Room) render(floor, left, right mathgl.Mat4, zoom float32, base_alph
 		gl.ClientActiveTexture(gl.TEXTURE0)
 	}
 
-	run.Assign(&floor)
-	mul.Translation(float32(-room.X), float32(-room.Y), 0)
-	run.Multiply(&mul)
+	run := floor.Mul4(mgl32.Translate3D(float32(-room.X), float32(-room.Y), 0))
 	gl.LoadMatrixf(&run[0])
 	gl.StencilFunc(gl.EQUAL, 2, 3)
 	gl.StencilOp(gl.KEEP, gl.KEEP, gl.KEEP)

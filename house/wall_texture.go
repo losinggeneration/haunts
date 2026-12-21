@@ -5,8 +5,8 @@ import (
 
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/texture"
-	"github.com/MobRulesGames/mathgl"
 	"github.com/go-gl/gl/v2.1/gl"
+	"github.com/go-gl/mathgl/mgl32"
 )
 
 func MakeWallTexture(name string) *WallTexture {
@@ -121,31 +121,30 @@ func (wt *WallTexture) setupGlStuff(x, y, dx, dy int, gl_ids *wallTextureGlIds) 
 		wtr -= 3.1415926535 / 2
 	}
 
-	// Floor
-	verts := []mathgl.Vec2{
+	// The texture as it lies on the surface it is on, and the way back.
+	surface := mgl32.Translate2D(wtx, wty).Mul3(mgl32.HomogRotate2D(wtr))
+	if wt.Flip {
+		surface = surface.Mul3(mgl32.Scale2D(-1, 1))
+	}
+	isurface := surface.Inv()
+	quad := poly{
 		{-tdx / 2, -tdy / 2},
 		{-tdx / 2, tdy / 2},
 		{tdx / 2, tdy / 2},
 		{tdx / 2, -tdy / 2},
 	}
-	var m, run mathgl.Mat3
-	run.Identity()
-	m.Translation(wtx, wty)
-	run.Multiply(&m)
-	m.RotationZ(wtr)
-	run.Multiply(&m)
-	if wt.Flip {
-		m.Scaling(-1, 1)
-		run.Multiply(&m)
+	for i := range quad {
+		quad[i] = surface.Mul3x1(quad[i].Vec3(1)).Vec2()
 	}
-	for i := range verts {
-		verts[i].Transform(&run)
-	}
-	p := mathgl.Poly(verts)
-	p.Clip(&mathgl.Seg2{A: mathgl.Vec2{0, 0}, B: mathgl.Vec2{0, frdy}})
-	p.Clip(&mathgl.Seg2{A: mathgl.Vec2{0, frdy}, B: mathgl.Vec2{frdx, frdy}})
-	p.Clip(&mathgl.Seg2{A: mathgl.Vec2{frdx, frdy}, B: mathgl.Vec2{frdx, 0}})
-	p.Clip(&mathgl.Seg2{A: mathgl.Vec2{frdx, 0}, B: mathgl.Vec2{0, 0}})
+
+	// The edges of the floor, the textures get clipped to these.
+	xmin := seg{mgl32.Vec2{0, 0}, mgl32.Vec2{0, frdy}}
+	ymax := seg{mgl32.Vec2{0, frdy}, mgl32.Vec2{frdx, frdy}}
+	xmax := seg{mgl32.Vec2{frdx, frdy}, mgl32.Vec2{frdx, 0}}
+	ymin := seg{mgl32.Vec2{frdx, 0}, mgl32.Vec2{0, 0}}
+
+	// Floor
+	p := quad.clip(xmin, ymax, xmax, ymin)
 	if len(p) >= 3 {
 		// floor indices
 		var is []uint16
@@ -159,44 +158,21 @@ func (wt *WallTexture) setupGlStuff(x, y, dx, dy int, gl_ids *wallTextureGlIds) 
 		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, int(unsafe.Sizeof(is[0]))*len(is), unsafe.Pointer(&is[0]), gl.STATIC_DRAW)
 		gl_ids.floor_count = int32(len(is))
 
-		run.Inverse()
 		for i := range p {
-			v := mathgl.Vec2{p[i].X, p[i].Y}
-			v.Transform(&run)
+			v := isurface.Mul3x1(p[i].Vec3(1)).Vec2()
 			vs = append(vs, roomVertex{
-				x:     p[i].X,
-				y:     p[i].Y,
-				u:     v.X/tdx + 0.5,
-				v:     -(v.Y/tdy + 0.5),
-				los_u: (fry + p[i].Y) / LosTextureSize,
-				los_v: (frx + p[i].X) / LosTextureSize,
+				x:     p[i].X(),
+				y:     p[i].Y(),
+				u:     v.X()/tdx + 0.5,
+				v:     -(v.Y()/tdy + 0.5),
+				los_u: (fry + p[i].Y()) / LosTextureSize,
+				los_v: (frx + p[i].X()) / LosTextureSize,
 			})
 		}
 	}
 
 	// Left Wall
-	verts = []mathgl.Vec2{
-		{-tdx / 2, -tdy / 2},
-		{-tdx / 2, tdy / 2},
-		{tdx / 2, tdy / 2},
-		{tdx / 2, -tdy / 2},
-	}
-	run.Identity()
-	m.Translation(wtx, wty)
-	run.Multiply(&m)
-	m.RotationZ(wtr)
-	run.Multiply(&m)
-	if wt.Flip {
-		m.Scaling(-1, 1)
-		run.Multiply(&m)
-	}
-	for i := range verts {
-		verts[i].Transform(&run)
-	}
-	p = mathgl.Poly(verts)
-	p.Clip(&mathgl.Seg2{A: mathgl.Vec2{0, 0}, B: mathgl.Vec2{0, frdy}})
-	p.Clip(&mathgl.Seg2{B: mathgl.Vec2{0, frdy}, A: mathgl.Vec2{frdx, frdy}})
-	p.Clip(&mathgl.Seg2{A: mathgl.Vec2{frdx, frdy}, B: mathgl.Vec2{frdx, 0}})
+	p = quad.clip(xmin, seg{ymax.b, ymax.a}, xmax)
 	if len(p) >= 3 {
 		// floor indices
 		var is []uint16
@@ -210,45 +186,22 @@ func (wt *WallTexture) setupGlStuff(x, y, dx, dy int, gl_ids *wallTextureGlIds) 
 		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, int(unsafe.Sizeof(is[0]))*len(is), unsafe.Pointer(&is[0]), gl.STATIC_DRAW)
 		gl_ids.left_count = int32(len(is))
 
-		run.Inverse()
 		for i := range p {
-			v := mathgl.Vec2{p[i].X, p[i].Y}
-			v.Transform(&run)
+			v := isurface.Mul3x1(p[i].Vec3(1)).Vec2()
 			vs = append(vs, roomVertex{
-				x:     p[i].X,
+				x:     p[i].X(),
 				y:     frdy,
-				z:     frdy - p[i].Y,
-				u:     v.X/tdx + 0.5,
-				v:     -(v.Y/tdy + 0.5),
+				z:     frdy - p[i].Y(),
+				u:     v.X()/tdx + 0.5,
+				v:     -(v.Y()/tdy + 0.5),
 				los_u: (fry + frdy - 0.5) / LosTextureSize,
-				los_v: (frx + p[i].X) / LosTextureSize,
+				los_v: (frx + p[i].X()) / LosTextureSize,
 			})
 		}
 	}
 
 	// Right Wall
-	verts = []mathgl.Vec2{
-		{-tdx / 2, -tdy / 2},
-		{-tdx / 2, tdy / 2},
-		{tdx / 2, tdy / 2},
-		{tdx / 2, -tdy / 2},
-	}
-	run.Identity()
-	m.Translation(wtx, wty)
-	run.Multiply(&m)
-	m.RotationZ(wtr)
-	run.Multiply(&m)
-	if wt.Flip {
-		m.Scaling(-1, 1)
-		run.Multiply(&m)
-	}
-	for i := range verts {
-		verts[i].Transform(&run)
-	}
-	p = mathgl.Poly(verts)
-	p.Clip(&mathgl.Seg2{A: mathgl.Vec2{0, frdy}, B: mathgl.Vec2{frdx, frdy}})
-	p.Clip(&mathgl.Seg2{B: mathgl.Vec2{frdx, frdy}, A: mathgl.Vec2{frdx, 0}})
-	p.Clip(&mathgl.Seg2{A: mathgl.Vec2{frdx, 0}, B: mathgl.Vec2{0, 0}})
+	p = quad.clip(ymax, seg{xmax.b, xmax.a}, ymin)
 	if len(p) >= 3 {
 		// floor indices
 		var is []uint16
@@ -262,17 +215,15 @@ func (wt *WallTexture) setupGlStuff(x, y, dx, dy int, gl_ids *wallTextureGlIds) 
 		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, int(unsafe.Sizeof(is[0]))*len(is), unsafe.Pointer(&is[0]), gl.STATIC_DRAW)
 		gl_ids.right_count = int32(len(is))
 
-		run.Inverse()
 		for i := range p {
-			v := mathgl.Vec2{p[i].X, p[i].Y}
-			v.Transform(&run)
+			v := isurface.Mul3x1(p[i].Vec3(1)).Vec2()
 			vs = append(vs, roomVertex{
 				x:     frdx,
-				y:     p[i].Y,
-				z:     frdx - p[i].X,
-				u:     v.X/tdx + 0.5,
-				v:     -(v.Y/tdy + 0.5),
-				los_u: (fry + p[i].Y) / LosTextureSize,
+				y:     p[i].Y(),
+				z:     frdx - p[i].X(),
+				u:     v.X()/tdx + 0.5,
+				v:     -(v.Y()/tdy + 0.5),
+				los_u: (fry + p[i].Y()) / LosTextureSize,
 				los_v: (frx + frdx - 0.5) / LosTextureSize,
 			})
 		}

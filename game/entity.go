@@ -13,8 +13,8 @@ import (
 	"github.com/MobRulesGames/haunts/sound"
 	"github.com/MobRulesGames/haunts/sprite"
 	"github.com/MobRulesGames/haunts/texture"
-	"github.com/MobRulesGames/mathgl"
 	"github.com/go-gl/gl/v2.1/gl"
+	"github.com/go-gl/mathgl/mgl32"
 )
 
 type Ai interface {
@@ -526,7 +526,7 @@ type Entity struct {
 	EntityInst
 }
 
-func (e *Entity) drawReticle(pos mathgl.Vec2, rgba [4]float64) {
+func (e *Entity) drawReticle(pos mgl32.Vec2, rgba [4]float64) {
 	if !e.hovered && !e.selected && !e.controlled {
 		return
 	}
@@ -546,7 +546,7 @@ func (e *Entity) drawReticle(pos mathgl.Vec2, rgba [4]float64) {
 	glow := texture.LoadFromPath(filepath.Join(base.GetDataDir(), "ui", "glow.png"))
 	dx := float64(e.last_render_width + 0.5)
 	dy := float64(e.last_render_width * 150 / 100)
-	glow.Render(float64(pos.X), float64(pos.Y), dx, dy)
+	glow.Render(float64(pos.X()), float64(pos.Y()), dx, dy)
 	gl.PopAttrib()
 }
 
@@ -554,7 +554,7 @@ func (e *Entity) Color() (r, g, b, a byte) {
 	return 255, 255, 255, 255
 }
 
-func (e *Entity) Render(pos mathgl.Vec2, width float32) {
+func (e *Entity) Render(pos mgl32.Vec2, width float32) {
 	var rgba [4]float64
 	gl.GetDoublev(gl.CURRENT_COLOR, &rgba[0])
 	e.last_render_width = width
@@ -567,19 +567,19 @@ func (e *Entity) Render(pos mathgl.Vec2, width float32) {
 		tx, ty, tx2, ty2 := e.sprite.sp.Bind()
 		gl.Begin(gl.QUADS)
 		gl.TexCoord2d(float64(tx), float64(-ty))
-		gl.Vertex2f(float32(pos.X), float32(pos.Y))
+		gl.Vertex2f(pos.X(), pos.Y())
 		gl.TexCoord2d(float64(tx), float64(-ty2))
-		gl.Vertex2f(float32(pos.X), float32(pos.Y+dy*width/dx))
+		gl.Vertex2f(pos.X(), pos.Y()+dy*width/dx)
 		gl.TexCoord2d(float64(tx2), float64(-ty2))
-		gl.Vertex2f(float32(pos.X+width), float32(pos.Y+dy*width/dx))
+		gl.Vertex2f(pos.X()+width, pos.Y()+dy*width/dx)
 		gl.TexCoord2d(float64(tx2), float64(-ty))
-		gl.Vertex2f(float32(pos.X+width), float32(pos.Y))
+		gl.Vertex2f(pos.X()+width, pos.Y())
 		gl.End()
 	}
 }
 
-func facing(v mathgl.Vec2) int {
-	fs := []mathgl.Vec2{
+func facing(v mgl32.Vec2) int {
+	fs := []mgl32.Vec2{
 		{-1, -1},
 		{-4, 1},
 		{0, 1},
@@ -591,8 +591,7 @@ func facing(v mathgl.Vec2) int {
 	var max float32
 	ret := 0
 	for i := range fs {
-		fs[i].Normalize()
-		dot := fs[i].Dot(&v)
+		dot := fs[i].Normalize().Dot(v)
 		if dot > max {
 			max = dot
 			ret = i
@@ -602,11 +601,9 @@ func facing(v mathgl.Vec2) int {
 }
 
 func (e *Entity) TurnToFace(x, y int) {
-	target := mathgl.Vec2{float32(x), float32(y)}
-	source := mathgl.Vec2{float32(e.X), float32(e.Y)}
-	var seg mathgl.Vec2
-	seg.Assign(&target)
-	seg.Subtract(&source)
+	target := mgl32.Vec2{float32(x), float32(y)}
+	source := mgl32.Vec2{float32(e.X), float32(e.Y)}
+	seg := target.Sub(source)
 	target_facing := facing(seg)
 	f_diff := target_facing - e.sprite.sp.StateFacing()
 	if f_diff != 0 {
@@ -634,22 +631,20 @@ func (e *Entity) DoAdvance(dist float32, x, y int) float32 {
 	}
 	e.sprite.sp.Command("move")
 
-	source := mathgl.Vec2{float32(e.X), float32(e.Y)}
-	target := mathgl.Vec2{float32(x), float32(y)}
-	var seg mathgl.Vec2
-	seg.Assign(&target)
-	seg.Subtract(&source)
+	source := mgl32.Vec2{float32(e.X), float32(e.Y)}
+	target := mgl32.Vec2{float32(x), float32(y)}
+	seg := target.Sub(source)
 	e.TurnToFace(x, y)
 	var traveled float32
-	if seg.Length() > dist {
-		seg.Scale(dist / seg.Length())
+	if seg.Len() > dist {
+		seg = seg.Mul(dist / seg.Len())
 		traveled = dist
 	} else {
-		traveled = seg.Length()
+		traveled = seg.Len()
 	}
-	seg.Add(&source)
-	e.X = float64(seg.X)
-	e.Y = float64(seg.Y)
+	pos := source.Add(seg)
+	e.X = float64(pos.X())
+	e.Y = float64(pos.Y())
 
 	return dist - traveled
 }
