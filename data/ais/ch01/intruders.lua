@@ -11,7 +11,10 @@ end
 
 function Think()
   intruders = AllIntruders()
-  leader = GetLeader(intruders, {"Occultist", "Researcher", "Teen"})
+  leader = GetLeader(intruders, {"Occultist", "Researcher", "Teen"}) or intruders[1]
+  if leader == nil then
+    return false
+  end
   for _, ent in pairs(intruders) do
     SetEntityMasterInfo(ent, "Name", ent.Name)
     SetEntityMasterInfo(ent, "Leader", leader.Name)

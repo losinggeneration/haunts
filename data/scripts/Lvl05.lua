@@ -125,6 +125,8 @@ function RoundStart(intruders, round)
     Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Artifact_Found_Intruders.json")
   end
 
+  CheckMasterDead()
+
   if not intruders and not store.bSummoning then
     Script.SetAp(GetMasterEnt(), 30)
   end
@@ -135,6 +137,7 @@ function RoundStart(intruders, round)
     Script.SetWaypoint("Master", "intruders", GetMasterEnt().Pos, 1)
   end
 
+  store.game = nil  --otherwise every state contains all of the ones before it.
   store.game = Script.SaveGameState()
 
   side = {Intruder = intruders, Denizen = not intruders, Npc = false, Object = false}
@@ -186,6 +189,18 @@ function GetMasterEnt()
   end
 end
 
+--The intruders win if anything at all kills the real master, not just an attack on him.
+function CheckMasterDead()
+  if store.bSummoning then
+    master = GetMasterEnt()
+    if not master or master.HpCur <= 0 then
+      Script.Sleep(2)
+      Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Victory_Intruders.json")
+      Script.EndGame()
+    end
+  end
+end
+
 function StartSummon()
   --Try to spawn a zombie around the master for each artifact he found
   store.bSummoning = true
@@ -213,7 +228,7 @@ function StartSummon()
     for _, PossibleSpawn in pairs(Script.GetLos(GetMasterEnt())) do
       if nRandomCounter == nRandomNumberOfAwesomenoess then
         ent = StoreSpawn("Corpse", PossibleSpawn) 
-        if ent.HpCur > 0 then  --we succeeded at spawning a dude
+        if ent and ent.HpCur > 0 then  --we succeeded at spawning a dude
           Script.SetAp(ent, 0)
           i = i + 1
           break
@@ -251,6 +266,8 @@ function OnAction(intruders, round, exec)
   end
   store.execs[table.getn(store.execs) + 1] = exec
 
+  CheckMasterDead()
+
   if  exec.Ent.Name == GetMasterEnt().Name then
     IndexTriggered = IsNextToActiveWaypoint(exec.Ent)
     if IndexTriggered then
@@ -266,7 +283,7 @@ function OnAction(intruders, round, exec)
     StartSummon()
   end
 
-  if exec.Ent.Side.Intruder then
+  if exec.Ent.Side.Intruder and exec.Target then
     if exec.Target.Side.Denizen and not (exec.Target.Name == store.MasterName) and not store.bSummoning then
       --the intruders attacked a decoy.  The attacking intruder is removed from the game
       Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Attacked_Wrong_Entity_Intruders.json")
@@ -288,6 +305,14 @@ function OnAction(intruders, round, exec)
       end
     end
   end
+
+  --an aoe attack has no target, but if it killed the master then the summon starts too.
+  if not store.bSummoning and GetMasterEnt().HpCur <= 0 then
+    Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Master_Attacked_Intruders.json")
+    store.bMasterAttacked = true
+    StartSummon()
+  end
+  CheckMasterDead()
 
   if not AnyIntrudersAlive() then
     Script.Sleep(2)
@@ -382,11 +407,17 @@ function RoundEnd(intruders, round)
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
     execs = store.execs
+    --this also loads the store from the start of the turn, but we need to keep what changed since then.
+    local kept_store = store
     Script.LoadGameState(store.game)
+    store = kept_store
 
     --focus the camera on somebody on each team.
     side2 = {Intruder = not intruders, Denizen = intruders, Npc = false, Object = false}  --reversed because it's still one side's turn when we're replaying their actions for the other side.
-    Script.FocusPos(GetEntityWithMostAP(side2).Pos)
+    ent2 = GetEntityWithMostAP(side2)
+    if ent2 then  --they might not have anyone yet, or not anymore.
+      Script.FocusPos(ent2.Pos)
+    end
 
     for _, exec in pairs(execs) do
       bDone = false
@@ -458,7 +489,10 @@ function SelectCharAtTurnStart(side)
 
   if not bDone then
     --select the dood with the most AP
-    Script.SelectEnt(GetEntityWithMostAP(side))
+    ent = GetEntityWithMostAP(side)
+    if ent then
+      Script.SelectEnt(ent)
+    end
   end  
 end
 

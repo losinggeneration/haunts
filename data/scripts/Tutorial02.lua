@@ -231,7 +231,10 @@ end
 
 function SelectCharAtTurnStart(side)  
     --select the dood with the most AP
-    Script.SelectEnt(GetEntityWithMostAP(side))
+    ent = GetEntityWithMostAP(side)
+    if ent then
+      Script.SelectEnt(ent)
+    end
 end
 
 function GetEntityWithMostAP(side)

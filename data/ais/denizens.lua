@@ -1,7 +1,7 @@
 function Think()
-  denizens = activeNonMinions()
-  while denizens[1] do
-    execNonMinion(denizens[1])
-    denizens = activeNonMinions()
+  for _, ent in pairs(AllDenizens()) do
+    while IsActive(ent) do
+      ExecDenizen(ent)
+    end
   end
 end

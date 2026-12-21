@@ -110,6 +110,19 @@ func TestDataPathsExist(t *testing.T) {
 	}
 }
 
+func TestDataJsonParses(t *testing.T) {
+	for _, file := range dataFiles(t, "", ".json") {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var v any
+		if err := json.Unmarshal(data, &v); err != nil {
+			t.Errorf("%s: %v", file, err)
+		}
+	}
+}
+
 func TestDataScriptsParse(t *testing.T) {
 	// Nothing uses these.
 	broken := map[string]bool{"cultist.lua": true, "Shrieker_ch05.lua": true}

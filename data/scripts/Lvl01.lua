@@ -385,12 +385,15 @@ function OnAction(intruders, round, exec)
 end
  
 
-function DoPlayback(state, execs)
+function DoPlayback(state, execs, intruders)
   Script.LoadGameState(state)
 
   --focus the camera on somebody on each team.
   side2 = {Intruder = not intruders, Denizen = intruders, Npc = false, Object = false}  --reversed because it's still one side's turn when we're replaying their actions for the other side.
-  Script.FocusPos(GetEntityWithMostAP(side2).Pos)
+  ent2 = GetEntityWithMostAP(side2)
+  if ent2 then  --they might not have anyone yet, or not anymore.
+    Script.FocusPos(ent2.Pos)
+  end
 
   for _, exec in pairs(execs) do
     print("SCRIPT: proc exec")
@@ -422,7 +425,9 @@ function DoPlayback(state, execs)
         store.LastDenizenEnt = exec.Ent
       end
     end
-    checkExec(exec, true)
+    if exec.Ent then
+      checkExec(exec, true)
+    end
   end
   print("SCRIPT: Playback complete")
 end
@@ -469,7 +474,7 @@ function RoundEnd(intruders, round)
     Net.Wait()
     -- cur = Script.SaveGameState()
     state, execs = Net.LatestStateAndExecs()
-    DoPlayback(state, execs)
+    DoPlayback(state, execs, intruders)
     Script.ShowMainBar(true)
     return
   end
@@ -507,7 +512,7 @@ function RoundEnd(intruders, round)
 
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
-    DoPlayback(store.game, store.execs)
+    DoPlayback(store.game, store.execs, intruders)
 
     if intruders then
       denizensOnRound()

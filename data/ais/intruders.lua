@@ -1,5 +1,7 @@
-intruders = activeIntruders()
-while intruders[1] do
-  execIntruder(intruders[1])
-  intruders = activeIntruders()
+function Think()
+  for _, ent in pairs(AllIntruders()) do
+    while IsActive(ent) do
+      ExecIntruder(ent)
+    end
+  end
 end

@@ -1,4 +1,12 @@
 function moveWithinRangeAndAttack (min_range, attack, target)
+	-- some units share their ai with another one that has different attacks
+	if not Me.Actions[attack] then
+		for name, action in pairs(Me.Actions) do
+			if action.Type == "Basic Attack" then
+				attack = name
+			end
+		end
+	end
 	max_range = Me.Actions[attack].Range
 	if min_range > max_range then
 		min_range = max_range

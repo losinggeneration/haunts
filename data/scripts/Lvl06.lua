@@ -110,6 +110,7 @@ function RoundStart(intruders, round)
       DoTutorials()
     end
 
+    store.game = nil  --otherwise every state contains all of the ones before it.
     store.game = Script.SaveGameState()
     Script.EndPlayerInteraction()
 
@@ -122,6 +123,7 @@ function RoundStart(intruders, round)
     RespawnDeadPeople(intruders)
   end
 
+  store.game = nil  --otherwise every state contains all of the ones before it.
   store.game = Script.SaveGameState()
 
   side = {Intruder = intruders, Denizen = not intruders, Npc = false, Object = false}
@@ -251,11 +253,17 @@ function RoundEnd(intruders, round)
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
     execs = store.execs
+    --this also loads the store from the start of the turn, but we need to keep what changed since then.
+    local kept_store = store
     Script.LoadGameState(store.game)
+    store = kept_store
 
     --focus the camera on somebody on each team.
     side2 = {Intruder = not intruders, Denizen = intruders, Npc = false, Object = false}  --reversed because it's still one side's turn when we're replaying their actions for the other side.
-    Script.FocusPos(GetEntityWithMostAP(side2).Pos)
+    ent2 = GetEntityWithMostAP(side2)
+    if ent2 then  --they might not have anyone yet, or not anymore.
+      Script.FocusPos(ent2.Pos)
+    end
 
     for _, exec in pairs(execs) do
       bDone = false
@@ -350,7 +358,7 @@ function PushGolem(bIntruders)
   end
   ClearSpot(newPos)
   StoreSetPos(golemEnt, newPos)
-  side3 = {Intruder = bntruders, Denizen = not intruders, Npc = false, Object = false}
+  side3 = {Intruder = bIntruders, Denizen = not bIntruders, Npc = false, Object = false}
   nextEnt = GetEntityWithMostAP(side3)
   Script.SelectEnt(nextEnt)
 end
@@ -465,7 +473,10 @@ function SelectCharAtTurnStart(side)
 
   if not bDone then
     --select the dood with the most AP
-    Script.SelectEnt(GetEntityWithMostAP(side))
+    ent = GetEntityWithMostAP(side)
+    if ent then
+      Script.SelectEnt(ent)
+    end
   end  
 end
 

@@ -53,10 +53,10 @@ function Init(data)
     if Side() == "Denizens" then
       Script.BindAi("denizen", "human")
       Script.BindAi("minions", "minions.lua")
-      Script.BindAi("intruder", "ch02/intruders.lua")
+      Script.BindAi("intruder", "intruders.lua")
     end
     if Side() == "Intruders" then
-      Script.BindAi("denizen", "ch02/denizens.lua")
+      Script.BindAi("denizen", "denizens.lua")
       Script.BindAi("minions", "minions.lua")
       Script.BindAi("intruder", "human")
     end
@@ -176,6 +176,16 @@ function OnMove(ent, path)
   return table.getn(path)
 end
 
+--The intruders win if anything at all kills the master, that includes the rifts.
+function CheckMasterDead()
+  master = MasterEnt()
+  if not master or master.HpCur <= 0 then
+    Script.Sleep(2)
+    Script.DialogBox("ui/dialog/Lvl02/Lvl_02_Victory_Intruders.json")
+    Script.EndGame()
+  end
+end
+
 function OnAction(intruders, round, exec)
 
   if store.execs == nil then
@@ -183,14 +193,7 @@ function OnAction(intruders, round, exec)
   end
   store.execs[table.getn(store.execs) + 1] = exec
 
-  if exec.Action.Type == "Basic Attack" then
-    if exec.Target.Name == store.MasterName and exec.Target.HpCur <= 0 then
-      --master is dead.  Intruders win.
-      Script.Sleep(2)
-      Script.DialogBox("ui/dialog/Lvl02/Lvl_02_Victory_Intruders.json")
-      Script.EndGame()
-    end
-  end
+  CheckMasterDead()
 
   if  exec.Ent.Side.Intruder and GetDistanceBetweenPoints(exec.Ent.Pos, store.ActivePos) <= 3 and not store.bHarmedGolem then
     --The intruders got to the relic before the master.  They win.
@@ -199,6 +202,7 @@ function OnAction(intruders, round, exec)
     Script.SetMusicParam("tension_level", 0.6)
     Script.DialogBox("ui/dialog/Lvl02/Lvl_02_Intruder_Reaches_Rift.json")
     StoreDamage(25, MasterEnt())
+    CheckMasterDead()
   end 
 
   if exec.Ent.Name == store.MasterName and GetDistanceBetweenPoints(exec.Ent.Pos, store.ActivePos) <= 3 then
@@ -257,7 +261,7 @@ function SpawnMinions(mstrEnt)
     for _, PossibleSpawn in pairs(Script.GetLos(mstrEnt)) do
       if nRandomCounter == nRandomNumberOfAwesomenoess then
         ent = StoreSpawn("Angry Shade", PossibleSpawn) 
-        if ent.HpCur > 0 then  --we succeeded at spawning a dude
+        if ent and ent.HpCur > 0 then  --we succeeded at spawning a dude
           Script.SetAp(ent, 0)
           i = i + 1
           break
@@ -280,7 +284,7 @@ function RoundEnd(intruders, round)
     Net.Wait()
     -- cur = Script.SaveGameState()
     state, execs = Net.LatestStateAndExecs()
-    DoPlayback(state, execs)
+    DoPlayback(state, execs, intruders)
     Script.ShowMainBar(true)
     return
   end
@@ -316,7 +320,7 @@ function RoundEnd(intruders, round)
 
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
-    DoPlayback(store.game, store.execs)
+    DoPlayback(store.game, store.execs, intruders)
 
     if intruders then
       denizensOnRound()
@@ -327,12 +331,15 @@ function RoundEnd(intruders, round)
   end
 end
 
-function DoPlayback(state, execs)
+function DoPlayback(state, execs, intruders)
   Script.LoadGameState(state)
 
   --focus the camera on somebody on each team.
   side2 = {Intruder = not intruders, Denizen = intruders, Npc = false, Object = false}  --reversed because it's still one side's turn when we're replaying their actions for the other side.
-  Script.FocusPos(GetEntityWithMostAP(side2).Pos)
+  ent2 = GetEntityWithMostAP(side2)
+  if ent2 then  --they might not have anyone yet, or not anymore.
+    Script.FocusPos(ent2.Pos)
+  end
 
   for _, exec in pairs(execs) do
     bDone = false
@@ -439,7 +446,10 @@ function SelectCharAtTurnStart(side)
 
   if not bDone then
     --select the dood with the most AP
-    Script.SelectEnt(GetEntityWithMostAP(side))
+    ent = GetEntityWithMostAP(side)
+    if ent then
+      Script.SelectEnt(ent)
+    end
   end  
 end
 

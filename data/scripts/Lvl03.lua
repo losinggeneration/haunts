@@ -256,7 +256,10 @@ function SelectCharAtTurnStart(side)
 
   if not bDone then
     --select the dood with the most AP
-    Script.SelectEnt(GetEntityWithMostAP(side))
+    ent = GetEntityWithMostAP(side)
+    if ent then
+      Script.SelectEnt(ent)
+    end
   end  
 end
 
@@ -324,7 +327,7 @@ function checkExec(exec, is_playback)
     StoreWaypoint("Waypoint1", "", "", "", true)
     StoreWaypoint("Waypoint2", "intruders", Script.GetSpawnPointsMatching("Waypoint2")[1].Pos, 3, false)  
 
-    -- StoreCondition("Carrying Antidote", exec.Ent, true)
+    StoreCondition("Carrying Antidote", exec.Ent, true)
     doCondition(condition_exec)
 
     StoreGear("Antidote", exec.Ent)
@@ -421,12 +424,15 @@ function checkExec(exec, is_playback)
   end
 end
 
-function DoPlayback(state, execs)
+function DoPlayback(state, execs, intruders)
   Script.LoadGameState(state)
 
   --focus the camera on somebody on each team.
   side2 = {Intruder = not intruders, Denizen = intruders, Npc = false, Object = false}  --reversed because it's still one side's turn when we're replaying their actions for the other side.
-  Script.FocusPos(GetEntityWithMostAP(side2).Pos)
+  ent2 = GetEntityWithMostAP(side2)
+  if ent2 then  --they might not have anyone yet, or not anymore.
+    Script.FocusPos(ent2.Pos)
+  end
 
   for i, exec in pairs(execs) do
     bDone = false
@@ -478,7 +484,7 @@ function RoundEnd(intruders, round)
     Net.Wait()
     -- cur = Script.SaveGameState()
     state, execs = Net.LatestStateAndExecs()
-    DoPlayback(state, execs)
+    DoPlayback(state, execs, intruders)
     Script.ShowMainBar(true)
     return
   end
@@ -507,7 +513,7 @@ function RoundEnd(intruders, round)
 
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
-    DoPlayback(store.game, store.execs)
+    DoPlayback(store.game, store.execs, intruders)
 
     if intruders then
       denizensOnRound()

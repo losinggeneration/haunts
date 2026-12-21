@@ -47,14 +47,13 @@ function Init(data)
   spawn = Script.GetSpawnPointsMatching("Device_Spawn")
   ent = Script.SpawnEntitySomewhereInSpawnPoints("Belascic Purgation Engine", spawn, false)
   store.DeviceName = "Belascic Purgation Engine"
-  Script.SetWaypoint("Device", "denizens", ent.Pos, 2, false)
-  Script.SetWaypoint("Device", "intruders", ent.Pos, 2, false)
+  Script.SetWaypoint("DeviceDen", "denizens", ent.Pos, 2)
+  Script.SetWaypoint("Device", "intruders", ent.Pos, 2)
 
   Script.SaveStore()
 
   Script.DialogBox("ui/dialog/Lvl09/Lvl_09_Opening_Denizens.json")
-  Script.FocusPos(MasterEnt().Pos)   
-  SelectNewOpPoint()
+  Script.FocusPos(GetEntWithName(ServitorEnts[1]).Pos)
   store.execs = {}
 
   store.TurnsRemaining = 30
@@ -65,6 +64,7 @@ function RoundStart(intruders, round)
     store.execs = {}
   end
 
+  store.game = nil  --otherwise every state contains all of the ones before it.
   store.game = Script.SaveGameState()
   side = {Intruder = intruders, Denizen = not intruders, Npc = false, Object = false}
   SelectCharAtTurnStart(side)
@@ -222,11 +222,17 @@ function RoundEnd(intruders, round)
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
     execs = store.execs
+    --this also loads the store from the start of the turn, but we need to keep what changed since then.
+    local kept_store = store
     Script.LoadGameState(store.game)
+    store = kept_store
 
     --focus the camera on somebody on each team.
     side2 = {Intruder = not intruders, Denizen = intruders, Npc = false, Object = false}  --reversed because it's still one side's turn when we're replaying their actions for the other side.
-    Script.FocusPos(GetEntityWithMostAP(side2).Pos)
+    ent2 = GetEntityWithMostAP(side2)
+    if ent2 then  --they might not have anyone yet, or not anymore.
+      Script.FocusPos(ent2.Pos)
+    end
 
     for _, exec in pairs(execs) do
       bDone = false
@@ -312,6 +318,7 @@ end
 function StoreDespawn(ent)
   despawn_exec = {script_despawn=true, entity=ent}
   store.execs[table.getn(store.execs) + 1] = despawn_exec
+  deSpawn(despawn_exec)
 end
 
 function deSpawn(despawnExec)
@@ -338,7 +345,10 @@ function SelectCharAtTurnStart(side)
 
   if not bDone then
     --select the dood with the most AP
-    Script.SelectEnt(GetEntityWithMostAP(side))
+    ent = GetEntityWithMostAP(side)
+    if ent then
+      Script.SelectEnt(ent)
+    end
   end  
 end
 
@@ -374,9 +384,11 @@ function doWaypoint(waypointExec)
 end
 
 function StoreDamage(ent, amnt)
+  if not ent.HpCur then  --objects don't have any
+    return
+  end
   if ent.HpCur - amnt <= 0 then
     StoreDespawn(ent)
-    Script.SetPosition(ent, Script.GetSpawnPointsMatching("Dead_People")[1].Pos) --!!!!stop gap.  The despawn wasn't working on the turn that we did damage.
     return
   end
   damage_exec = {script_damage=true, amount=amnt, entity=ent, hpcur=ent.HpCur}

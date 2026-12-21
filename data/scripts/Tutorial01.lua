@@ -203,7 +203,10 @@ function AnyIntrudersAlive()
 end
 
 function SelectCharAtTurnStart(side)
-  Script.SelectEnt(GetEntityWithMostAP(side))
+  ent = GetEntityWithMostAP(side)
+  if ent then
+    Script.SelectEnt(ent)
+  end
 end
 
 function GetEntityWithMostAP(side)
