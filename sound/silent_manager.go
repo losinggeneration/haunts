@@ -7,8 +7,8 @@
 package sound
 
 import (
-	"github.com/MobRulesGames/glop/sprite"
 	"github.com/MobRulesGames/haunts/base"
+	"github.com/MobRulesGames/haunts/sprite"
 )
 
 func Init()                                 {}

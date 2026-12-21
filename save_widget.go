@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/MobRulesGames/glop/gin"
-	"github.com/MobRulesGames/glop/gui"
+	"github.com/MobRulesGames/haunts/gin"
+	"github.com/MobRulesGames/haunts/gui"
 )
 
 type SaveWidget struct {
