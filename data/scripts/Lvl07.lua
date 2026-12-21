@@ -168,6 +168,9 @@ function RoundStart(intruders, round)
     end
     Script.ShowMainBar(true)
   else
+    Script.SetLosMode("intruders", "entities")
+    Script.SetLosMode("denizens", "entities")
+    Script.SetVisibility(string.lower(store.side))
     Script.ShowMainBar(intruders == (store.side == "Intruders"))
   end
 end
