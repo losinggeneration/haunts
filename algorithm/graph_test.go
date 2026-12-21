@@ -67,6 +67,25 @@ func TestReachableDestinations(t *testing.T) {
 	}
 }
 
+func TestReachableWithinLimit(t *testing.T) {
+	tests := []struct {
+		name  string
+		limit float64
+		want  []int
+	}{
+		{name: "source only", limit: 0, want: []int{0}},
+		{name: "limit is inclusive", limit: 2, want: []int{0, 3, 6}},
+		{name: "expensive cell in reach", limit: 9, want: []int{0, 1, 2, 3, 5, 6, 7, 8}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := ReachableWithinLimit(grid, []int{0}, tt.limit); !slices.Equal(got, tt.want) {
+				t.Errorf("ReachableWithinLimit(%v) = %v, want %v", tt.limit, got, tt.want)
+			}
+		})
+	}
+}
+
 type dag [][]int
 
 func (d dag) NumVertex() int         { return len(d) }

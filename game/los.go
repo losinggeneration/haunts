@@ -9,12 +9,12 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/MobRulesGames/glop/sprite"
-	gl "github.com/MobRulesGames/gogl/gl21"
 	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/house"
 	"github.com/MobRulesGames/haunts/mrgnet"
+	"github.com/MobRulesGames/haunts/sprite"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 type Purpose int
@@ -94,13 +94,13 @@ func (wp *waypoint) RenderOnFloor() {
 	base.SetUniformF("waypoint", "time", t)
 	gl.Begin(gl.QUADS)
 	gl.TexCoord2i(0, 1)
-	gl.Vertex2i(gl.Int(wp.X-wp.Radius), gl.Int(wp.Y-wp.Radius))
+	gl.Vertex2i(int32(wp.X-wp.Radius), int32(wp.Y-wp.Radius))
 	gl.TexCoord2i(0, 0)
-	gl.Vertex2i(gl.Int(wp.X-wp.Radius), gl.Int(wp.Y+wp.Radius))
+	gl.Vertex2i(int32(wp.X-wp.Radius), int32(wp.Y+wp.Radius))
 	gl.TexCoord2i(1, 0)
-	gl.Vertex2i(gl.Int(wp.X+wp.Radius), gl.Int(wp.Y+wp.Radius))
+	gl.Vertex2i(int32(wp.X+wp.Radius), int32(wp.Y+wp.Radius))
 	gl.TexCoord2i(1, 1)
-	gl.Vertex2i(gl.Int(wp.X+wp.Radius), gl.Int(wp.Y-wp.Radius))
+	gl.Vertex2i(int32(wp.X+wp.Radius), int32(wp.Y-wp.Radius))
 	gl.End()
 
 	base.EnableShader("")

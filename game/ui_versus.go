@@ -3,9 +3,9 @@ package game
 import (
 	"path/filepath"
 
-	"github.com/MobRulesGames/glop/gui"
 	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
+	"github.com/MobRulesGames/haunts/gui"
 )
 
 // Choose side

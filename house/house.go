@@ -6,12 +6,12 @@ import (
 	"path/filepath"
 	"unsafe"
 
-	"github.com/MobRulesGames/glop/gin"
-	"github.com/MobRulesGames/glop/gui"
-	gl "github.com/MobRulesGames/gogl/gl21"
 	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
+	"github.com/MobRulesGames/haunts/gin"
+	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/texture"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 type Room struct {
@@ -168,7 +168,7 @@ type doorGlIds struct {
 	vbuffer uint32
 
 	floor_buffer uint32
-	floor_count  gl.Sizei
+	floor_count  int32
 }
 
 func (d *Door) setupGlStuff(room *Room) {
@@ -189,14 +189,14 @@ func (d *Door) setupGlStuff(room *Room) {
 	}
 	d.state = state
 	if d.threshold_glids.vbuffer != 0 {
-		gl.DeleteBuffers(1, (*gl.Uint)(&d.threshold_glids.vbuffer))
-		gl.DeleteBuffers(1, (*gl.Uint)(&d.threshold_glids.floor_buffer))
+		gl.DeleteBuffers(1, &d.threshold_glids.vbuffer)
+		gl.DeleteBuffers(1, &d.threshold_glids.floor_buffer)
 		d.threshold_glids.vbuffer = 0
 		d.threshold_glids.floor_buffer = 0
 	}
 	if d.door_glids.vbuffer != 0 {
-		gl.DeleteBuffers(1, (*gl.Uint)(&d.door_glids.vbuffer))
-		gl.DeleteBuffers(1, (*gl.Uint)(&d.door_glids.floor_buffer))
+		gl.DeleteBuffers(1, &d.door_glids.vbuffer)
+		gl.DeleteBuffers(1, &d.door_glids.floor_buffer)
 		d.door_glids.vbuffer = 0
 		d.door_glids.floor_buffer = 0
 	}
@@ -308,22 +308,22 @@ func (d *Door) setupGlStuff(room *Room) {
 			los_v: los_v2,
 		})
 	}
-	gl.GenBuffers(1, (*gl.Uint)(&d.threshold_glids.vbuffer))
-	gl.BindBuffer(gl.ARRAY_BUFFER, gl.Uint(d.threshold_glids.vbuffer))
+	gl.GenBuffers(1, &d.threshold_glids.vbuffer)
+	gl.BindBuffer(gl.ARRAY_BUFFER, d.threshold_glids.vbuffer)
 	size := int(unsafe.Sizeof(roomVertex{}))
-	gl.BufferData(gl.ARRAY_BUFFER, gl.Sizeiptr(size*len(vs)), gl.Pointer(&vs[0].x), gl.STATIC_DRAW)
+	gl.BufferData(gl.ARRAY_BUFFER, size*len(vs), unsafe.Pointer(&vs[0].x), gl.STATIC_DRAW)
 
 	is := []uint16{0, 1, 2, 0, 2, 3}
-	gl.GenBuffers(1, (*gl.Uint)(&d.threshold_glids.floor_buffer))
-	gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.Uint(d.threshold_glids.floor_buffer))
-	gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, gl.Sizeiptr(int(unsafe.Sizeof(is[0]))*len(is)), gl.Pointer(&is[0]), gl.STATIC_DRAW)
+	gl.GenBuffers(1, &d.threshold_glids.floor_buffer)
+	gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.threshold_glids.floor_buffer)
+	gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, int(unsafe.Sizeof(is[0]))*len(is), unsafe.Pointer(&is[0]), gl.STATIC_DRAW)
 	d.threshold_glids.floor_count = 6
 
 	if d.Facing == FarLeft || d.Facing == FarRight {
 		is2 := []uint16{4, 5, 6, 4, 6, 7}
-		gl.GenBuffers(1, (*gl.Uint)(&d.door_glids.floor_buffer))
-		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.Uint(d.door_glids.floor_buffer))
-		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, gl.Sizeiptr(int(unsafe.Sizeof(is[0]))*len(is2)), gl.Pointer(&is2[0]), gl.STATIC_DRAW)
+		gl.GenBuffers(1, &d.door_glids.floor_buffer)
+		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.door_glids.floor_buffer)
+		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, int(unsafe.Sizeof(is[0]))*len(is2), unsafe.Pointer(&is2[0]), gl.STATIC_DRAW)
 		d.door_glids.floor_count = 6
 	}
 }

@@ -5,9 +5,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/MobRulesGames/glop/gin"
-	"github.com/MobRulesGames/glop/gui"
-	"github.com/MobRulesGames/opengl/gl"
+	"github.com/MobRulesGames/haunts/gin"
+	"github.com/MobRulesGames/haunts/gui"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 const (
@@ -97,10 +97,10 @@ func (c *Console) DrawFocused(region gui.Region) {
 	gl.Color4d(0.2, 0, 0.3, 0.8)
 	gl.Disable(gl.TEXTURE_2D)
 	gl.Begin(gl.QUADS)
-	gl.Vertex2i(region.X, region.Y)
-	gl.Vertex2i(region.X, region.Y+region.Dy)
-	gl.Vertex2i(region.X+region.Dx, region.Y+region.Dy)
-	gl.Vertex2i(region.X+region.Dx, region.Y)
+	gl.Vertex2i(int32(region.X), int32(region.Y))
+	gl.Vertex2i(int32(region.X), int32(region.Y+region.Dy))
+	gl.Vertex2i(int32(region.X+region.Dx), int32(region.Y+region.Dy))
+	gl.Vertex2i(int32(region.X+region.Dx), int32(region.Y))
 	gl.End()
 	gl.Color4d(1, 1, 1, 1)
 	y := float64(region.Y) + float64(len(c.lines))*c.dict.MaxHeight()

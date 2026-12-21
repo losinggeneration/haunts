@@ -4,10 +4,10 @@ import (
 	"hash/fnv"
 	"regexp"
 
-	gl "github.com/MobRulesGames/gogl/gl21"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/texture"
 	"github.com/MobRulesGames/mathgl"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 var spawn_regex []*regexp.Regexp
@@ -68,10 +68,10 @@ func (sp *SpawnPoint) Render(pos mathgl.Vec2, width float32) {
 	gl.Disable(gl.TEXTURE_2D)
 	gl.Color4d(1, 1, 1, 0.1)
 	gl.Begin(gl.QUADS)
-	gl.Vertex2f(gl.Float(pos.X-width/2), gl.Float(pos.Y))
-	gl.Vertex2f(gl.Float(pos.X-width/2), gl.Float(pos.Y+width))
-	gl.Vertex2f(gl.Float(pos.X+width/2), gl.Float(pos.Y+width))
-	gl.Vertex2f(gl.Float(pos.X+width/2), gl.Float(pos.Y))
+	gl.Vertex2f(float32(pos.X-width/2), float32(pos.Y))
+	gl.Vertex2f(float32(pos.X-width/2), float32(pos.Y+width))
+	gl.Vertex2f(float32(pos.X+width/2), float32(pos.Y+width))
+	gl.Vertex2f(float32(pos.X+width/2), float32(pos.Y))
 	gl.End()
 }
 
@@ -81,7 +81,7 @@ func (sp *SpawnPoint) RenderOnFloor() {
 		return
 	}
 
-	var rgba [4]gl.Double
+	var rgba [4]float64
 	gl.GetDoublev(gl.CURRENT_COLOR, &rgba[0])
 	gl.PushAttrib(gl.CURRENT_BIT)
 	gl.Disable(gl.TEXTURE_2D)
@@ -98,7 +98,7 @@ func (sp *SpawnPoint) RenderOnFloor() {
 	h := fnv.New32()
 	h.Write([]byte(prefix))
 	hs := h.Sum32()
-	gl.Color4ub(gl.Ubyte(hs%256), gl.Ubyte((hs/256)%256), gl.Ubyte((hs/(256*256))%256), gl.Ubyte(255*rgba[3]))
+	gl.Color4ub(uint8(hs%256), uint8((hs/256)%256), uint8((hs/(256*256))%256), uint8(255*rgba[3]))
 
 	base.EnableShader("box")
 	base.SetUniformF("box", "dx", float32(sp.Dx))

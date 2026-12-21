@@ -1,14 +1,11 @@
 package base
 
 import (
-	"fmt"
 	"io/ioutil"
 	"path/filepath"
-	"runtime"
-	"unsafe"
 
-	"github.com/MobRulesGames/glop/render"
-	gl "github.com/MobRulesGames/gogl/gl21"
+	"github.com/MobRulesGames/haunts/render"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 type Shader struct {
@@ -39,7 +36,7 @@ var warned_names map[string]bool
 func EnableShader(name string) {
 	prog_obj, ok := shader_progs[name]
 	if ok {
-		gl.UseProgram(gl.Uint(prog_obj))
+		gl.UseProgram(prog_obj)
 	} else {
 		gl.UseProgram(0)
 		if name != "" && !warned_names[name] {
@@ -58,9 +55,8 @@ func SetUniformI(shader, variable string, n int) {
 		}
 		return
 	}
-	bvariable := []byte(fmt.Sprintf("%s\x00", variable))
-	loc := gl.GetUniformLocation(gl.Uint(prog), (*gl.Char)(unsafe.Pointer(&bvariable[0])))
-	gl.Uniform1i(loc, gl.Int(n))
+	loc := gl.GetUniformLocation(prog, gl.Str(variable+"\x00"))
+	gl.Uniform1i(loc, int32(n))
 }
 
 func SetUniformF(shader, variable string, f float32) {
@@ -72,9 +68,16 @@ func SetUniformF(shader, variable string, f float32) {
 		}
 		return
 	}
-	bvariable := []byte(fmt.Sprintf("%s\x00", variable))
-	loc := gl.GetUniformLocation(gl.Uint(prog), (*gl.Char)(unsafe.Pointer(&bvariable[0])))
-	gl.Uniform1f(loc, gl.Float(f))
+	loc := gl.GetUniformLocation(prog, gl.Str(variable+"\x00"))
+	gl.Uniform1f(loc, float32(f))
+}
+
+func compileShader(id uint32, source []byte) {
+	src, free := gl.Strs(string(source))
+	defer free()
+	length := int32(len(source))
+	gl.ShaderSource(id, 1, src, &length)
+	gl.CompileShader(id)
 }
 
 func InitShaders() {
@@ -105,17 +108,10 @@ func InitShaders() {
 			// Create the vertex shader
 			vertex_id, ok := vertex_shaders[shader.Vertex_path]
 			if !ok {
-				vertex_id = uint32(gl.CreateShader(gl.VERTEX_SHADER))
-				pointer := &vdata[0]
-				length := int32(len(vdata))
-				// cgo forbids passing a Go pointer to an unpinned Go pointer.
-				var pin runtime.Pinner
-				pin.Pin(pointer)
-				gl.ShaderSource(gl.Uint(vertex_id), 1, (**gl.Char)(unsafe.Pointer(&pointer)), (*gl.Int)(&length))
-				pin.Unpin()
-				gl.CompileShader(gl.Uint(vertex_id))
+				vertex_id = gl.CreateShader(gl.VERTEX_SHADER)
+				compileShader(vertex_id, vdata)
 				var param int32
-				gl.GetShaderiv(gl.Uint(vertex_id), gl.COMPILE_STATUS, (*gl.Int)(&param))
+				gl.GetShaderiv(vertex_id, gl.COMPILE_STATUS, &param)
 				if param == 0 {
 					Error().Printf("Failed to compile vertex shader '%s': %v", shader.Vertex_path, param)
 					continue
@@ -125,17 +121,10 @@ func InitShaders() {
 			// Create the fragment shader
 			fragment_id, ok := fragment_shaders[shader.Fragment_path]
 			if !ok {
-				fragment_id = uint32(gl.CreateShader(gl.FRAGMENT_SHADER))
-				pointer := &fdata[0]
-				length := int32(len(fdata))
-				// cgo forbids passing a Go pointer to an unpinned Go pointer.
-				var pin runtime.Pinner
-				pin.Pin(pointer)
-				gl.ShaderSource(gl.Uint(fragment_id), 1, (**gl.Char)(unsafe.Pointer(&pointer)), (*gl.Int)(&length))
-				pin.Unpin()
-				gl.CompileShader(gl.Uint(fragment_id))
+				fragment_id = gl.CreateShader(gl.FRAGMENT_SHADER)
+				compileShader(fragment_id, fdata)
 				var param int32
-				gl.GetShaderiv(gl.Uint(fragment_id), gl.COMPILE_STATUS, (*gl.Int)(&param))
+				gl.GetShaderiv(fragment_id, gl.COMPILE_STATUS, &param)
 				if param == 0 {
 					Error().Printf("Failed to compile fragment shader '%s': %v", shader.Fragment_path, param)
 					continue
@@ -144,11 +133,11 @@ func InitShaders() {
 
 			// shader successfully compiled - now link
 			program_id := gl.CreateProgram()
-			gl.AttachShader(program_id, gl.Uint(vertex_id))
-			gl.AttachShader(program_id, gl.Uint(fragment_id))
+			gl.AttachShader(program_id, vertex_id)
+			gl.AttachShader(program_id, fragment_id)
 			gl.LinkProgram(program_id)
 			var param int32
-			gl.GetProgramiv(program_id, gl.LINK_STATUS, (*gl.Int)(&param))
+			gl.GetProgramiv(program_id, gl.LINK_STATUS, &param)
 			if param == 0 {
 				Error().Printf("Failed to link shader '%s': %v", shader.Name, param)
 				continue
@@ -156,7 +145,7 @@ func InitShaders() {
 
 			vertex_shaders[shader.Vertex_path] = vertex_id
 			fragment_shaders[shader.Fragment_path] = fragment_id
-			shader_progs[shader.Name] = uint32(program_id)
+			shader_progs[shader.Name] = program_id
 		}
 	})
 }

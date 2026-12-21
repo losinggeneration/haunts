@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/MobRulesGames/glop/gin"
-	"github.com/MobRulesGames/glop/gui"
 	"github.com/MobRulesGames/haunts/base"
+	"github.com/MobRulesGames/haunts/gin"
+	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/texture"
-	"github.com/MobRulesGames/opengl/gl"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 type Center struct {
@@ -423,16 +423,16 @@ func (m *MainBar) Draw(region gui.Region) {
 	gl.Color4d(1, 1, 1, 1)
 	gl.Begin(gl.QUADS)
 	gl.TexCoord2d(0, 0)
-	gl.Vertex2i(region.X, region.Y)
+	gl.Vertex2i(int32(region.X), int32(region.Y))
 
 	gl.TexCoord2d(0, -1)
-	gl.Vertex2i(region.X, region.Y+region.Dy)
+	gl.Vertex2i(int32(region.X), int32(region.Y+region.Dy))
 
 	gl.TexCoord2d(1, -1)
-	gl.Vertex2i(region.X+region.Dx, region.Y+region.Dy)
+	gl.Vertex2i(int32(region.X+region.Dx), int32(region.Y+region.Dy))
 
 	gl.TexCoord2d(1, 0)
-	gl.Vertex2i(region.X+region.Dx, region.Y)
+	gl.Vertex2i(int32(region.X+region.Dx), int32(region.Y))
 	gl.End()
 
 	buttons := m.no_actions_buttons
@@ -456,16 +456,16 @@ func (m *MainBar) Draw(region gui.Region) {
 		cy := region.Y + m.layout.CenterStillFrame.Y
 		gl.Begin(gl.QUADS)
 		gl.TexCoord2d(0, 0)
-		gl.Vertex2i(cx-tdx/2, cy-tdy/2)
+		gl.Vertex2i(int32(cx-tdx/2), int32(cy-tdy/2))
 
 		gl.TexCoord2d(0, -1)
-		gl.Vertex2i(cx-tdx/2, cy+tdy/2)
+		gl.Vertex2i(int32(cx-tdx/2), int32(cy+tdy/2))
 
 		gl.TexCoord2d(1, -1)
-		gl.Vertex2i(cx+tdx/2, cy+tdy/2)
+		gl.Vertex2i(int32(cx+tdx/2), int32(cy+tdy/2))
 
 		gl.TexCoord2d(1, 0)
-		gl.Vertex2i(cx+tdx/2, cy-tdy/2)
+		gl.Vertex2i(int32(cx+tdx/2), int32(cy-tdy/2))
 		gl.End()
 
 		m.layout.Name.RenderString(ent.Name)
@@ -482,16 +482,16 @@ func (m *MainBar) Draw(region gui.Region) {
 		cy = region.Y + m.layout.Name.Y - 5
 		gl.Begin(gl.QUADS)
 		gl.TexCoord2d(0, 0)
-		gl.Vertex2i(cx-tdx/2, cy-tdy/2)
+		gl.Vertex2i(int32(cx-tdx/2), int32(cy-tdy/2))
 
 		gl.TexCoord2d(0, -1)
-		gl.Vertex2i(cx-tdx/2, cy+(tdy+1)/2)
+		gl.Vertex2i(int32(cx-tdx/2), int32(cy+(tdy+1)/2))
 
 		gl.TexCoord2d(1, -1)
-		gl.Vertex2i(cx+(tdx+1)/2, cy+(tdy+1)/2)
+		gl.Vertex2i(int32(cx+(tdx+1)/2), int32(cy+(tdy+1)/2))
 
 		gl.TexCoord2d(1, 0)
-		gl.Vertex2i(cx+(tdx+1)/2, cy-tdy/2)
+		gl.Vertex2i(int32(cx+(tdx+1)/2), int32(cy-tdy/2))
 		gl.End()
 	}
 	if m.ent != nil && m.ent.Stats != nil {

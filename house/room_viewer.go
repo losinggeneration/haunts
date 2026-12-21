@@ -3,11 +3,11 @@ package house
 import (
 	"math"
 
-	"github.com/MobRulesGames/glop/gin"
-	"github.com/MobRulesGames/glop/gui"
 	"github.com/MobRulesGames/haunts/base"
+	"github.com/MobRulesGames/haunts/gin"
+	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/mathgl"
-	"github.com/MobRulesGames/opengl/gl"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 type RectObject interface {
@@ -380,13 +380,13 @@ func drawWall(room *Room, floor, left, right mathgl.Mat4, temp_tex *WallTexture,
 	do_right_wall := func() {
 		gl.Begin(gl.QUADS)
 		gl.TexCoord2f(1, 0)
-		gl.Vertex3i(room.Size.Dx, 0, 0)
+		gl.Vertex3i(int32(room.Size.Dx), 0, 0)
 		gl.TexCoord2f(1, -1)
-		gl.Vertex3i(room.Size.Dx, 0, -dz)
+		gl.Vertex3i(int32(room.Size.Dx), 0, int32(-dz))
 		gl.TexCoord2f(corner, -1)
-		gl.Vertex3i(room.Size.Dx, room.Size.Dy, -dz)
+		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), int32(-dz))
 		gl.TexCoord2f(corner, 0)
-		gl.Vertex3i(room.Size.Dx, room.Size.Dy, 0)
+		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), 0)
 		gl.End()
 	}
 
@@ -508,13 +508,13 @@ func drawWall(room *Room, floor, left, right mathgl.Mat4, temp_tex *WallTexture,
 		ty2 := (float64(room.Y+room.Size.Dy) - 0.5) / float64(los_tex.Size())
 		gl.Begin(gl.QUADS)
 		gl.TexCoord2d(ty, tx)
-		gl.Vertex3i(room.Size.Dx, 0, 0)
+		gl.Vertex3i(int32(room.Size.Dx), 0, 0)
 		gl.TexCoord2d(ty, tx)
-		gl.Vertex3i(room.Size.Dx, 0, -dz)
+		gl.Vertex3i(int32(room.Size.Dx), 0, int32(-dz))
 		gl.TexCoord2d(ty2, tx)
-		gl.Vertex3i(room.Size.Dx, room.Size.Dy, -dz)
+		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), int32(-dz))
 		gl.TexCoord2d(ty2, tx)
-		gl.Vertex3i(room.Size.Dx, room.Size.Dy, 0)
+		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), 0)
 		gl.End()
 		gl.BlendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
 	}
@@ -522,13 +522,13 @@ func drawWall(room *Room, floor, left, right mathgl.Mat4, temp_tex *WallTexture,
 	do_left_wall := func() {
 		gl.Begin(gl.QUADS)
 		gl.TexCoord2f(corner, 0)
-		gl.Vertex3i(room.Size.Dx, room.Size.Dy, 0)
+		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), 0)
 		gl.TexCoord2f(corner, -1)
-		gl.Vertex3i(room.Size.Dx, room.Size.Dy, -dz)
+		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), int32(-dz))
 		gl.TexCoord2f(0, -1)
-		gl.Vertex3i(0, room.Size.Dy, -dz)
+		gl.Vertex3i(0, int32(room.Size.Dy), int32(-dz))
 		gl.TexCoord2f(0, 0)
-		gl.Vertex3i(0, room.Size.Dy, 0)
+		gl.Vertex3i(0, int32(room.Size.Dy), 0)
 		gl.End()
 	}
 
@@ -635,13 +635,13 @@ func drawWall(room *Room, floor, left, right mathgl.Mat4, temp_tex *WallTexture,
 		tx2 := (float64(room.X+room.Size.Dx) - 0.5) / float64(los_tex.Size())
 		gl.Begin(gl.QUADS)
 		gl.TexCoord2d(ty, tx)
-		gl.Vertex3i(0, room.Size.Dy, 0)
+		gl.Vertex3i(0, int32(room.Size.Dy), 0)
 		gl.TexCoord2d(ty, tx)
-		gl.Vertex3i(0, room.Size.Dy, -dz)
+		gl.Vertex3i(0, int32(room.Size.Dy), int32(-dz))
 		gl.TexCoord2d(ty, tx2)
-		gl.Vertex3i(room.Size.Dx, room.Size.Dy, -dz)
+		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), int32(-dz))
 		gl.TexCoord2d(ty, tx2)
-		gl.Vertex3i(room.Size.Dx, room.Size.Dy, 0)
+		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), 0)
 		gl.End()
 		gl.BlendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
 	}
@@ -662,9 +662,9 @@ func drawFloor(room *Room, floor mathgl.Mat4, temp *WallTexture, cstack base.Col
 	gl.Disable(gl.TEXTURE_2D)
 	gl.Begin(gl.QUADS)
 	gl.Vertex2i(0, 0)
-	gl.Vertex2i(0, room.Size.Dy)
-	gl.Vertex2i(room.Size.Dx, room.Size.Dy)
-	gl.Vertex2i(room.Size.Dx, 0)
+	gl.Vertex2i(0, int32(room.Size.Dy))
+	gl.Vertex2i(int32(room.Size.Dx), int32(room.Size.Dy))
+	gl.Vertex2i(int32(room.Size.Dx), 0)
 	gl.End()
 	gl.StencilFunc(gl.EQUAL, 4, 15)
 	gl.StencilOp(gl.KEEP, gl.KEEP, gl.KEEP)
@@ -680,13 +680,13 @@ func drawFloor(room *Room, floor mathgl.Mat4, temp *WallTexture, cstack base.Col
 		gl.Color4d(0, 0, 0, 1)
 		gl.Begin(gl.QUADS)
 		gl.TexCoord2i(0, 0)
-		gl.Vertex2i(-room.X, -room.Y)
+		gl.Vertex2i(int32(-room.X), int32(-room.Y))
 		gl.TexCoord2i(1, 0)
-		gl.Vertex2i(-room.X, los_tex.Size()-room.Y)
+		gl.Vertex2i(int32(-room.X), int32(los_tex.Size()-room.Y))
 		gl.TexCoord2i(1, 1)
-		gl.Vertex2i(los_tex.Size()-room.X, los_tex.Size()-room.Y)
+		gl.Vertex2i(int32(los_tex.Size()-room.X), int32(los_tex.Size()-room.Y))
 		gl.TexCoord2i(0, 1)
-		gl.Vertex2i(los_tex.Size()-room.X, -room.Y)
+		gl.Vertex2i(int32(los_tex.Size()-room.X), int32(-room.Y))
 		gl.End()
 		gl.BlendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
 	}
@@ -731,9 +731,9 @@ func drawFloor(room *Room, floor mathgl.Mat4, temp *WallTexture, cstack base.Col
 	gl.Color4d(0, 0, 0, 0)
 	gl.Begin(gl.QUADS)
 	gl.Vertex2i(0, 0)
-	gl.Vertex2i(0, room.Size.Dy)
-	gl.Vertex2i(room.Size.Dx, room.Size.Dy)
-	gl.Vertex2i(room.Size.Dx, 0)
+	gl.Vertex2i(0, int32(room.Size.Dy))
+	gl.Vertex2i(int32(room.Size.Dx), int32(room.Size.Dy))
+	gl.Vertex2i(int32(room.Size.Dx), 0)
 	gl.End()
 }
 
@@ -770,17 +770,17 @@ func (rv *RoomViewer) drawFloor() {
 		for _, f := range rv.room.Furniture {
 			x, y := f.Pos()
 			dx, dy := f.Dims()
-			gl.Vertex2i(x, y)
-			gl.Vertex2i(x, y+dy)
+			gl.Vertex2i(int32(x), int32(y))
+			gl.Vertex2i(int32(x), int32(y+dy))
 
-			gl.Vertex2i(x, y+dy)
-			gl.Vertex2i(x+dx, y+dy)
+			gl.Vertex2i(int32(x), int32(y+dy))
+			gl.Vertex2i(int32(x+dx), int32(y+dy))
 
-			gl.Vertex2i(x+dx, y+dy)
-			gl.Vertex2i(x+dx, y)
+			gl.Vertex2i(int32(x+dx), int32(y+dy))
+			gl.Vertex2i(int32(x+dx), int32(y))
 
-			gl.Vertex2i(x+dx, y)
-			gl.Vertex2i(x, y)
+			gl.Vertex2i(int32(x+dx), int32(y))
+			gl.Vertex2i(int32(x), int32(y))
 		}
 		gl.End()
 	}

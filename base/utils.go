@@ -17,8 +17,8 @@ import (
 	"time"
 
 	"code.google.com/p/freetype-go/freetype/truetype"
-	"github.com/MobRulesGames/glop/gui"
-	"github.com/MobRulesGames/opengl/gl"
+	"github.com/MobRulesGames/haunts/gui"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 var (

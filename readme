@@ -1,14 +1,15 @@
 BUILDING (Linux):
-The dependencies are checked out as sibling directories and tied together with a
-Go workspace one level up (not committed), e.g.:
+You need Go, a C compiler, the OpenGL development files and SDL3 (libSDL3.so.0,
+loaded at runtime, so no SDL development files).
+
+A few of the dependencies are forks that are checked out as sibling directories
+and tied together with a Go workspace one level up (not committed):
 
   haunts/          <- go.work lives here
-    haunts/ glop/ golua/ gogl/ opengl/ fmod/ mathgl/ memory/ cmwc/ ...
+    haunts/ fmod/ golua/ mathgl/
 
-  cd ..; go work init ./haunts ./GoLLRB ./cmwc ./fmod ./fsnotify ./glop ./gogl \
-      ./golua ./mathgl ./memory ./opengl ./stringz ./yedparse
+  cd ..; go work init ./haunts ./fmod ./golua ./mathgl
 
-glop must be on its SDL linux branch (needs SDL 1.2 / sdl12-compat dev files).
 The FMOD Ex 4.40.05 libraries are vendored in fmod/lib/linux and found through
 an rpath, so nothing needs installing. The data directory is found relative to
 the binary, so build into data/bin:
@@ -16,8 +17,6 @@ the binary, so build into data/bin:
   go build -o data/bin/haunts . && ./data/bin/haunts
 
 NOTE: The repository contains everything you need *EXCEPT* sound.  To get the sound you should go to http://markleford.com/dock/haunts/build/ and grab the *.fsb file and add it to data/sound/.
-
-NOTE: All of the repositories that this project references are open-source.  Some might have made backward-incompatible changes since I last pulled them.  I have already made some such changes to glop.  Additionally I have cloned some repositories and have my own version of them (such as chsc's gogl), if you try to use the author's verisons you will need to make a lot of changes in haunts.
 
 - base/
 Useful things that you might want anywhere.
@@ -31,10 +30,13 @@ Useful things that you might want anywhere.
 Most gameplay and ui stuff is in here.  It's big and gross.
   - Actions: The Action interface describes a kind of action that a player can do.  Each action type has an implementation in game/actions/.
   - Ais: The Ai interface describes an ai that can control either a player or an entity.  Implementations and the Ai API is in game/ai/.
-  - Ui: Most ui is done in the files that match game/ui_.*.  They are ugly, because the ui api in glop is ugly.  That is something that just sucks, there isn't a good way around it.
+  - Ui: Most ui is done in the files that match game/ui_.*.  They are ugly, because the ui api in gui/ is ugly.  That is something that just sucks, there isn't a good way around it.
 
   - game/status
   Contains everything for keeping track of an entity's stats, along with any modifiers to those stats.  This is in a separate package to make it difficult to modify an entity's stats without going through the proper process.
+
+- gin/, gui/, render/, sprite/, yedparse/
+Input handling, widgets, the render thread, animated sprites and the yEd graph parser that sprites use.  These used to be the separate glop and yedparse repositories.  The window itself is plain SDL3, see window.go.
 
 - house/
 Contains all of the code for rendering rooms and houses, as well as all of the logic for the editor.

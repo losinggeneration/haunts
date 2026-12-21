@@ -5,13 +5,13 @@ import (
 	"math"
 	"path/filepath"
 
-	"github.com/MobRulesGames/glop/gin"
-	"github.com/MobRulesGames/glop/gui"
-	gl "github.com/MobRulesGames/gogl/gl21"
 	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
+	"github.com/MobRulesGames/haunts/gin"
+	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/sound"
 	"github.com/MobRulesGames/haunts/texture"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 type Option interface {
@@ -27,7 +27,7 @@ type Option interface {
 }
 
 type colorOption struct {
-	r, g, b, a gl.Ubyte
+	r, g, b, a uint8
 }
 
 func (co *colorOption) String() string {
@@ -35,7 +35,7 @@ func (co *colorOption) String() string {
 }
 
 func (co *colorOption) Think(hovered, selected, selectable bool, dt int64) {
-	var target gl.Ubyte
+	var target uint8
 	switch {
 	case selected:
 		target = 255
@@ -57,10 +57,10 @@ func (co *colorOption) Draw(x, y, dx int) {
 	gl.Disable(gl.TEXTURE_2D)
 	gl.Color4ub(co.r, co.g, co.b, co.a)
 	gl.Begin(gl.QUADS)
-	gl.Vertex2i(gl.Int(x), gl.Int(y))
-	gl.Vertex2i(gl.Int(x), gl.Int(y+co.Height()))
-	gl.Vertex2i(gl.Int(x+dx), gl.Int(y+co.Height()))
-	gl.Vertex2i(gl.Int(x+dx), gl.Int(y))
+	gl.Vertex2i(int32(x), int32(y))
+	gl.Vertex2i(int32(x), int32(y+co.Height()))
+	gl.Vertex2i(int32(x+dx), int32(y+co.Height()))
+	gl.Vertex2i(int32(x+dx), int32(y))
 	gl.End()
 }
 
@@ -68,10 +68,10 @@ func (co *colorOption) DrawInfo(x, y, dx, dy int) {
 	gl.Disable(gl.TEXTURE_2D)
 	gl.Color4ub(co.r, co.g, co.b, co.a)
 	gl.Begin(gl.QUADS)
-	gl.Vertex2i(gl.Int(x), gl.Int(y))
-	gl.Vertex2i(gl.Int(x), gl.Int(y+dy))
-	gl.Vertex2i(gl.Int(x+dx), gl.Int(y+dy))
-	gl.Vertex2i(gl.Int(x+dx), gl.Int(y))
+	gl.Vertex2i(int32(x), int32(y))
+	gl.Vertex2i(int32(x), int32(y+dy))
+	gl.Vertex2i(int32(x+dx), int32(y+dy))
+	gl.Vertex2i(int32(x+dx), int32(y))
 	gl.End()
 }
 
@@ -162,7 +162,7 @@ func (ob *OptionBasic) String() string {
 }
 
 func (ob *OptionBasic) Draw(x, y, dx int) {
-	gl.Color4ub(255, 255, 255, gl.Ubyte(ob.alpha))
+	gl.Color4ub(255, 255, 255, ob.alpha)
 	ob.Small.Data().RenderNatural(x, y)
 }
 
@@ -226,7 +226,7 @@ func InsertMapChooser(ui gui.WidgetParent, chosen func(string), resert func(ui g
 	var opts []Option
 	algorithm.Map(bops, &opts, func(ob OptionBasic) Option { return &ob })
 	for _, opt := range opts {
-		base.Log().Printf(opt.String())
+		base.Log().Print(opt.String())
 	}
 
 	var ch Chooser

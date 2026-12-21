@@ -5,9 +5,9 @@ import (
 	"encoding/gob"
 	"fmt"
 
-	"github.com/MobRulesGames/glop/gui"
 	lua "github.com/MobRulesGames/golua"
 	"github.com/MobRulesGames/haunts/base"
+	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/house"
 	"github.com/MobRulesGames/haunts/texture"
 )
@@ -74,7 +74,7 @@ func (bae BasicActionExec) ActionIndex() int {
 func (bae BasicActionExec) Push(L *lua.State, g *Game) {
 	ent := g.EntityById(bae.Ent)
 	if bae.Index < 0 || bae.Index >= len(ent.Actions) {
-		base.Error().Printf("Tried to push an exec for an invalid action index: '%s' %d.", ent.Name)
+		base.Error().Printf("Tried to push an exec for an invalid action index: '%s' %d.", ent.Name, bae.Index)
 		L.PushNil()
 		return
 	}

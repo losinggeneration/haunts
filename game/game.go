@@ -4,9 +4,9 @@ import (
 	"math/rand"
 	"sort"
 
-	"github.com/MobRulesGames/glop/gin"
-	"github.com/MobRulesGames/glop/gui"
 	"github.com/MobRulesGames/haunts/base"
+	"github.com/MobRulesGames/haunts/gin"
+	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/house"
 	"github.com/MobRulesGames/haunts/mrgnet"
 )

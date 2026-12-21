@@ -1,7 +1,7 @@
 package game
 
 import (
-	"github.com/MobRulesGames/glop/gui"
+	"github.com/MobRulesGames/haunts/gui"
 )
 
 // SUPER simple scrolling region

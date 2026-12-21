@@ -3,8 +3,8 @@ package house
 import (
 	"runtime"
 
-	"github.com/MobRulesGames/glop/render"
-	"github.com/MobRulesGames/opengl/gl"
+	"github.com/MobRulesGames/haunts/render"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 const (
@@ -22,17 +22,17 @@ const (
 type LosTexture struct {
 	pix []byte
 	p2d [][]byte
-	tex gl.Texture
+	tex uint32
 
 	// The texture needs to be created on the render thread, so we use this to
 	// get the texture after it's been made.
-	rec chan gl.Texture
+	rec chan uint32
 }
 
 func losTextureFinalize(lt *LosTexture) {
 	render.Queue(func() {
 		gl.Enable(gl.TEXTURE_2D)
-		lt.tex.Delete()
+		gl.DeleteTextures(1, &lt.tex)
 	})
 }
 
@@ -41,21 +41,22 @@ func MakeLosTexture() *LosTexture {
 	var lt LosTexture
 	lt.pix = make([]byte, LosTextureSizeSquared)
 	lt.p2d = make([][]byte, LosTextureSize)
-	lt.rec = make(chan gl.Texture, 1)
+	lt.rec = make(chan uint32, 1)
 	for i := 0; i < LosTextureSize; i++ {
 		lt.p2d[i] = lt.pix[i*LosTextureSize : (i+1)*LosTextureSize]
 	}
 
 	render.Queue(func() {
 		gl.Enable(gl.TEXTURE_2D)
-		tex := gl.GenTexture()
-		tex.Bind(gl.TEXTURE_2D)
+		var tex uint32
+		gl.GenTextures(1, &tex)
+		gl.BindTexture(gl.TEXTURE_2D, tex)
 		gl.TexEnvf(gl.TEXTURE_ENV, gl.TEXTURE_ENV_MODE, gl.MODULATE)
 		gl.TexParameterf(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
 		gl.TexParameterf(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
 		gl.TexParameterf(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
 		gl.TexParameterf(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
-		gl.TexImage2D(gl.TEXTURE_2D, 0, gl.ALPHA, len(lt.p2d), len(lt.p2d), 0, gl.ALPHA, gl.BYTE, lt.pix)
+		gl.TexImage2D(gl.TEXTURE_2D, 0, gl.ALPHA, int32(len(lt.p2d)), int32(len(lt.p2d)), 0, gl.ALPHA, gl.UNSIGNED_BYTE, gl.Ptr(lt.pix))
 		lt.rec <- tex
 		runtime.SetFinalizer(&lt, losTextureFinalize)
 	})
@@ -85,15 +86,15 @@ func (lt *LosTexture) Remap() {
 	}
 	render.Queue(func() {
 		gl.Enable(gl.TEXTURE_2D)
-		lt.tex.Bind(gl.TEXTURE_2D)
-		gl.TexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, len(lt.p2d), len(lt.p2d), gl.ALPHA, lt.pix)
+		gl.BindTexture(gl.TEXTURE_2D, lt.tex)
+		gl.TexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, int32(len(lt.p2d)), int32(len(lt.p2d)), gl.ALPHA, gl.UNSIGNED_BYTE, gl.Ptr(lt.pix))
 	})
 }
 
 // Binds the texture, not run on the render thread
 func (lt *LosTexture) Bind() {
 	lt.ready()
-	lt.tex.Bind(gl.TEXTURE_2D)
+	gl.BindTexture(gl.TEXTURE_2D, lt.tex)
 }
 
 // Clears the texture so that all pixels are set to the specified value

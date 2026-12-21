@@ -9,16 +9,15 @@ import (
 	"runtime/debug"
 	"runtime/pprof"
 
-	"github.com/MobRulesGames/glop/gin"
-	"github.com/MobRulesGames/glop/gos"
-	"github.com/MobRulesGames/glop/gui"
-	"github.com/MobRulesGames/glop/render"
-	"github.com/MobRulesGames/glop/system"
-	gl "github.com/MobRulesGames/gogl/gl21"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game"
+	"github.com/MobRulesGames/haunts/gin"
+	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/house"
+	"github.com/MobRulesGames/haunts/render"
 	"github.com/MobRulesGames/haunts/sound"
+	"github.com/Zyko0/go-sdl3/sdl"
+	"github.com/go-gl/gl/v2.1/gl"
 
 	// Need to pull in all of the actions we define here and not in
 	// haunts/game because haunts/game/actions depends on it
@@ -29,7 +28,6 @@ import (
 )
 
 var (
-	sys                       system.System
 	datadir                   string
 	key_map                   base.KeyMap
 	editors                   map[string]house.Editor
@@ -56,9 +54,11 @@ func loadAllRegistries() {
 }
 
 func init() {
+	// SDL needs main to stay on the main thread.
 	runtime.LockOSThread()
-	sys = system.Make(gos.GetSystemInterface())
+}
 
+func setup() {
 	rand.Seed(100)
 	// TODO: This should not be OS-specific
 	datadir = filepath.Join(os.Args[0], "..", "..")
@@ -87,7 +87,7 @@ func draggingAndZooming(dz draggerZoomer) {
 	if ui.FocusWidget() != nil {
 		dragging = false
 		zooming = false
-		sys.HideCursor(false)
+		hideCursor(false)
 		return
 	}
 
@@ -113,7 +113,7 @@ func draggingAndZooming(dz draggerZoomer) {
 
 	if (dragging || zooming) != hiding {
 		hiding = (dragging || zooming)
-		sys.HideCursor(hiding)
+		hideCursor(hiding)
 	}
 }
 
@@ -206,15 +206,19 @@ func main() {
 			fmt.Printf("PANIC: %s\n", string(data))
 		}
 	}()
+	setup()
 	base.Log().Printf("Version %s", Version())
-	sys.Startup()
+	if err := openWindow("Haunts", wdx, wdy); err != nil {
+		panic(err)
+	}
+	defer sdl.Quit()
 	sound.Init()
 	render.Init()
 	render.Queue(func() {
-		sys.CreateWindow(10, 10, wdx, wdy)
-		sys.EnableVSync(true)
-		err := gl.Init()
-		if err != nil {
+		if err := bindWindow(); err != nil {
+			panic(err)
+		}
+		if err := gl.Init(); err != nil {
 			panic(err)
 		}
 		gl.Enable(gl.BLEND)
@@ -266,7 +270,7 @@ func main() {
 	if base.IsDevel() {
 		ui.AddChild(base.MakeConsole())
 	}
-	sys.Think()
+	think()
 	// Wait until now to create the dictionary because the render thread needs
 	// to be running in advance.
 	render.Queue(func() {
@@ -277,10 +281,10 @@ func main() {
 	var profile_output *os.File
 	heap_prof_count := 0
 
-	for key_map["quit"].FramePressCount() == 0 {
-		sys.Think()
+	for !quitWanted && key_map["quit"].FramePressCount() == 0 {
+		think()
 		render.Queue(func() {
-			sys.SwapBuffers()
+			sdl.GL_SwapWindow(window)
 			ui.Draw()
 		})
 		render.Purge()

@@ -8,17 +8,17 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/MobRulesGames/glop/gui"
-	gl "github.com/MobRulesGames/gogl/gl21"
 	lua "github.com/MobRulesGames/golua"
 	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game/hui"
 	"github.com/MobRulesGames/haunts/game/status"
+	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/house"
 	"github.com/MobRulesGames/haunts/mrgnet"
 	"github.com/MobRulesGames/haunts/sound"
 	"github.com/MobRulesGames/haunts/texture"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 type gameScript struct {
@@ -1069,7 +1069,7 @@ type iconWithText struct {
 }
 
 func (c *iconWithText) Draw(hovered, selected, selectable bool, region gui.Region) {
-	var f gl.Double
+	var f float64
 	switch {
 	case selected:
 		f = 1.0
@@ -1088,10 +1088,10 @@ func (c *iconWithText) Draw(hovered, selected, selectable bool, region gui.Regio
 		}
 		gl.Disable(gl.TEXTURE_2D)
 		gl.Begin(gl.LINES)
-		x := gl.Int(region.X + 1)
-		y := gl.Int(region.Y + 1)
-		x2 := gl.Int(region.X + region.Dx - 1)
-		y2 := gl.Int(region.Y + region.Dy - 1)
+		x := int32(region.X + 1)
+		y := int32(region.Y + 1)
+		x2 := int32(region.X + region.Dx - 1)
+		y2 := int32(region.Y + region.Dy - 1)
 
 		gl.Vertex2i(x, y)
 		gl.Vertex2i(x, y2)

@@ -597,7 +597,6 @@ func luaMakeSigniature(name string, params []LuaType) string {
 }
 
 func LuaCheckParamsOk(L *lua.State, name string, params ...LuaType) bool {
-	fmt.Sprintf("%s(")
 	n := L.GetTop()
 	if n != len(params) {
 		LuaDoError(L, fmt.Sprintf("Got %d parameters to %s.", n, luaMakeSigniature(name, params)))
@@ -718,7 +717,7 @@ func LuaCheckParamsOk(L *lua.State, name string, params ...LuaType) bool {
 }
 
 func LuaDoError(L *lua.State, err_str string) {
-	base.Error().Printf(err_str)
+	base.Error().Print(err_str)
 	L.PushString(err_str)
 	L.SetExecutionLimit(1)
 }

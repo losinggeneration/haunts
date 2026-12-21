@@ -9,11 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MobRulesGames/glop/render"
 	"github.com/MobRulesGames/haunts/base"
+	"github.com/MobRulesGames/haunts/render"
 	"github.com/MobRulesGames/mathgl"
-	"github.com/MobRulesGames/opengl/gl"
-	"github.com/MobRulesGames/opengl/glu"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 type Object struct {
@@ -36,7 +35,7 @@ func (o *Object) Data() *Data {
 
 type Data struct {
 	dx, dy   int
-	texture  gl.Texture
+	texture  uint32
 	accessed int
 }
 
@@ -49,7 +48,7 @@ func (d *Data) Dy() int {
 }
 
 var (
-	textureList     uint
+	textureList     uint32
 	textureListSync sync.Once
 )
 
@@ -142,9 +141,9 @@ func (d *Data) Bind() {
 		if error_texture == 0 {
 			makeErrorTexture()
 		}
-		error_texture.Bind(gl.TEXTURE_2D)
+		gl.BindTexture(gl.TEXTURE_2D, error_texture)
 	} else {
-		d.texture.Bind(gl.TEXTURE_2D)
+		gl.BindTexture(gl.TEXTURE_2D, d.texture)
 	}
 }
 
@@ -204,7 +203,7 @@ func (m *Manager) Scavenger() {
 		}
 		render.Queue(func() {
 			for _, d := range unused_data {
-				d.texture.Delete()
+				gl.DeleteTextures(1, &d.texture)
 				d.texture = 0
 			}
 		})
@@ -319,21 +318,11 @@ func handleLoadRequest(req loadRequest) {
 		manual_unlock = true
 	}
 	render.Queue(func() {
-		{
-			gl.Enable(gl.TEXTURE_2D)
-			req.data.texture = gl.GenTexture()
-			req.data.texture.Bind(gl.TEXTURE_2D)
-			gl.TexEnvf(gl.TEXTURE_ENV, gl.TEXTURE_ENV_MODE, gl.MODULATE)
-			gl.TexParameterf(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-			gl.TexParameterf(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-			gl.TexParameterf(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
-			gl.TexParameterf(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
-		}
+		format := uint32(gl.RGBA)
 		if gray {
-			glu.Build2DMipmaps(gl.TEXTURE_2D, gl.LUMINANCE_ALPHA, req.data.dx, req.data.dy, gl.LUMINANCE_ALPHA, pix)
-		} else {
-			glu.Build2DMipmaps(gl.TEXTURE_2D, gl.RGBA, req.data.dx, req.data.dy, gl.RGBA, pix)
+			format = gl.LUMINANCE_ALPHA
 		}
+		req.data.texture = render.NewTexture(req.data.dx, req.data.dy, format, pix)
 		if manual_unlock {
 			load_count = 0
 			load_mutex.Unlock()

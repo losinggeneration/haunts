@@ -1,10 +1,10 @@
 package game
 
 import (
-	"github.com/MobRulesGames/glop/gin"
-	"github.com/MobRulesGames/glop/gui"
 	"github.com/MobRulesGames/haunts/base"
-	"github.com/MobRulesGames/opengl/gl"
+	"github.com/MobRulesGames/haunts/gin"
+	"github.com/MobRulesGames/haunts/gui"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 var (
@@ -214,17 +214,17 @@ func (te *TextEntry) RenderAt(x, y int) {
 		gl.Color4ub(255, 255, 255, 128)
 	}
 	gl.Begin(gl.QUADS)
-	gl.Vertex2i(x-3, y-3)
-	gl.Vertex2i(x-3, y2+3)
-	gl.Vertex2i(x2+3, y2+3)
-	gl.Vertex2i(x2+3, y-3)
+	gl.Vertex2i(int32(x-3), int32(y-3))
+	gl.Vertex2i(int32(x-3), int32(y2+3))
+	gl.Vertex2i(int32(x2+3), int32(y2+3))
+	gl.Vertex2i(int32(x2+3), int32(y-3))
 	gl.End()
 	gl.Color4ub(0, 0, 0, 255)
 	gl.Begin(gl.QUADS)
-	gl.Vertex2i(x, y)
-	gl.Vertex2i(x, y2)
-	gl.Vertex2i(x2, y2)
-	gl.Vertex2i(x2, y)
+	gl.Vertex2i(int32(x), int32(y))
+	gl.Vertex2i(int32(x), int32(y2))
+	gl.Vertex2i(int32(x2), int32(y2))
+	gl.Vertex2i(int32(x2), int32(y))
 	gl.End()
 
 	gl.Color4ub(255, 255, 255, 255)
@@ -234,16 +234,16 @@ func (te *TextEntry) RenderAt(x, y int) {
 		gl.Disable(gl.TEXTURE_2D)
 		gl.Color4ub(255, 100, 100, 127)
 		gl.Begin(gl.LINES)
-		gl.Vertex2i(te.Entry.bounds.x+te.Entry.ghost.offset, te.Entry.bounds.y)
-		gl.Vertex2i(te.Entry.bounds.x+te.Entry.ghost.offset, te.Entry.bounds.y+te.Entry.bounds.dy)
+		gl.Vertex2i(int32(te.Entry.bounds.x+te.Entry.ghost.offset), int32(te.Entry.bounds.y))
+		gl.Vertex2i(int32(te.Entry.bounds.x+te.Entry.ghost.offset), int32(te.Entry.bounds.y+te.Entry.bounds.dy))
 		gl.End()
 	}
 	if te.Entry.entering {
 		gl.Disable(gl.TEXTURE_2D)
 		gl.Color4ub(255, 100, 100, 255)
 		gl.Begin(gl.LINES)
-		gl.Vertex2i(te.Entry.bounds.x+te.Entry.cursor.offset, te.Entry.bounds.y)
-		gl.Vertex2i(te.Entry.bounds.x+te.Entry.cursor.offset, te.Entry.bounds.y+te.Entry.bounds.dy)
+		gl.Vertex2i(int32(te.Entry.bounds.x+te.Entry.cursor.offset), int32(te.Entry.bounds.y))
+		gl.Vertex2i(int32(te.Entry.bounds.x+te.Entry.cursor.offset), int32(te.Entry.bounds.y+te.Entry.bounds.dy))
 		gl.End()
 	}
 }

@@ -6,15 +6,15 @@ import (
 	"path/filepath"
 	"regexp"
 
-	"github.com/MobRulesGames/glop/sprite"
-	gl "github.com/MobRulesGames/gogl/gl21"
 	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game/status"
 	"github.com/MobRulesGames/haunts/house"
 	"github.com/MobRulesGames/haunts/sound"
+	"github.com/MobRulesGames/haunts/sprite"
 	"github.com/MobRulesGames/haunts/texture"
 	"github.com/MobRulesGames/mathgl"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 type Ai interface {
@@ -531,17 +531,17 @@ func (e *Entity) drawReticle(pos mathgl.Vec2, rgba [4]float64) {
 		return
 	}
 	gl.PushAttrib(gl.CURRENT_BIT)
-	r := gl.Ubyte(rgba[0] * 255)
-	g := gl.Ubyte(rgba[1] * 255)
-	b := gl.Ubyte(rgba[2] * 255)
-	a := gl.Ubyte(rgba[3] * 255)
+	r := uint8(rgba[0] * 255)
+	g := uint8(rgba[1] * 255)
+	b := uint8(rgba[2] * 255)
+	a := uint8(rgba[3] * 255)
 	switch {
 	case e.controlled:
 		gl.Color4ub(0, 0, r, a)
 	case e.selected:
 		gl.Color4ub(r, g, b, a)
 	default:
-		gl.Color4ub(r, g, b, gl.Ubyte((int(a)*200)>>8))
+		gl.Color4ub(r, g, b, uint8((int(a)*200)>>8))
 	}
 	glow := texture.LoadFromPath(filepath.Join(base.GetDataDir(), "ui", "glow.png"))
 	dx := float64(e.last_render_width + 0.5)
@@ -556,7 +556,7 @@ func (e *Entity) Color() (r, g, b, a byte) {
 
 func (e *Entity) Render(pos mathgl.Vec2, width float32) {
 	var rgba [4]float64
-	gl.GetDoublev(gl.CURRENT_COLOR, (*gl.Double)(&rgba[0]))
+	gl.GetDoublev(gl.CURRENT_COLOR, &rgba[0])
 	e.last_render_width = width
 	gl.Enable(gl.TEXTURE_2D)
 	e.drawReticle(pos, rgba)
@@ -566,14 +566,14 @@ func (e *Entity) Render(pos mathgl.Vec2, width float32) {
 		dy := float32(dyi)
 		tx, ty, tx2, ty2 := e.sprite.sp.Bind()
 		gl.Begin(gl.QUADS)
-		gl.TexCoord2d(gl.Double(tx), gl.Double(-ty))
-		gl.Vertex2f(gl.Float(pos.X), gl.Float(pos.Y))
-		gl.TexCoord2d(gl.Double(tx), gl.Double(-ty2))
-		gl.Vertex2f(gl.Float(pos.X), gl.Float(pos.Y+dy*width/dx))
-		gl.TexCoord2d(gl.Double(tx2), gl.Double(-ty2))
-		gl.Vertex2f(gl.Float(pos.X+width), gl.Float(pos.Y+dy*width/dx))
-		gl.TexCoord2d(gl.Double(tx2), gl.Double(-ty))
-		gl.Vertex2f(gl.Float(pos.X+width), gl.Float(pos.Y))
+		gl.TexCoord2d(float64(tx), float64(-ty))
+		gl.Vertex2f(float32(pos.X), float32(pos.Y))
+		gl.TexCoord2d(float64(tx), float64(-ty2))
+		gl.Vertex2f(float32(pos.X), float32(pos.Y+dy*width/dx))
+		gl.TexCoord2d(float64(tx2), float64(-ty2))
+		gl.Vertex2f(float32(pos.X+width), float32(pos.Y+dy*width/dx))
+		gl.TexCoord2d(float64(tx2), float64(-ty))
+		gl.Vertex2f(float32(pos.X+width), float32(pos.Y))
 		gl.End()
 	}
 }

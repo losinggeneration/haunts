@@ -72,6 +72,34 @@ func ReachableDestinations(g Graph, src []int, dst []int) []int {
 	return reachable
 }
 
+// ReachableWithinLimit returns, sorted, the vertices whose cheapest path from
+// any vertex in src costs at most limit.
+func ReachableWithinLimit(g Graph, src []int, limit float64) []int {
+	used := make([]bool, g.NumVertex())
+	h := make(dArray, len(src))
+	for i, s := range src {
+		h[i] = dNode{v: s}
+	}
+	var reachable []int
+	for len(h) > 0 {
+		cur := heap.Pop(&h).(dNode)
+		if used[cur.v] {
+			continue
+		}
+		if cur.weight > limit {
+			break
+		}
+		used[cur.v] = true
+		reachable = append(reachable, cur.v)
+		adj, weights := g.Adjacent(cur.v)
+		for i := range adj {
+			heap.Push(&h, dNode{v: adj[i], weight: weights[i] + cur.weight})
+		}
+	}
+	slices.Sort(reachable)
+	return reachable
+}
+
 // Dijkstra returns the cost and vertices of the cheapest path from any vertex
 // in src to any vertex in dst, or -1 and nil if there is no such path.
 func Dijkstra(g Graph, src []int, dst []int) (float64, []int) {

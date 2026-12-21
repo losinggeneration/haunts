@@ -5,16 +5,16 @@ import (
 	"math"
 	"path/filepath"
 
-	"github.com/MobRulesGames/glop/gin"
-	"github.com/MobRulesGames/glop/gui"
-	gl "github.com/MobRulesGames/gogl/gl21"
 	lua "github.com/MobRulesGames/golua"
 	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game"
 	"github.com/MobRulesGames/haunts/game/status"
+	"github.com/MobRulesGames/haunts/gin"
+	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/house"
 	"github.com/MobRulesGames/haunts/texture"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 func registerMoves() map[string]func() game.Action {
@@ -257,7 +257,7 @@ func (a *Move) findPath(ent *game.Entity, x, y int) {
 		}
 		algorithm.Map(path, &a.path, func(a int) [2]int {
 			_, x, y := g.FromVertex(a)
-			return [2]int{int(x), int(y)}
+			return [2]int{x, y}
 		})
 		a.cost = int(cost)
 		a.drawPath(ent, g, graph, src)

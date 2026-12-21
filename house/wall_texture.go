@@ -3,10 +3,10 @@ package house
 import (
 	"unsafe"
 
-	gl "github.com/MobRulesGames/gogl/gl21"
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/texture"
 	"github.com/MobRulesGames/mathgl"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 func MakeWallTexture(name string) *WallTexture {
@@ -33,11 +33,11 @@ type wallTextureGlIds struct {
 	vbuffer uint32
 
 	left_buffer  uint32
-	left_count   gl.Sizei
+	left_count   int32
 	right_buffer uint32
-	right_count  gl.Sizei
+	right_count  int32
 	floor_buffer uint32
-	floor_count  gl.Sizei
+	floor_count  int32
 }
 
 type wallTextureState struct {
@@ -91,10 +91,10 @@ func (wt *WallTexture) Render() {
 
 func (wt *WallTexture) setupGlStuff(x, y, dx, dy int, gl_ids *wallTextureGlIds) {
 	if gl_ids.vbuffer != 0 {
-		gl.DeleteBuffers(1, (*gl.Uint)(&gl_ids.vbuffer))
-		gl.DeleteBuffers(1, (*gl.Uint)(&gl_ids.left_buffer))
-		gl.DeleteBuffers(1, (*gl.Uint)(&gl_ids.right_buffer))
-		gl.DeleteBuffers(1, (*gl.Uint)(&gl_ids.floor_buffer))
+		gl.DeleteBuffers(1, &gl_ids.vbuffer)
+		gl.DeleteBuffers(1, &gl_ids.left_buffer)
+		gl.DeleteBuffers(1, &gl_ids.right_buffer)
+		gl.DeleteBuffers(1, &gl_ids.floor_buffer)
 		gl_ids.vbuffer = 0
 		gl_ids.left_buffer = 0
 		gl_ids.right_buffer = 0
@@ -154,10 +154,10 @@ func (wt *WallTexture) setupGlStuff(x, y, dx, dy int, gl_ids *wallTextureGlIds) 
 			is = append(is, uint16(len(vs)+i))
 			is = append(is, uint16(len(vs)+i+1))
 		}
-		gl.GenBuffers(1, (*gl.Uint)(&gl_ids.floor_buffer))
-		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.Uint(gl_ids.floor_buffer))
-		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, gl.Sizeiptr(int(unsafe.Sizeof(is[0]))*len(is)), gl.Pointer(&is[0]), gl.STATIC_DRAW)
-		gl_ids.floor_count = gl.Sizei(len(is))
+		gl.GenBuffers(1, &gl_ids.floor_buffer)
+		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl_ids.floor_buffer)
+		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, int(unsafe.Sizeof(is[0]))*len(is), unsafe.Pointer(&is[0]), gl.STATIC_DRAW)
+		gl_ids.floor_count = int32(len(is))
 
 		run.Inverse()
 		for i := range p {
@@ -205,10 +205,10 @@ func (wt *WallTexture) setupGlStuff(x, y, dx, dy int, gl_ids *wallTextureGlIds) 
 			is = append(is, uint16(len(vs)+i))
 			is = append(is, uint16(len(vs)+i+1))
 		}
-		gl.GenBuffers(1, (*gl.Uint)(&gl_ids.left_buffer))
-		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.Uint(gl_ids.left_buffer))
-		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, gl.Sizeiptr(int(unsafe.Sizeof(is[0]))*len(is)), gl.Pointer(&is[0]), gl.STATIC_DRAW)
-		gl_ids.left_count = gl.Sizei(len(is))
+		gl.GenBuffers(1, &gl_ids.left_buffer)
+		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl_ids.left_buffer)
+		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, int(unsafe.Sizeof(is[0]))*len(is), unsafe.Pointer(&is[0]), gl.STATIC_DRAW)
+		gl_ids.left_count = int32(len(is))
 
 		run.Inverse()
 		for i := range p {
@@ -257,10 +257,10 @@ func (wt *WallTexture) setupGlStuff(x, y, dx, dy int, gl_ids *wallTextureGlIds) 
 			is = append(is, uint16(len(vs)+i))
 			is = append(is, uint16(len(vs)+i+1))
 		}
-		gl.GenBuffers(1, (*gl.Uint)(&gl_ids.right_buffer))
-		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.Uint(gl_ids.right_buffer))
-		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, gl.Sizeiptr(int(unsafe.Sizeof(is[0]))*len(is)), gl.Pointer(&is[0]), gl.STATIC_DRAW)
-		gl_ids.right_count = gl.Sizei(len(is))
+		gl.GenBuffers(1, &gl_ids.right_buffer)
+		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl_ids.right_buffer)
+		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, int(unsafe.Sizeof(is[0]))*len(is), unsafe.Pointer(&is[0]), gl.STATIC_DRAW)
+		gl_ids.right_count = int32(len(is))
 
 		run.Inverse()
 		for i := range p {
@@ -279,9 +279,9 @@ func (wt *WallTexture) setupGlStuff(x, y, dx, dy int, gl_ids *wallTextureGlIds) 
 	}
 
 	if len(vs) > 0 {
-		gl.GenBuffers(1, (*gl.Uint)(&gl_ids.vbuffer))
-		gl.BindBuffer(gl.ARRAY_BUFFER, gl.Uint(gl_ids.vbuffer))
+		gl.GenBuffers(1, &gl_ids.vbuffer)
+		gl.BindBuffer(gl.ARRAY_BUFFER, gl_ids.vbuffer)
 		size := int(unsafe.Sizeof(roomVertex{}))
-		gl.BufferData(gl.ARRAY_BUFFER, gl.Sizeiptr(size*len(vs)), gl.Pointer(&vs[0].x), gl.STATIC_DRAW)
+		gl.BufferData(gl.ARRAY_BUFFER, size*len(vs), unsafe.Pointer(&vs[0].x), gl.STATIC_DRAW)
 	}
 }

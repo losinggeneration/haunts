@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/MobRulesGames/glop/gin"
+	"github.com/MobRulesGames/haunts/gin"
 )
 
 type (

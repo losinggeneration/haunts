@@ -5,13 +5,13 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/MobRulesGames/glop/gin"
-	"github.com/MobRulesGames/glop/gui"
 	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
+	"github.com/MobRulesGames/haunts/gin"
+	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/mrgnet"
 	"github.com/MobRulesGames/haunts/texture"
-	"github.com/MobRulesGames/opengl/gl"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 type gameListBox struct {
@@ -115,7 +115,7 @@ func InsertOnlineMenu(ui gui.WidgetParent) error {
 
 	fmt.Sscanf(base.GetStoreVal("netid"), "%d", &net_id)
 	if net_id == 0 {
-		net_id = mrgnet.NetId(mrgnet.RandomId())
+		net_id = mrgnet.RandomId()
 		base.SetStoreVal("netid", fmt.Sprintf("%d", net_id))
 	}
 

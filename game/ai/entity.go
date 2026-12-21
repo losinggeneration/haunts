@@ -528,7 +528,7 @@ func NearestNEntitiesFunc(me *game.Entity) lua.GoFunction {
 		kind := L.ToString(-1)
 		if !valid_kinds[kind] {
 			err_str := fmt.Sprintf("NearestNEntities expects kind in the set ['intruder' 'denizen' 'servitor' 'master' 'minion'], got %s.", kind)
-			base.Warn().Printf(err_str)
+			base.Warn().Print(err_str)
 			L.PushString(err_str)
 			L.Error()
 			return 0
