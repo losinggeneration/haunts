@@ -90,6 +90,10 @@ func (g *Game) SpawnEntity(spawn *Entity, x, y int) bool {
 	spawn.Y = float64(y)
 	spawn.Info.RoomsExplored[spawn.CurrentRoom()] = true
 	g.Ents = append(g.Ents, spawn)
+	// This can't wait for the next Think. When replaying a turn the next move
+	// might already go through what only this entity can see.
+	g.UpdateEntLos(spawn, true)
+	g.mergeEntityLos()
 	return true
 }
 

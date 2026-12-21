@@ -124,6 +124,10 @@ type MainBar struct {
 
 func buttonFuncEndTurn(mbi interface{}) {
 	mb := mbi.(*MainBar)
+	if mb.game.Action_state == preppingAction {
+		// The turn can't end while an action is selected.
+		mb.game.SetCurrentAction(nil)
+	}
 	mb.game.player_inactive = true
 }
 

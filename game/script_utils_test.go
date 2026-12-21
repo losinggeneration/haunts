@@ -112,3 +112,34 @@ func TestLuaDecodeNilKey(t *testing.T) {
 		t.Errorf("t[5] = %d, want 7", got)
 	}
 }
+
+func TestLuaPushEntityMissingValues(t *testing.T) {
+	object := &Entity{entityDef: &entityDef{Name: "Rift", ObjectEnt: &ObjectEnt{}}}
+	object.Id = 1
+	removed := &Entity{entityDef: &entityDef{Name: "Teen", ExplorerEnt: &ExplorerEnt{}}}
+	removed.Id = 2
+	g := &Game{}
+	g.Ents = []*Entity{object}
+	object.game, removed.game = g, g
+
+	tests := []struct {
+		name string
+		ent  *Entity
+		cond string
+	}{
+		{"object has no stats", object, `x.HpCur == nil and x.ApMax == nil and x.Conditions == nil`},
+		{"object still has a side", object, `x.Side.Object`},
+		{"removed entity keeps its name", removed, `x.Name == "Teen"`},
+		{"removed entity has nothing else", removed, `x.HpCur == nil and x.Side == nil and x.Pos == nil`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			L := newTestState(t)
+			LuaPushEntity(L, tt.ent)
+			L.SetGlobal("x")
+			if err := LuaDoString(L, "assert("+tt.cond+")"); err != nil {
+				t.Errorf("not true: %s", tt.cond)
+			}
+		})
+	}
+}

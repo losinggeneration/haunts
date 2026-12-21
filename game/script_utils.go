@@ -228,6 +228,17 @@ func LuaPushSmartFunctionTable(L *lua.State, ft FunctionTable) {
 	L.SetTable(-3)
 }
 
+// The entity selectors that only work for entities with stats.
+var needsStats = map[string]bool{
+	"Conditions": true,
+	"Corpus":     true,
+	"Ego":        true,
+	"HpCur":      true,
+	"HpMax":      true,
+	"ApCur":      true,
+	"ApMax":      true,
+}
+
 // Pushes an entity onto the stack, it is a table containing the following:
 // e.id -> EntityId of this entity
 // e.name -> Name as displayed to the user
@@ -256,7 +267,7 @@ func LuaPushEntity(L *lua.State, _ent *Entity) {
 
 	// Meta table for the Entity so that any dynamic data is generated
 	// on-the-fly
-	LuaPushSmartFunctionTable(L, FunctionTable{
+	ft := FunctionTable{
 		"Conditions": func() {
 			ent := _ent.Game().EntityById(id)
 			L.NewTable()
@@ -364,7 +375,20 @@ func LuaPushEntity(L *lua.State, _ent *Entity) {
 			LuaPushEntity(L, ent.Game().EntityById(ent.Info.LastEntThatAttackedMe))
 			L.SetTable(-3)
 		},
-	})
+	}
+	// Scripts can hold on to entities that have been removed since, and objects
+	// don't have any stats. Everything that isn't there is nil.
+	for name, f := range ft {
+		ft[name] = func() {
+			ent := _ent.Game().EntityById(id)
+			if ent == nil || ent.Stats == nil && needsStats[name] {
+				L.PushNil()
+				return
+			}
+			f()
+		}
+	}
+	LuaPushSmartFunctionTable(L, ft)
 	L.SetMetaTable(-2)
 }
 

@@ -21,8 +21,9 @@ func isActiveIntruder(a *Ai) lua.LuaGoFunction {
 		}
 		ent := game.LuaToEntity(L, a.game, -1)
 		if ent == nil {
-			game.LuaDoError(L, "Tried to IsActive on an invalid entity.")
-			return 0
+			// It was removed since the script got hold of it.
+			L.PushBoolean(false)
+			return 1
 		}
 		if ent.ExplorerEnt == nil {
 			game.LuaDoError(L, "Tried to IsActive on a non-intruder.")

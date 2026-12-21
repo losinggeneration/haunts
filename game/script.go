@@ -2,6 +2,7 @@ package game
 
 import (
 	"bytes"
+	"encoding/base64"
 	"fmt"
 	"io/ioutil"
 	"path/filepath"
@@ -207,7 +208,7 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 					gp.script.syncEnd()
 
 					// This has to know which side we're on.
-					LuaDoString(gp.script.L, "OnStartup()")
+					LuaDoString(gp.script.L, "if OnStartup then OnStartup() end")
 
 					if (len(resp.Game.Execs)%2 == 1) == (side == SideExplorers) {
 						gp.game.OnRound(false)
@@ -233,7 +234,7 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 				if err := LuaDoString(gp.script.L, "Init(__data)"); err != nil {
 					base.Error().Printf("Error running Init(): %v", err)
 				}
-				LuaDoString(gp.script.L, "OnStartup()")
+				LuaDoString(gp.script.L, "if OnStartup then OnStartup() end")
 				for i := range gp.game.Ents {
 					gp.game.Ents[i].Ai.Activate()
 				}
@@ -368,6 +369,13 @@ func (gs *gameScript) OnRound(g *Game) {
 				}()
 			}
 
+			// The script uses random numbers as well, but not when this gets
+			// replayed. So a replay needs to know where we were.
+			rng, err := g.Rand.MarshalBinary()
+			if err != nil {
+				base.Error().Printf("Unable to encode the random number generator: %v", err)
+			}
+
 			g.comm.script_to_game <- nil
 
 			// The action is sent when it happens, and a nil is sent when it is done
@@ -384,6 +392,9 @@ func (gs *gameScript) OnRound(g *Game) {
 			} else {
 				gs.L.PushString("__encoded")
 				gs.L.PushString(str)
+				gs.L.SetTable(-3)
+				gs.L.PushString("__rand")
+				gs.L.PushString(base64.StdEncoding.EncodeToString(rng))
 				gs.L.SetTable(-3)
 			}
 
@@ -567,7 +578,7 @@ func loadGameStateRaw(gp *GamePanel, L *lua.State, state string) {
 
 	gp.AnchorBox.RemoveChild(viewer)
 	base.Log().Printf("LoadGameStateRaw: Turn = %d, Side = %d", gp.game.Turn, gp.game.Side)
-	gp.game.OnRound(false)
+	gp.game.removeDead()
 
 	for _, child := range gp.AnchorBox.GetChildren() {
 		if o, ok := child.(*Overlay); ok {
@@ -623,6 +634,21 @@ func doExec(gp *GamePanel) lua.LuaGoFunction {
 			base.Error().Printf("Error decoding exec: Found %d execs instead of exactly 1.", len(execs))
 			return 0
 		}
+		L.PushString("__rand")
+		L.GetTable(-2)
+		rng := L.ToString(-1)
+		L.Pop(1)
+		if rng != "" { // older games don't have it
+			state, err := base64.StdEncoding.DecodeString(rng)
+			if err == nil {
+				gp.script.syncStart()
+				err = gp.game.Rand.UnmarshalBinary(state)
+				gp.script.syncEnd()
+			}
+			if err != nil {
+				base.Error().Printf("Error decoding the random number generator: %v", err)
+			}
+		}
 		base.Log().Printf("ScriptComm: Exec: %v", execs[0])
 		gp.game.comm.script_to_game <- execs[0]
 		base.Log().Printf("ScriptComm: Sent exec")
@@ -631,8 +657,11 @@ func doExec(gp *GamePanel) lua.LuaGoFunction {
 		done := make(chan bool)
 		gp.script.syncStart()
 		go func() {
-			for i := range gp.game.Ents {
-				gp.game.Ents[i].Sprite().Wait([]string{"ready", "killed"})
+			for _, ent := range gp.game.Ents {
+				// Objects like relics stay in another state once they were used.
+				if ent.Side() == SideHaunt || ent.Side() == SideExplorers {
+					ent.Sprite().Wait([]string{"ready", "killed"})
+				}
 			}
 			done <- true
 		}()
@@ -1682,10 +1711,15 @@ func endGameFunc(gp *GamePanel) lua.LuaGoFunction {
 		if !LuaCheckParamsOk(L, "EndGame") {
 			return 0
 		}
+		gp.script.syncStart()
+		defer gp.script.syncEnd()
 		gp.game.Ents = nil
 		gp.game.Think(1) // This should clean things up
 		Restart()
-		return 1
+		// Nothing is left that the rest of the script could work with.
+		base.Log().Printf("The game is over, stopping its script.")
+		LuaSetExecutionLimit(L, 1)
+		return 0
 	}
 }
 

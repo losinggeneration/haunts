@@ -243,7 +243,7 @@ func (a *BasicAttack) Prep(ent *game.Entity, g *game.Game) bool {
 }
 
 func (a *BasicAttack) AiAttackTarget(ent *game.Entity, target *game.Entity) game.ActionExec {
-	if !a.validTarget(ent, target) {
+	if a.Current_ammo == 0 || a.Ap > ent.Stats.ApCur() || !a.validTarget(ent, target) {
 		return nil
 	}
 	return a.makeExec(ent, target)
@@ -293,7 +293,11 @@ func (a *BasicAttack) Maintain(dt int64, g *game.Game, ae game.ActionExec) game.
 	if ae != nil {
 		a.exec = ae.(*basicAttackExec)
 		a.ent = g.EntityById(ae.EntityId())
-		a.target = a.ent.Game().EntityById(a.exec.Target)
+		a.target = g.EntityById(a.exec.Target)
+		if a.target == nil {
+			base.Error().Printf("Got a basic attack on an entity that doesn't exist: %v", a.exec)
+			return game.Complete
+		}
 
 		// Track this information for the ais
 		if a.ent.Side() != a.target.Side() {

@@ -283,8 +283,8 @@ func (a *AoeAttack) AiAttackPosition(ent *game.Entity, x, y int) game.ActionExec
 		base.Log().Printf("Don't have los")
 		return nil
 	}
-	if a.Ap > ent.Stats.ApCur() {
-		base.Log().Printf("Don't have the ap")
+	if a.Current_ammo == 0 || a.Ap > ent.Stats.ApCur() {
+		base.Log().Printf("Don't have the ap or the ammo")
 		return nil
 	}
 	var exec aoeExec

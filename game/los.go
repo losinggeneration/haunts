@@ -339,6 +339,24 @@ func (g *Game) EntityById(id EntityId) *Entity {
 	return nil
 }
 
+// setCurrentActionFromExec makes the action that current_exec is for the
+// current one. If there is no such action, which can happen with replays, it
+// drops current_exec and returns false.
+func (g *Game) setCurrentActionFromExec() bool {
+	ent := g.EntityById(g.current_exec.EntityId())
+	index := g.current_exec.ActionIndex()
+	if ent == nil || index < 0 || index >= len(ent.Actions) {
+		base.Error().Printf("Got an exec for an entity or an action that doesn't exist: %v", g.current_exec)
+		g.current_exec = nil
+		return false
+	}
+	g.viewer.RemoveFloorDrawable(g.current_action)
+	g.current_action = ent.Actions[index]
+	g.viewer.AddFloorDrawable(g.current_action)
+	ent.current_action = g.current_action
+	return true
+}
+
 func (g *Game) HoveredEnt() *Entity {
 	return g.hovered_ent
 }
@@ -469,14 +487,7 @@ func (g *Game) OnRound(do_scripts bool) {
 		}
 	}
 
-	for i := range g.Ents {
-		if g.Ents[i].Stats != nil && g.Ents[i].Stats.HpCur() <= 0 {
-			g.viewer.RemoveDrawable(g.Ents[i])
-		}
-	}
-	algorithm.Choose(&g.Ents, func(ent *Entity) bool {
-		return ent.Stats == nil || ent.Stats.HpCur() > 0
-	})
+	g.removeDead()
 
 	if do_scripts {
 		g.script.OnRound(g)
@@ -493,6 +504,17 @@ func (g *Game) OnRound(do_scripts bool) {
 		g.hovered_ent.selected = false
 	}
 	g.hovered_ent = nil
+}
+
+func (g *Game) removeDead() {
+	for i := range g.Ents {
+		if g.Ents[i].Stats != nil && g.Ents[i].Stats.HpCur() <= 0 {
+			g.viewer.RemoveDrawable(g.Ents[i])
+		}
+	}
+	algorithm.Choose(&g.Ents, func(ent *Entity) bool {
+		return ent.Stats == nil || ent.Stats.HpCur() > 0
+	})
 }
 
 type actionState int
@@ -1019,12 +1041,11 @@ func (g *Game) Think(dt int64) {
 			if exec != nil {
 				base.Log().Printf("ScriptComm: Got an exec: %v", exec)
 				g.current_exec = exec.(ActionExec)
-				g.Action_state = doingAction
-				ent := g.EntityById(g.current_exec.EntityId())
-				g.viewer.RemoveFloorDrawable(g.current_action)
-				g.current_action = ent.Actions[g.current_exec.ActionIndex()]
-				g.viewer.AddFloorDrawable(g.current_action)
-				ent.current_action = g.current_action
+				if g.setCurrentActionFromExec() {
+					g.Action_state = doingAction
+				} else {
+					g.comm.game_to_script <- nil
+				}
 			} else {
 				g.Turn_state = turnStateEnd
 				base.Log().Printf("ScriptComm: change to turnStateEnd for realzes")
@@ -1043,14 +1064,13 @@ func (g *Game) Think(dt int64) {
 	}
 
 	if g.current_exec != nil && g.Action_state != verifyingAction && g.Turn_state != turnStateMainPhaseOver {
-		ent := g.EntityById(g.current_exec.EntityId())
-		g.viewer.RemoveFloorDrawable(g.current_action)
-		g.current_action = ent.Actions[g.current_exec.ActionIndex()]
-		g.viewer.AddFloorDrawable(g.current_action)
-		ent.current_action = g.current_action
-		g.Action_state = verifyingAction
-		base.Log().Printf("ScriptComm: request exec verification")
-		g.comm.game_to_script <- g.current_exec
+		if g.setCurrentActionFromExec() {
+			g.Action_state = verifyingAction
+			base.Log().Printf("ScriptComm: request exec verification")
+			g.comm.game_to_script <- g.current_exec
+		} else {
+			g.Action_state = noAction
+		}
 	}
 
 	if g.Action_state == verifyingAction {
@@ -1103,12 +1123,7 @@ func (g *Game) Think(dt int64) {
 	for i := range g.Ents {
 		g.UpdateEntLos(g.Ents[i], false)
 	}
-	if g.los.denizens.mode == LosModeEntities {
-		g.mergeLos(SideHaunt)
-	}
-	if g.los.intruders.mode == LosModeEntities {
-		g.mergeLos(SideExplorers)
-	}
+	g.mergeEntityLos()
 
 	// Do spawn points los stuff
 	for _, los := range []*spawnLos{&g.Los_spawns.Denizens, &g.Los_spawns.Intruders} {
@@ -1349,6 +1364,16 @@ func (g *Game) ViewFrac(x, y, dx, dy int) float64 {
 		}
 	}
 	return 0.0
+}
+
+// mergeEntityLos updates what the sides see, if that depends on their entities.
+func (g *Game) mergeEntityLos() {
+	if g.los.denizens.mode == LosModeEntities {
+		g.mergeLos(SideHaunt)
+	}
+	if g.los.intruders.mode == LosModeEntities {
+		g.mergeLos(SideExplorers)
+	}
 }
 
 func (g *Game) mergeLos(side Side) {

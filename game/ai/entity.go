@@ -191,8 +191,8 @@ func DoBasicAttackFunc(a *Ai) lua.LuaGoFunction {
 			return 0
 		}
 		target := game.LuaToEntity(L, a.ent.Game(), -1)
-		if action == nil {
-			game.LuaDoError(L, fmt.Sprintf("Tried to target an entity who doesn't exist."))
+		if target == nil {
+			game.LuaDoError(L, "Tried to target an entity who doesn't exist.")
 			return 0
 		}
 		attack, ok := action.(*actions.BasicAttack)
