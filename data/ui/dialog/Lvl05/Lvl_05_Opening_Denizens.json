@@ -132,7 +132,7 @@
           "Text": "If Ses-kalla can trick the security team into attacking an innocent patron, then the offending security team member will be arrested and removed from the museum.",
           "Image":
           {
-            "Path": "ui/dialog/Lvl05/bounty_hunter.png"
+            "Path": "ui/dialog/Lvl05/bounty-hunter.png"
           }
         }
       ]

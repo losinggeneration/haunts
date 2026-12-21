@@ -4,7 +4,7 @@
   "Dy": 1,
   "Sprite_path" : "entities/female_cultist",
   "Still": {
-    "Path": "entities/female_cultist_still.png"
+    "Path": "entities/corpse_still.png"
   },
   "Action_names": [
     "Move",

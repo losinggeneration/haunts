@@ -2,7 +2,7 @@
   "Name": "Prof. Keith Evans",
   "Dx": 1,
   "Dy": 1,
-  "Sprite_path" : "entities/Collector",
+  "Sprite_path" : "entities/collector",
   "Still": {
     "Path": "entities/collector_still.png"
   },

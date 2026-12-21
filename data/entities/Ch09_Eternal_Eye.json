@@ -2,7 +2,7 @@
   "Name": "Eternal Eye",
   "Dx": 1,
   "Dy": 1,
-  "Sprite_path" : "entities/Wisp",
+  "Sprite_path" : "entities/wisp",
   "Still": {
     "Path": "entities/sigil_still.png"
   },

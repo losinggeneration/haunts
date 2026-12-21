@@ -7,7 +7,7 @@
         {
           "Text": "Bozeman has been rescued, now make for the exit as fast as possible!",
           "Image":{
-            "Path": "ui/dialog/Lvl07/Collector.png"
+            "Path": "ui/dialog/Lvl07/collector.png"
           }
         }
       ]

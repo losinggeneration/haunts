@@ -101,7 +101,7 @@
           "Text": "When you have finished moving, click on the End Turn button in the lower right of the display.",
           "Image":
           {
-            "Path": "ui/dialog/Lvl01/Master.png"
+            "Path": "ui/dialog/Lvl01/master.png"
           }
         }
       ]

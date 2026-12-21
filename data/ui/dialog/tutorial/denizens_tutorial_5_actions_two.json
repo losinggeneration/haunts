@@ -86,7 +86,7 @@
           "Text": "Go ahead and bring Bosch into the battle now.",
           "Image":
           {
-            "Path": "ui/dialog/Lvl01/Master.png"
+            "Path": "ui/dialog/Lvl01/master.png"
           }
         }
       ]

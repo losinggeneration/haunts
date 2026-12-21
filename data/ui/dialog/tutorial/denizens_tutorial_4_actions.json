@@ -116,7 +116,7 @@
           "Text": "Let those Intruders know just how terrible a mistake it was to enter your domain.",
           "Image":
           {
-            "Path": "ui/dialog/Lvl01/Master.png"
+            "Path": "ui/dialog/Lvl01/master.png"
           }
         }
       ]

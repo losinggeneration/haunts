@@ -10,7 +10,8 @@ function Think()
 	end
 	target = targetAllyTarget()
 	if target == nil then
-		target = targetLowestStat("curHp")
+		target = targetLowestStat("HpCur")
 	end
 	moveWithinRangeAndAttack (1, "Sacrificial Blade", target)
+end
 end
