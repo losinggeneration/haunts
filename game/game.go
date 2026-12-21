@@ -2,6 +2,7 @@ package game
 
 import (
 	"math/rand"
+	"path/filepath"
 	"sort"
 
 	"github.com/MobRulesGames/haunts/base"
@@ -9,6 +10,8 @@ import (
 	"github.com/MobRulesGames/haunts/gui"
 	"github.com/MobRulesGames/haunts/house"
 	"github.com/MobRulesGames/haunts/mrgnet"
+	"github.com/MobRulesGames/haunts/texture"
+	"github.com/go-gl/gl/v2.1/gl"
 )
 
 type GamePanel struct {
@@ -73,6 +76,11 @@ func (gp *GamePanel) Think(ui *gui.Gui, t int64) {
 }
 
 func (gp *GamePanel) Draw(region gui.Region) {
+	// The title art, without the menu, shows wherever there is no house.
+	gl.Color4ub(255, 255, 255, 255)
+	background := filepath.Join(base.GetDataDir(), "ui", "start", "start.png")
+	texture.LoadFromPath(background).RenderNatural(region.X, region.Y)
+
 	gp.AnchorBox.Draw(region)
 	region.PushClipPlanes()
 	defer region.PopClipPlanes()
