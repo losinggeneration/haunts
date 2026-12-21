@@ -196,6 +196,20 @@ func (llt *lowerLeftTable) AddChild(w gui.Widget) {
 	llt.AnchorBox.AddChild(w, gui.Anchor{0, 0, 0, 0})
 }
 
+// revision returns the git commit that the binary was built from.
+func revision() string {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return "unknown"
+	}
+	for _, s := range info.Settings {
+		if s.Key == "vcs.revision" {
+			return s.Value
+		}
+	}
+	return "unknown"
+}
+
 func main() {
 	defer func() {
 		if r := recover(); r != nil {
@@ -207,7 +221,7 @@ func main() {
 		}
 	}()
 	setup()
-	base.Log().Printf("Version %s", Version())
+	base.Log().Printf("Version %s", revision())
 	if err := openWindow("Haunts", wdx, wdy); err != nil {
 		panic(err)
 	}
