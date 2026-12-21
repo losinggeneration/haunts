@@ -2,7 +2,6 @@ package gui
 
 import (
 	"encoding/gob"
-	"fmt"
 	"image"
 	"image/color"
 	"image/draw"
@@ -11,13 +10,10 @@ import (
 	"sort"
 	"unsafe"
 
-	"code.google.com/p/freetype-go/freetype"
-	"code.google.com/p/freetype-go/freetype/raster"
-	"code.google.com/p/freetype-go/freetype/truetype"
 	"github.com/MobRulesGames/haunts/render"
-
-	// "github.com/go-gl/gl/v2.1/gl"
 	"github.com/go-gl/gl/v2.1/gl"
+	"github.com/golang/freetype"
+	"github.com/golang/freetype/truetype"
 )
 
 type subImage struct {
@@ -491,11 +487,11 @@ func MakeDictionary(font *truetype.Font, size int) *Dictionary {
 		context.SetDst(canvas)
 		context.SetClip(canvas.Bounds())
 
-		advance, _ := context.DrawString(string([]rune{r}), raster.Point{})
+		advance, _ := context.DrawString(string([]rune{r}), freetype.Pt(0, 0))
 		sub := minimalSubImage(canvas)
 		letters = append(letters, sub)
 		rune_mapping[r] = sub
-		adv_x := float64(advance.X) / 256.0
+		adv_x := float64(advance.X) / 64
 		rune_info[r] = runeInfo{Bounds: sub.bounds, Advance: adv_x}
 	}
 	packed := packImages(letters)
@@ -504,7 +500,6 @@ func MakeDictionary(font *truetype.Font, size int) *Dictionary {
 		ri := rune_info[r]
 		ri.Pos = packed.GetRect(rune_mapping[r])
 		rune_info[r] = ri
-		fmt.Printf("Rune(%c): %d %d", r, rune_info[r].Bounds.Dx(), rune_info[r].Bounds.Dy())
 	}
 
 	dx := 1

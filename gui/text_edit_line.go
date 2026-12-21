@@ -1,9 +1,9 @@
 package gui
 
 import (
-	"code.google.com/p/freetype-go/freetype"
 	"github.com/MobRulesGames/haunts/gin"
 	"github.com/go-gl/gl/v2.1/gl"
+	"github.com/golang/freetype"
 )
 
 type cursor struct {
@@ -72,7 +72,7 @@ func (w *TextEditLine) findOffsetAtIndex(index int) float64 {
 		index = 0
 	}
 	adv, _ := w.context.DrawString(w.text[:index], pt)
-	return float64(adv.X>>8) * w.scale
+	return float64(adv.X.Floor()) * w.scale
 }
 
 func (w *TextEditLine) DoThink(t int64, focus bool) {

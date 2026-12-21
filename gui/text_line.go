@@ -7,10 +7,10 @@ import (
 	"image/draw"
 	"io/ioutil"
 
-	"code.google.com/p/freetype-go/freetype"
-	"code.google.com/p/freetype-go/freetype/truetype"
 	"github.com/MobRulesGames/haunts/render"
 	"github.com/go-gl/gl/v2.1/gl"
+	"github.com/golang/freetype"
+	"github.com/golang/freetype/truetype"
 )
 
 type guiError struct {
@@ -61,6 +61,11 @@ func GetDict(name string) *Dictionary {
 	return basic_dicts[name]
 }
 
+// textLineFontSize is the size in points of the text in a TextLine.
+const textLineFontSize = 12
+
+// drawText clears rgba, draws text in its upper left corner and returns the
+// size of the text, which can be larger than rgba.
 func drawText(font *truetype.Font, c *freetype.Context, color color.Color, rgba *image.RGBA, text string) (int, int) {
 	fg := image.NewUniform(color)
 	bg := image.Transparent
@@ -69,16 +74,10 @@ func drawText(font *truetype.Font, c *freetype.Context, color color.Color, rgba 
 	c.SetDst(rgba)
 	c.SetSrc(fg)
 	c.SetClip(rgba.Bounds())
-	// height is the fraction of the font that is above the line, 1.0 would mean
-	// that the font never falls below the line
-	// TODO: wtf - this is all wrong!
-	// fix fonts - we can't change the font size easily
-	height := 1.3
-	pt := freetype.Pt(0, int(float64(c.PointToFix32(float64(font.FUnitsPerEm())))*height))
-	adv, _ := c.DrawString(text, pt)
-	pt.X += adv.X
-	py := int(float64(pt.Y>>8)/height + 0.01)
-	return int(pt.X >> 8), py
+	bounds := font.Bounds(c.PointToFixed(textLineFontSize))
+	ascent, descent := bounds.Max.Y.Ceil(), -bounds.Min.Y.Floor()
+	end, _ := c.DrawString(text, freetype.Pt(0, ascent))
+	return end.X.Ceil(), ascent + descent
 }
 
 var (
@@ -103,7 +102,6 @@ type TextLine struct {
 	rdims     Dims
 	font      *truetype.Font
 	context   *freetype.Context
-	glyph_buf *truetype.GlyphBuf
 	texture   uint32
 	rgba      *image.RGBA
 	color     color.Color
@@ -165,11 +163,10 @@ func MakeTextLine(font_name, text string, width int, r, g, b, a float64) *TextLi
 		panic(fmt.Sprintf("Unable to find a font registered as '%s'.", font_name))
 	}
 	w.font = font
-	w.glyph_buf = truetype.NewGlyphBuf()
 	w.next_text = text
 	w.context = freetype.NewContext()
 	w.context.SetDPI(132)
-	w.context.SetFontSize(12)
+	w.context.SetFontSize(textLineFontSize)
 	w.SetColor(r, g, b, a)
 	w.Request_dims = Dims{width, 35}
 	return &w
@@ -270,13 +267,13 @@ func (w *TextLine) coreDraw(region Region) {
 		gl.Color4d(float64(r)/65535, float64(g)/65535, float64(b)/65535, float64(a)/65535)
 	}
 	gl.Begin(gl.QUADS)
-	gl.TexCoord2d(0, 0)
+	gl.TexCoord2d(0, ty)
 	gl.Vertex2i(int32(region.X), int32(region.Y))
-	gl.TexCoord2d(0, -ty)
+	gl.TexCoord2d(0, 0)
 	gl.Vertex2i(int32(region.X), int32(region.Y+w.rdims.Dy))
-	gl.TexCoord2d(tx, -ty)
-	gl.Vertex2i(int32(region.X+w.rdims.Dx), int32(region.Y+w.rdims.Dy))
 	gl.TexCoord2d(tx, 0)
+	gl.Vertex2i(int32(region.X+w.rdims.Dx), int32(region.Y+w.rdims.Dy))
+	gl.TexCoord2d(tx, ty)
 	gl.Vertex2i(int32(region.X+w.rdims.Dx), int32(region.Y))
 	gl.End()
 }

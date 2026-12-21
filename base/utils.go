@@ -16,9 +16,9 @@ import (
 	"sync"
 	"time"
 
-	"code.google.com/p/freetype-go/freetype/truetype"
 	"github.com/MobRulesGames/haunts/gui"
 	"github.com/go-gl/gl/v2.1/gl"
+	"github.com/golang/freetype/truetype"
 )
 
 var (
