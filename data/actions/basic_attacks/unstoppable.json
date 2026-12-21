@@ -11,7 +11,7 @@
   "Range"    : 1,
   "Target_allies": true,
   "Sounds"   : {
-    "recover": "Haunts/SFX/Bosses/Psychopath/Recover"
+    "recover": "Haunts/SFX/Denizens/Bosses/Psychopath/Recover"
   },
   "Conditions": [
      "Restore"

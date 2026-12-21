@@ -227,6 +227,7 @@ func main() {
 	}
 	defer sdl.Quit()
 	sound.Init()
+	defer sound.Quit()
 	render.Init()
 	render.Queue(func() {
 		if err := bindWindow(); err != nil {

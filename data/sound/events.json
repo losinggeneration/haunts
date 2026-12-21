@@ -1,0 +1,1607 @@
+{
+  "Haunts/Music/Adaptive/Bed 1": {
+    "Loop": true,
+    "Sounds": [
+      {
+        "Curve": [
+          [0.0, 0.389],
+          [0.216, 0.58],
+          [0.372, 0.389],
+          [0.499, 0.328],
+          [0.694, 0.0]
+        ],
+        "Files": [
+          "music/music_bed_1/output/ambient-async.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.029, 0.0],
+          [0.244, 0.818],
+          [0.579, 0.824],
+          [0.834, 0.0]
+        ],
+        "Files": [
+          "music/music_bed_1/output/click-loop-a.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.278, 0.0],
+          [0.536, 0.834],
+          [0.85, 0.0]
+        ],
+        "Files": [
+          "music/music_bed_1/output/click-loop-b.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.114, 0.0],
+          [0.313, 0.975]
+        ],
+        "Files": [
+          "music/music_bed_1/output/cello-loop.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.375, 0.0],
+          [0.657, 1.0]
+        ],
+        "Files": [
+          "music/music_bed_1/output/bass-loop.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.561, 0.0],
+          [0.809, 1.0]
+        ],
+        "Files": [
+          "music/music_bed_1/output/kit-loop.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.691, 0.0],
+          [0.892, 0.84]
+        ],
+        "Files": [
+          "music/music_bed_1/output/high-loop.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/Music/Adaptive/Bed 2": {
+    "Loop": true,
+    "Sounds": [
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.03, 0.0],
+          [0.269, 0.77],
+          [0.649, 1.0],
+          [0.805, 0.27]
+        ],
+        "Files": [
+          "music/music_bed_2/output/snare-loop.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [0.708, 0.708]
+      },
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.095, 0.0],
+          [0.386, 0.75],
+          [0.629, 1.0],
+          [0.872, 0.67]
+        ],
+        "Files": [
+          "music/music_bed_2/output/kick-loop.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [0.708, 0.708]
+      },
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.644, 0.0],
+          [0.821, 0.58],
+          [0.998, 0.98]
+        ],
+        "Files": [
+          "music/music_bed_2/output/machine-loop.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [0.708, 0.708]
+      },
+      {
+        "Curve": [
+          [0.0, 0.56],
+          [0.243, 0.59],
+          [0.786, 0.0]
+        ],
+        "Files": [
+          "music/music_bed_2/output/ambient-loop.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [0.708, 0.708]
+      },
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.117, 0.0],
+          [0.555, 0.78]
+        ],
+        "Files": [
+          "music/music_bed_2/output/piano-loop.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [0.708, 0.708]
+      },
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.386, 0.0],
+          [0.699, 0.78]
+        ],
+        "Files": [
+          "music/music_bed_2/output/horn-loop.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [0.708, 0.708]
+      },
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.571, 0.01],
+          [0.798, 0.77]
+        ],
+        "Files": [
+          "music/music_bed_2/output/bone-loop.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [0.708, 0.708]
+      },
+      {
+        "Curve": [
+          [0.0, 0.0],
+          [0.674, 0.01],
+          [0.859, 0.74]
+        ],
+        "Files": [
+          "music/music_bed_2/output/trumpet-loop.ogg"
+        ],
+        "Param": "tension_level",
+        "Volume": [0.708, 0.708]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/Music/Title/Danse": {
+    "Loop": true,
+    "Sounds": [
+      {
+        "Files": [
+          "music/promo-demo/dm-organ.ogg",
+          "music/promo-demo/dm-piano.ogg",
+          "music/promo-demo/dm-string.ogg"
+        ],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Bosses/Ancient One/Blade": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/bosses/ancient_one/blade/hollow_buzz.ogg"
+        ],
+        "Pitch": [-3.0, -1.0],
+        "Volume": [0.251, 0.355]
+      },
+      {
+        "Delay": [1000, 1100],
+        "Files": [
+          "denizens/cultists/robed_cultist/sacrificial_blade/blade_splat.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.355, 0.501]
+      },
+      {
+        "Files": [
+          "denizens/bosses/ancient_one/blade/fly1.ogg",
+          "denizens/bosses/ancient_one/blade/fly2.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.355, 0.355]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Bosses/Ancient One/Plague": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/bosses/ancient_one/plague/swarm_crystal.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.562, 0.708]
+      },
+      {
+        "Files": [
+          "denizens/bosses/ancient_one/plague/whoosh_buzz.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.562, 0.708]
+      },
+      {
+        "Files": [
+          "denizens/bosses/ancient_one/plague/drone_swarm.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.501, 0.501]
+      }
+    ],
+    "Volume": 0.708
+  },
+  "Haunts/SFX/Denizens/Bosses/Ancient One/Ritual": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/bosses/ancient_one/ritual/gurgle001.ogg",
+          "denizens/bosses/ancient_one/ritual/gurgle002.ogg",
+          "denizens/bosses/ancient_one/ritual/gurgle003.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.794, 1.0]
+      }
+    ],
+    "Volume": 0.708
+  },
+  "Haunts/SFX/Denizens/Bosses/Evil Genius/Activate": {
+    "Sounds": [
+      {
+        "Files": [
+          "general/placeholder/placeholder.ogg"
+        ],
+        "Volume": [0.251, 0.251]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Bosses/Golem/Energize": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/bosses/golem/energize/energize.ogg"
+        ],
+        "Pitch": [-0.5, 0.5],
+        "Volume": [0.708, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Bosses/Golem/Hurl": {
+    "Sounds": [
+      {
+        "Files": [
+          "general/placeholder/placeholder.ogg"
+        ],
+        "Volume": [0.251, 0.251]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Bosses/Golem/Smash": {
+    "Sounds": [
+      {
+        "Files": [
+          "general/placeholder/placeholder.ogg"
+        ],
+        "Volume": [0.251, 0.251]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Bosses/Psychopath/Knife": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/cultists/female_cultist/envenomed_dagger/dagger_scrape.ogg"
+        ],
+        "Pitch": [-0.5, 0.5],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Bosses/Psychopath/Laugh": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/bosses/psychopath/laugh/laugh000.ogg",
+          "denizens/bosses/psychopath/laugh/laugh001.ogg",
+          "denizens/bosses/psychopath/laugh/laugh002.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.794, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Bosses/Psychopath/Recover": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/bosses/psychopath/recover/grunt001.ogg",
+          "denizens/bosses/psychopath/recover/grunt002.ogg",
+          "denizens/bosses/psychopath/recover/grunt003.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.794, 1.0]
+      }
+    ],
+    "Volume": 0.708
+  },
+  "Haunts/SFX/Denizens/Bosses/Psychopath/Toss": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/bosses/psychopath/toss/knife_throw.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.708, 1.0]
+      }
+    ],
+    "Volume": 0.501
+  },
+  "Haunts/SFX/Denizens/Bosses/Vampire/Bite": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/bosses/vampire/bite/bite_01.ogg",
+          "denizens/bosses/vampire/bite/bite_02.ogg",
+          "denizens/bosses/vampire/bite/bite_03.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Files": [
+          "denizens/bosses/vampire/bite/smack-b001.ogg",
+          "denizens/bosses/vampire/bite/smack-b002.ogg",
+          "denizens/bosses/vampire/bite/smack-b003.ogg",
+          "denizens/bosses/vampire/bite/smack-b004.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.501, 0.501]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Bosses/Vampire/Terror": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/bosses/vampire/terror/scream.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.794, 1.0]
+      }
+    ],
+    "Volume": 0.708
+  },
+  "Haunts/SFX/Denizens/Bosses/Vampire/Vanish": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/bosses/vampire/vanish/woomph01.ogg"
+        ],
+        "Pitch": [-3.0, 1.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Delay": [500, 500],
+        "Files": [
+          "denizens/bosses/vampire/vanish/ruffle_01.ogg",
+          "denizens/bosses/vampire/vanish/ruffle_02.ogg",
+          "denizens/bosses/vampire/vanish/ruffle_03.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.355, 0.355]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Cult Leader/Crozier": {
+    "Sounds": [
+      {
+        "Delay": [300, 400],
+        "Files": [
+          "denizens/cultists/cult_leader/crozier/blast01.ogg"
+        ],
+        "Pitch": [-5.0, 1.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Count": 2,
+        "Files": [
+          "denizens/cultists/cult_leader/crozier/wiggle001.ogg",
+          "denizens/cultists/cult_leader/crozier/wiggle002.ogg",
+          "denizens/cultists/cult_leader/crozier/wiggle003.ogg",
+          "denizens/cultists/cult_leader/crozier/wiggle004.ogg",
+          "denizens/cultists/cult_leader/crozier/wiggle005.ogg"
+        ],
+        "Interval": [1, 1],
+        "Pitch": [-7.0, -3.0],
+        "Volume": [0.355, 0.355]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Cult Leader/Revelations": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/cultists/cult_leader/revelations_of_despair/whisper001.ogg",
+          "denizens/cultists/cult_leader/revelations_of_despair/whisper002.ogg"
+        ],
+        "Pitch": [-1.5, -0.5],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Files": [
+          "denizens/cultists/cult_leader/revelations_of_despair/whisper003.ogg",
+          "denizens/cultists/cult_leader/revelations_of_despair/whisper004.ogg"
+        ],
+        "Pitch": [-1.5, -0.5],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Files": [
+          "denizens/cultists/cult_leader/revelations_of_despair/piping001.ogg",
+          "denizens/cultists/cult_leader/revelations_of_despair/piping002.ogg",
+          "denizens/cultists/cult_leader/revelations_of_despair/piping003.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.355, 0.355]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Cult Leader/Summon": {
+    "Sounds": [
+      {
+        "Files": [
+          "general/placeholder/placeholder.ogg"
+        ],
+        "Volume": [0.251, 0.251]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Cult Leader/Voice": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/cultists/cult_leader/voice_of_the_beyond/high-mantra-001.ogg",
+          "denizens/cultists/cult_leader/voice_of_the_beyond/high-mantra-002.ogg",
+          "denizens/cultists/cult_leader/voice_of_the_beyond/high-mantra-003.ogg"
+        ],
+        "Pitch": [-2.0, 0.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Files": [
+          "denizens/cultists/cult_leader/voice_of_the_beyond/dark_drone.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.355, 0.355]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Eidolon/Cosmic Infection": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/cultists/eidolon/cosmic_infection/swell_02.ogg"
+        ],
+        "Pitch": [-4.0, 0.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Count": 3,
+        "Files": [
+          "denizens/cultists/cult_leader/crozier/wiggle001.ogg",
+          "denizens/cultists/cult_leader/crozier/wiggle002.ogg",
+          "denizens/cultists/cult_leader/crozier/wiggle003.ogg",
+          "denizens/cultists/cult_leader/crozier/wiggle004.ogg",
+          "denizens/cultists/cult_leader/crozier/wiggle005.ogg"
+        ],
+        "Interval": [1, 1],
+        "Pitch": [-10.0, -6.0],
+        "Volume": [0.355, 0.355]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Eidolon/Feast": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/cultists/eidolon/feast/chowdown001.ogg",
+          "denizens/cultists/eidolon/feast/chowdown003.ogg",
+          "denizens/cultists/eidolon/feast/chowdown004.ogg"
+        ],
+        "Pitch": [-2.0, 0.0],
+        "Volume": [0.708, 0.708]
+      },
+      {
+        "Count": 2,
+        "Files": [
+          "denizens/cultists/cult_leader/crozier/wiggle001.ogg",
+          "denizens/cultists/cult_leader/crozier/wiggle002.ogg",
+          "denizens/cultists/cult_leader/crozier/wiggle003.ogg",
+          "denizens/cultists/cult_leader/crozier/wiggle004.ogg",
+          "denizens/cultists/cult_leader/crozier/wiggle005.ogg"
+        ],
+        "Interval": [1, 1],
+        "Pitch": [-10.0, -6.0],
+        "Volume": [0.355, 0.355]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Female Cultist/Envenomed Dagger": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/cultists/female_cultist/envenomed_dagger/dagger_scrape.ogg"
+        ],
+        "Pitch": [-0.5, 0.5],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Female Cultist/Parasitic Gift": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/cultists/female_cultist/parasitic_gift/squeal001.ogg",
+          "denizens/cultists/female_cultist/parasitic_gift/squeal002.ogg",
+          "denizens/cultists/female_cultist/parasitic_gift/squeal003.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Count": 2,
+        "Delay": [800, 800],
+        "Files": [
+          "denizens/cultists/female_cultist/parasitic_gift/splat001.ogg",
+          "denizens/cultists/female_cultist/parasitic_gift/splat002.ogg",
+          "denizens/cultists/female_cultist/parasitic_gift/splat003.ogg"
+        ],
+        "Interval": [1, 1],
+        "Pitch": [-5.0, -1.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Count": 2,
+        "Delay": [800, 800],
+        "Files": [
+          "denizens/cultists/female_cultist/parasitic_gift/wiggle001.ogg",
+          "denizens/cultists/female_cultist/parasitic_gift/wiggle002.ogg",
+          "denizens/cultists/female_cultist/parasitic_gift/wiggle003.ogg",
+          "denizens/cultists/female_cultist/parasitic_gift/wiggle004.ogg",
+          "denizens/cultists/female_cultist/parasitic_gift/wiggle005.ogg"
+        ],
+        "Interval": [1, 1],
+        "Pitch": [1.0, 3.0],
+        "Volume": [0.355, 0.355]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Male Cultist/Envenomed Dart": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/cultists/male_cultist/envenomed_dart/blow_001.ogg",
+          "denizens/cultists/male_cultist/envenomed_dart/blow_002.ogg",
+          "denizens/cultists/male_cultist/envenomed_dart/blow_003.ogg",
+          "denizens/cultists/male_cultist/envenomed_dart/blow_004.ogg"
+        ],
+        "Pitch": [-0.5, 0.5],
+        "Volume": [0.355, 0.355]
+      },
+      {
+        "Delay": [150, 150],
+        "Files": [
+          "denizens/cultists/male_cultist/envenomed_dart/whoosh.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.501, 0.501]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Male Cultist/Inject": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/cultists/male_cultist/inject/inject_001.ogg",
+          "denizens/cultists/male_cultist/inject/inject_002.ogg",
+          "denizens/cultists/male_cultist/inject/inject_003.ogg",
+          "denizens/cultists/male_cultist/inject/inject_004.ogg"
+        ],
+        "Pitch": [2.0, 4.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Delay": [300, 400],
+        "Files": [
+          "denizens/cultists/male_cultist/inject/gurgle_001.ogg",
+          "denizens/cultists/male_cultist/inject/gurgle_002.ogg",
+          "denizens/cultists/male_cultist/inject/gurgle_004.ogg",
+          "denizens/cultists/male_cultist/inject/gurgle_005.ogg",
+          "denizens/cultists/male_cultist/inject/gurgle_006.ogg"
+        ],
+        "Pitch": [5.0, 9.0],
+        "Volume": [0.355, 0.355]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Maw/Consume": {
+    "Sounds": [
+      {
+        "Delay": [150, 250],
+        "Files": [
+          "denizens/cultists/maw/consume/chowdown001.ogg",
+          "denizens/cultists/maw/consume/chowdown002.ogg",
+          "denizens/cultists/maw/consume/chowdown003.ogg",
+          "denizens/cultists/maw/consume/chowdown004.ogg"
+        ],
+        "Pitch": [-8.0, -4.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Count": 4,
+        "Files": [
+          "denizens/cultists/maw/consume/wobbles001.ogg",
+          "denizens/cultists/maw/consume/wobbles002.ogg",
+          "denizens/cultists/maw/consume/wobbles003.ogg",
+          "denizens/cultists/maw/consume/wobbles004.ogg",
+          "denizens/cultists/maw/consume/wobbles005.ogg"
+        ],
+        "Interval": [1, 1],
+        "Pitch": [-3.0, 1.0],
+        "Volume": [0.251, 0.251]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Pylon/Blast": {
+    "Sounds": [
+      {
+        "Delay": [550, 600],
+        "Files": [
+          "denizens/cultists/pylon/blast/thunder-crack.ogg"
+        ],
+        "Pitch": [-5.0, 1.0],
+        "Volume": [0.251, 0.355]
+      },
+      {
+        "Delay": [550, 600],
+        "Files": [
+          "denizens/cultists/pylon/blast/snap-whoosh.ogg"
+        ],
+        "Pitch": [-8.0, -2.0],
+        "Volume": [0.178, 0.178]
+      },
+      {
+        "Files": [
+          "denizens/cultists/cult_leader/revelations_of_despair/piping001.ogg",
+          "denizens/cultists/cult_leader/revelations_of_despair/piping002.ogg",
+          "denizens/cultists/cult_leader/revelations_of_despair/piping003.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.355, 0.355]
+      },
+      {
+        "Delay": [550, 600],
+        "Files": [
+          "denizens/cultists/pylon/blast/boom.ogg"
+        ],
+        "Pitch": [-4.0, 2.0],
+        "Volume": [0.708, 0.708]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Robed Cultist/Mantra": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/cultists/robed_cultist/mantra/high-mantra-001.ogg",
+          "denizens/cultists/robed_cultist/mantra/high-mantra-002.ogg",
+          "denizens/cultists/robed_cultist/mantra/high-mantra-003.ogg"
+        ],
+        "Pitch": [0.09999999999999998, 1.9],
+        "Volume": [0.708, 0.708]
+      },
+      {
+        "Files": [
+          "denizens/cultists/robed_cultist/mantra/drone_strange.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.355, 0.355]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Cultists/Robed Cultist/Sacrificial Blade": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/cultists/robed_cultist/sacrificial_blade/blade_splat.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 0.501
+  },
+  "Haunts/SFX/Denizens/Ghosts/Angry Shade/Chill Touch": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/ghosts/angry_shade/chill_touch/disgust_001.ogg",
+          "denizens/ghosts/angry_shade/chill_touch/disgust_002.ogg",
+          "denizens/ghosts/angry_shade/chill_touch/disgust_003.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Ghosts/Corpse/Disease Kiss": {
+    "Sounds": [
+      {
+        "Delay": [150, 150],
+        "Files": [
+          "denizens/ghosts/corpse/disease_kiss/sploosh_1.ogg",
+          "denizens/ghosts/corpse/disease_kiss/sploosh_2.ogg",
+          "denizens/ghosts/corpse/disease_kiss/sploosh_3.ogg"
+        ],
+        "Pitch": [-4.0, 0.0],
+        "Volume": [0.501, 1.0]
+      },
+      {
+        "Files": [
+          "denizens/ghosts/corpse/disease_kiss/barf001.ogg",
+          "denizens/ghosts/corpse/disease_kiss/barf003.ogg",
+          "denizens/ghosts/corpse/disease_kiss/barf004.ogg"
+        ],
+        "Pitch": [-4.0, 0.0],
+        "Volume": [0.501, 0.501]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Ghosts/Corpse/Pummel": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/teen/kick/whoosh02.ogg",
+          "intruders/teen/kick/whoosh03.ogg",
+          "intruders/teen/kick/whoosh04.ogg",
+          "intruders/teen/kick/whoosh01.ogg"
+        ],
+        "Pitch": [2.0, 4.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Delay": [150, 150],
+        "Files": [
+          "intruders/teen/kick/thump01.ogg",
+          "intruders/teen/kick/thump02.ogg",
+          "intruders/teen/kick/thump03.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Ghosts/Lost Soul Orb/Ectoplasmic Discharge": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/ghosts/lost_soul_orb/ectoplasmic_discharge/thwip_001.ogg",
+          "denizens/ghosts/lost_soul_orb/ectoplasmic_discharge/thwip_002.ogg",
+          "denizens/ghosts/lost_soul_orb/ectoplasmic_discharge/thwip_003.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Ghosts/Master of the Manse/Arc of Decay": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/ghosts/master_of_the_manse/arc_of_decay/whoosh_arc.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 0.708
+  },
+  "Haunts/SFX/Denizens/Ghosts/Master of the Manse/Poltergeist Blast": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/ghosts/master_of_the_manse/poltergeist_blast/howl_1.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.355, 0.355]
+      },
+      {
+        "Files": [
+          "denizens/ghosts/master_of_the_manse/poltergeist_blast/howl_2.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Delay": [1168, 1168],
+        "Files": [
+          "denizens/ghosts/master_of_the_manse/poltergeist_blast/explosion.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.501, 0.501]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Ghosts/Master of the Manse/Visions of Despair": {
+    "Sounds": [
+      {
+        "Count": 8,
+        "Files": [
+          "denizens/ghosts/master_of_the_manse/visions_of_despair/moan001.ogg",
+          "denizens/ghosts/master_of_the_manse/visions_of_despair/moan002.ogg",
+          "denizens/ghosts/master_of_the_manse/visions_of_despair/moan003.ogg",
+          "denizens/ghosts/master_of_the_manse/visions_of_despair/moan004.ogg",
+          "denizens/ghosts/master_of_the_manse/visions_of_despair/moan005.ogg",
+          "denizens/ghosts/master_of_the_manse/visions_of_despair/moan006.ogg",
+          "denizens/ghosts/master_of_the_manse/visions_of_despair/moan007.ogg",
+          "denizens/ghosts/master_of_the_manse/visions_of_despair/moan008.ogg",
+          "denizens/ghosts/master_of_the_manse/visions_of_despair/moan009.ogg"
+        ],
+        "Interval": [0, 292],
+        "Pitch": [-6.0, 0.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Files": [
+          "denizens/ghosts/master_of_the_manse/visions_of_despair/despair_tone.ogg"
+        ],
+        "Pitch": [-3.0, -1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Ghosts/Poltergeist/Smash": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/ghosts/poltergeist/smash/grunt_001.ogg",
+          "denizens/ghosts/poltergeist/smash/grunt_002.ogg",
+          "denizens/ghosts/poltergeist/smash/grunt_003.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Delay": [400, 500],
+        "Files": [
+          "denizens/ghosts/poltergeist/smash/crash_01.ogg",
+          "denizens/ghosts/poltergeist/smash/crash_02.ogg",
+          "denizens/ghosts/poltergeist/smash/crash_03.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.708, 0.708]
+      },
+      {
+        "Delay": [500, 600],
+        "Files": [
+          "denizens/ghosts/poltergeist/smash/debris_01.ogg",
+          "denizens/ghosts/poltergeist/smash/debris_02.ogg",
+          "denizens/ghosts/poltergeist/smash/debris_03.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.501, 0.501]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Denizens/Ghosts/Vengeful Wraith/Ghastly Howl": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/ghosts/vengeful_wraith/ghastly_howl/howl_001.ogg",
+          "denizens/ghosts/vengeful_wraith/ghastly_howl/howl_002.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Files": [
+          "denizens/ghosts/vengeful_wraith/ghastly_howl/howl_003.ogg",
+          "denizens/ghosts/vengeful_wraith/ghastly_howl/howl_004.ogg",
+          "denizens/ghosts/vengeful_wraith/ghastly_howl/howl_005.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 0.708
+  },
+  "Haunts/SFX/Denizens/Ghosts/Vengeful Wraith/Grave Grasp": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/ghosts/vengeful_wraith/grave_grasp/deep_crunch.ogg"
+        ],
+        "Pitch": [-3.0, 3.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Files": [
+          "denizens/ghosts/vengeful_wraith/grave_grasp/mid_crunch.ogg"
+        ],
+        "Pitch": [-3.0, 3.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Count": 4,
+        "Files": [
+          "denizens/ghosts/vengeful_wraith/grave_grasp/crisp01.ogg",
+          "denizens/ghosts/vengeful_wraith/grave_grasp/crisp02.ogg",
+          "denizens/ghosts/vengeful_wraith/grave_grasp/crisp03.ogg"
+        ],
+        "Interval": [0, 100],
+        "Pitch": [-4.0, 4.0],
+        "Volume": [0.501, 0.708]
+      }
+    ],
+    "Volume": 0.501
+  },
+  "Haunts/SFX/Denizens/Ghosts/Vengeful Wraith/Vengeful Curse": {
+    "Sounds": [
+      {
+        "Files": [
+          "denizens/ghosts/vengeful_wraith/vengeful_curse/whisper_002.ogg",
+          "denizens/ghosts/vengeful_wraith/vengeful_curse/whisper_003.ogg",
+          "denizens/ghosts/vengeful_wraith/vengeful_curse/whisper_004.ogg",
+          "denizens/ghosts/vengeful_wraith/vengeful_curse/whisper_006.ogg",
+          "denizens/ghosts/vengeful_wraith/vengeful_curse/whisper_007.ogg",
+          "denizens/ghosts/vengeful_wraith/vengeful_curse/whisper_009.ogg",
+          "denizens/ghosts/vengeful_wraith/vengeful_curse/whisper_010.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 0.355
+  },
+  "Haunts/SFX/Drama/Drums": {
+    "Sounds": [
+      {
+        "Files": [
+          "drama/drums/drums_001.ogg",
+          "drama/drums/drums_002.ogg",
+          "drama/drums/drums_003.ogg",
+          "drama/drums/drums_004.ogg",
+          "drama/drums/drums_005.ogg",
+          "drama/drums/drums_006.ogg",
+          "drama/drums/drums_007.ogg",
+          "drama/drums/drums_008.ogg",
+          "drama/drums/drums_009.ogg"
+        ],
+        "Volume": [0.501, 0.501]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Drama/Harmonics": {
+    "Sounds": [
+      {
+        "Files": [
+          "drama/harmonics/st-bellzy.ogg",
+          "drama/harmonics/st-drop.ogg",
+          "drama/harmonics/st-seesaw.ogg",
+          "drama/harmonics/st-tinnitus01.ogg",
+          "drama/harmonics/st-tinnitus02.ogg",
+          "drama/harmonics/st-whistler.ogg"
+        ],
+        "Pitch": [-3.0, 3.0],
+        "Volume": [0.355, 0.355]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Collector/Flintlock": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/collector/flintlock/first_click.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Delay": [100, 200],
+        "Files": [
+          "intruders/collector/flintlock/second_click.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Delay": [300, 400],
+        "Files": [
+          "intruders/collector/flintlock/first_shot.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Delay": [450, 600],
+        "Files": [
+          "intruders/collector/flintlock/second_shot.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 0.708
+  },
+  "Haunts/SFX/Intruders/Collector/Knowledge": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/collector/knowledge/sode_001.ogg",
+          "intruders/collector/knowledge/sode_002.ogg",
+          "intruders/collector/knowledge/sode_003.ogg"
+        ],
+        "Pitch": [-0.5, 0.5],
+        "Volume": [0.562, 0.708]
+      },
+      {
+        "Files": [
+          "intruders/collector/knowledge/drone_bells.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.501, 0.501]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Collector/Seer Stone": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/collector/seer_stone/seer_01.ogg",
+          "intruders/collector/seer_stone/seer_02.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.501, 0.501]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Collector/Talisman": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/collector/talisman/wah58.ogg",
+          "intruders/collector/talisman/wah60.ogg",
+          "intruders/collector/talisman/wah62.ogg"
+        ],
+        "Pitch": [-0.5, 0.5],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Detective/Bombard": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/detective/bombard/explosion.ogg"
+        ],
+        "Pitch": [-5.0, 1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Detective/Dragonfire": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/detective/silver_buckshot/shotgun.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.708, 1.0]
+      },
+      {
+        "Files": [
+          "intruders/detective/dragonfire/flame_burst.ogg"
+        ],
+        "Pitch": [-3.0, 3.0],
+        "Volume": [0.708, 1.0]
+      }
+    ],
+    "Volume": 0.708
+  },
+  "Haunts/SFX/Intruders/Detective/Fortifying Drink": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/detective/fortifying_drink/glug_001.ogg",
+          "intruders/detective/fortifying_drink/glug_002.ogg",
+          "intruders/detective/fortifying_drink/glug_003.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Detective/Silver Buckshot": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/detective/silver_buckshot/shotgun.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.708, 1.0]
+      }
+    ],
+    "Volume": 0.708
+  },
+  "Haunts/SFX/Intruders/Footsteps": {
+    "Sounds": [
+      {
+        "Files": [
+          "footsteps/footstep_left_001.ogg",
+          "footsteps/footstep_right_001.ogg",
+          "footsteps/footstep_left_002.ogg",
+          "footsteps/footstep_right_002.ogg",
+          "footsteps/footstep_left_003.ogg",
+          "footsteps/footstep_right_003.ogg",
+          "footsteps/footstep_left_004.ogg",
+          "footsteps/footstep_right_004.ogg",
+          "footsteps/footstep_left_005.ogg",
+          "footsteps/footstep_right_005.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.708, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Hunter/EMR Inhibitor": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/hunter/emr_inhibitor/sweepy_swirly.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Hunter/Paramagnetic Pulse": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/hunter/paramagnetic_pulse/machine_rise.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Files": [
+          "intruders/hunter/paramagnetic_pulse/pitch_rise.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Delay": [1700, 1700],
+        "Files": [
+          "intruders/hunter/paramagnetic_pulse/laser_hit.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.708, 0.708]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Hunter/Psychometric Disruptor": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/hunter/psychometric_disruptor/zzzzap.ogg"
+        ],
+        "Pitch": [-0.2, 0.2],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Occultist/Abjuration": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/occultist/base/crystal.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Delay": [1000, 1000],
+        "Files": [
+          "intruders/occultist/abjuration/echo_thump.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Occultist/Dire Curse": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/occultist/base/crystal.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Delay": [1000, 1000],
+        "Files": [
+          "intruders/occultist/dire_curse/air_blast_1.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.708, 0.708]
+      }
+    ],
+    "Volume": 0.708
+  },
+  "Haunts/SFX/Intruders/Occultist/Exorcise": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/occultist/base/crystal.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Delay": [1000, 1000],
+        "Files": [
+          "intruders/occultist/dire_curse/air_blast_1.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.708, 0.708]
+      },
+      {
+        "Delay": [1000, 1000],
+        "Files": [
+          "intruders/occultist/exorcise/slam_clatter.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.708, 0.708]
+      }
+    ],
+    "Volume": 0.708
+  },
+  "Haunts/SFX/Intruders/Occultist/First Aid": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/occultist/first_aid/tape_start.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Count": 5,
+        "Delay": [500, 500],
+        "Files": [
+          "intruders/occultist/first_aid/tape_wrap_01.ogg",
+          "intruders/occultist/first_aid/tape_wrap_02.ogg",
+          "intruders/occultist/first_aid/tape_wrap_03.ogg"
+        ],
+        "Interval": [250, 250],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      },
+      {
+        "Delay": [1900, 1900],
+        "Files": [
+          "intruders/occultist/first_aid/tape_end.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 0.501
+  },
+  "Haunts/SFX/Intruders/Reporter/Device": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/reporter/device/dial.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Delay": [200, 200],
+        "Files": [
+          "intruders/reporter/device/clicks.ogg"
+        ],
+        "Pitch": [0.0, 2.0],
+        "Volume": [0.355, 0.355]
+      },
+      {
+        "Delay": [200, 200],
+        "Files": [
+          "intruders/reporter/device/laser.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.251, 0.251]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Reporter/Smoking": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/reporter/smoking_vial/whoomph01.ogg",
+          "intruders/reporter/smoking_vial/whoomph02.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Files": [
+          "intruders/reporter/smoking_vial/sizzle01.ogg",
+          "intruders/reporter/smoking_vial/sizzle02.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.178, 0.178]
+      },
+      {
+        "Files": [
+          "intruders/teen/kick/whoosh02.ogg",
+          "intruders/teen/kick/whoosh03.ogg",
+          "intruders/teen/kick/whoosh04.ogg",
+          "intruders/teen/kick/whoosh01.ogg"
+        ],
+        "Pitch": [2.0, 4.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Delay": [150, 150],
+        "Files": [
+          "intruders/teen/kick/thump01.ogg",
+          "intruders/teen/kick/thump02.ogg",
+          "intruders/teen/kick/thump03.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Reporter/Vials": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/reporter/vials/crash_glass_a.ogg",
+          "intruders/reporter/vials/crash_glass_b.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Files": [
+          "intruders/reporter/vials/debris_glass_02.ogg",
+          "intruders/reporter/vials/debris_glass_04.ogg",
+          "intruders/reporter/vials/debris_glass_07.ogg",
+          "intruders/reporter/vials/debris_glass_08.ogg"
+        ],
+        "Pitch": [-2.0, 2.0],
+        "Volume": [0.501, 0.501]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Teen/Kick": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/teen/kick/whoosh02.ogg",
+          "intruders/teen/kick/whoosh03.ogg",
+          "intruders/teen/kick/whoosh04.ogg",
+          "intruders/teen/kick/whoosh01.ogg"
+        ],
+        "Pitch": [2.0, 4.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Delay": [150, 150],
+        "Files": [
+          "intruders/teen/kick/thump01.ogg",
+          "intruders/teen/kick/thump02.ogg",
+          "intruders/teen/kick/thump03.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Teen/Pistol": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/teen/pistol/gun_load_01.ogg"
+        ],
+        "Pitch": [1.0, 3.0],
+        "Volume": [0.501, 0.501]
+      },
+      {
+        "Delay": [900, 900],
+        "Files": [
+          "intruders/teen/pistol/gunshot01.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 0.708
+  },
+  "Haunts/SFX/Intruders/Teen/Psychic Shroud": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/teen/psychic_shroud/ethereal_accents.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [0.708, 0.708]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Teen/TK Push": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/teen/tk_push/metal_feedback.ogg"
+        ],
+        "Pitch": [-0.5, 0.5],
+        "Volume": [0.708, 0.708]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/Intruders/Teen/Telepathic Coordination": {
+    "Sounds": [
+      {
+        "Files": [
+          "intruders/teen/telepathic_coordination/shrill_shroud.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 1.0
+  },
+  "Haunts/SFX/UI/Place": {
+    "Sounds": [
+      {
+        "Files": [
+          "ui/plop/plop_002.ogg",
+          "ui/plop/plop_003.ogg",
+          "ui/plop/plop_004.ogg",
+          "ui/plop/plop_005.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 0.355
+  },
+  "Haunts/SFX/UI/Select": {
+    "Sounds": [
+      {
+        "Files": [
+          "ui/select/fsht_005.ogg",
+          "ui/select/fsht_007.ogg",
+          "ui/select/fsht_008.ogg",
+          "ui/select/fsht_009.ogg",
+          "ui/select/fsht_010.ogg",
+          "ui/select/fsht_011.ogg"
+        ],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 0.251
+  },
+  "Haunts/SFX/UI/Tick": {
+    "Sounds": [
+      {
+        "Files": [
+          "ui/tick/tick_001.ogg",
+          "ui/tick/tick_002.ogg",
+          "ui/tick/tick_004.ogg",
+          "ui/tick/tick_005.ogg",
+          "ui/tick/tick_006.ogg",
+          "ui/tick/tick_007.ogg",
+          "ui/tick/tick_008.ogg",
+          "ui/tick/tick_009.ogg",
+          "ui/tick/tick_010.ogg",
+          "ui/tick/tick_011.ogg",
+          "ui/tick/tick_012.ogg"
+        ],
+        "Pitch": [-1.0, 1.0],
+        "Volume": [1.0, 1.0]
+      }
+    ],
+    "Volume": 0.501
+  }
+}

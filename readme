@@ -3,21 +3,9 @@ You need Go, a C compiler, the OpenGL and Lua 5.1 development files (libgl-dev
 and liblua5.1-0-dev on Debian) and SDL3 (libSDL3.so.0, loaded at runtime, so no
 SDL development files).
 
-fmod is a fork that is checked out as a sibling directory and tied together with
-a Go workspace one level up (not committed):
-
-  haunts/          <- go.work lives here
-    haunts/ fmod/
-
-  cd ..; go work init ./haunts ./fmod
-
-The FMOD Ex 4.40.05 libraries are vendored in fmod/lib/linux and found through
-an rpath, so nothing needs installing. The data directory is found relative to
-the binary, so build into data/bin:
+The data directory is found relative to the binary, so build into data/bin:
 
   go build -o data/bin/haunts . && ./data/bin/haunts
-
-NOTE: The repository contains everything you need *EXCEPT* sound.  To get the sound you should go to http://markleford.com/dock/haunts/build/ and grab the *.fsb file and add it to data/sound/.
 
 - base/
 Useful things that you might want anywhere.
@@ -48,6 +36,8 @@ All of the code for communicating with the server.
 
 - sound/
 All of the code for playing sound and music.
+  - Events: The game plays sounds by event name.  data/sound/events.json says which files an event plays, along with their volume, pitch, timing and how the music reacts to tension_level.  It was converted from the old FMOD project.
+  - Missing audio: The final FMOD sound bank is lost, so only the sounds from an older one are here.  events.json still lists all of the files, and the ones that don't exist are logged and skipped.  To add one just put an Ogg Vorbis file where events.json expects it.
 
 - texture/
 A fairly simple texture manager.  Textures can be loaded by referring to their path (relative to data/).  The are loaded asynchronously, they are loaded incrementally so as to not flood the gpu with requests in a single frame.  If you refer to a texture that has not been loaded yet you will get a single pixel transparent texture until it is loaded.  A scavenger routine will collect textures that have not been referenced in a few minutes and unload them from the gpu to prevent texture memory from growing unboundedly.

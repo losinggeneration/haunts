@@ -1,191 +1,345 @@
-//go:build !nosound
-// +build !nosound
-
+// Package sound plays the sound effects and the music.
 package sound
 
 import (
 	"math"
+	"math/rand/v2"
 	"path/filepath"
 	"time"
 
-	fmod "github.com/MobRulesGames/fmod/event"
 	"github.com/MobRulesGames/haunts/base"
+	"github.com/Zyko0/go-sdl3/sdl"
 )
 
-var (
-	system        *fmod.System
-	music_volume  chan float64
-	music         *fmod.Event
-	music_start   chan string
-	music_name    string
-	music_stop    chan bool
-	param_control chan paramRequest
+const (
+	tick = 15 * time.Millisecond
 
-	// used to define how fast things fade in and out
-	freq     time.Duration
-	approach float64
+	// fadeTime is the time constant for changes to the music. After this long
+	// about two thirds of a change have happened.
+	fadeTime = 300 * time.Millisecond
+
+	// Music that is fading out stops once it's quieter than this.
+	silence = 0.001
 )
 
+// All of the sound is handled by one goroutine that runs what is sent here.
+// This is nil if there is no sound, in which case everything here does nothing.
+var requests chan func(*player)
+
+// Init starts the sound system. SDL has to be initialized already, and Quit has
+// to be called before SDL quits. The game works without sound, so problems are
+// only logged.
 func Init() {
-	var err error
-	system, err = fmod.EventSystemCreate()
+	dir := filepath.Join(base.GetDataDir(), "sound")
+	events, err := loadEvents(filepath.Join(dir, "events.json"))
 	if err != nil {
-		base.Error().Printf("Unable to create sound system: %v", err)
+		base.Error().Printf("Unable to load the sound events: %v", err)
 		return
 	}
-
-	err = system.Init(32, fmod.INIT_NORMAL, nil, fmod.EVENT_INIT_NORMAL)
-	if err != nil {
-		base.Error().Printf("Unable to initialize sound system: %v", err)
+	if err := sdl.InitSubSystem(sdl.INIT_AUDIO); err != nil {
+		base.Error().Printf("Unable to initialize the sound system: %v", err)
 		return
 	}
-	version, _ := system.GetVersion()
-	base.Log().Printf("Fmod version %x", version)
-
-	err = system.SetMediaPath(filepath.Join(base.GetDataDir(), "sound") + "/")
+	device, err := sdl.AUDIO_DEVICE_DEFAULT_PLAYBACK.OpenAudioDevice(nil)
 	if err != nil {
-		base.Error().Printf("Unable to set media path: %v\n", err)
+		base.Error().Printf("Unable to open an audio device: %v", err)
 		return
 	}
-
-	err = system.LoadPath("Haunts.fev", nil)
-	if err != nil {
-		base.Error().Printf("Unable to load fev: %v\n", err)
-		return
-	}
-
-	freq = time.Millisecond * 3
-	approach = 0.01
-	music_volume = make(chan float64, 1)
-	music_start = make(chan string, 1)
-	param_control = make(chan paramRequest, 1)
-	music_stop = make(chan bool, 1)
-	go musicControl()
+	p := &player{device: device, dir: dir, events: events, broken: make(map[string]bool)}
+	requests = make(chan func(*player), 100)
+	go p.run(requests)
 }
 
-type musicState struct {
-	name  string
-	event *fmod.Event
-	stop  bool
-	vol   struct {
-		cur, target float64
+// Quit stops all sound. Nothing else in this package can be used after this.
+func Quit() {
+	if requests == nil {
+		return
 	}
-	params map[string]paramState
+	done := make(chan struct{})
+	requests <- func(p *player) {
+		p.close()
+		close(done)
+	}
+	<-done
 }
 
-type paramState struct {
-	param       *fmod.Param
+// PlayMusic fades out the current music and starts the event called name,
+// unless that is what is playing already.
+func PlayMusic(name string) {
+	request(func(p *player) { p.playMusic(name) })
+}
+
+// StopMusic fades out the current music.
+func StopMusic() {
+	request(func(p *player) { p.stopMusic() })
+}
+
+// SetMusicParam changes how the current music sounds, like its tension_level.
+func SetMusicParam(name string, val float64) {
+	request(func(p *player) { p.setMusicParam(name, val) })
+}
+
+// PlaySound plays the event called name once.
+func PlaySound(name string, volume float64) {
+	request(func(p *player) { p.playSound(name, volume) })
+}
+
+func request(f func(*player)) {
+	if requests != nil {
+		requests <- f
+	}
+}
+
+type player struct {
+	device sdl.AudioDeviceID
+	dir    string
+	events eventMap
+	broken map[string]bool // names that have been complained about already
+
+	voices  []*voice // sound effects that are playing
+	pending []pendingSound
+	music   []*music // the current one is last, the others are fading out
+	closed  bool
+}
+
+// A pendingSound is a sample that starts later than the event that it's in.
+type pendingSound struct {
+	at     time.Time
+	sample *sample
+	volume float64
+}
+
+type music struct {
+	name     string
+	event    *event
+	voices   []*voice
+	volume   fade
+	params   map[string]*fade
+	stopping bool
+}
+
+// A fade is a value that gradually moves to its target.
+type fade struct {
 	cur, target float64
 }
 
-type paramRequest struct {
-	name string
-	val  float64
+func (f *fade) step(dt time.Duration) {
+	f.cur += (f.target - f.cur) * (1 - math.Exp(-dt.Seconds()/fadeTime.Seconds()))
 }
 
-// Manages anything that might happen with one music event.
-func musicControl() {
-	musics := make(map[string]*musicState)
-	var current *musicState
-	tick := time.NewTicker(freq)
-	for {
+func (p *player) run(requests <-chan func(*player)) {
+	ticker := time.NewTicker(tick)
+	defer ticker.Stop()
+	last := time.Now()
+	for !p.closed {
 		select {
-		case <-tick.C:
-			for _, music := range musics {
-				music.vol.cur = music.vol.target*approach + music.vol.cur*(1-approach)
-				if math.Abs(music.vol.cur-music.vol.target) > 1e-5 {
-					music.event.SetVolume(music.vol.cur)
-				}
-				for name, param := range music.params {
-					param.cur = param.target*approach + param.cur*(1-approach)
-					music.params[name] = param
-					if math.Abs(param.cur-param.target) > 1e-5 {
-						param.param.SetValue(param.cur)
-					}
-				}
-			}
-
-		case name := <-music_start:
-			if current != nil && name == current.name {
-				current.vol.target = 1.0
-			} else {
-				if current != nil {
-					current.vol.target = 0.0
-					current.stop = true
-				}
-				event, err := system.GetEvent(name, fmod.MODE_DEFAULT)
-				if err != nil {
-					base.Error().Printf("Unable to play music '%s': %v", name, err)
-					continue
-				}
-				err = event.Start()
-				var next musicState
-				next.name = name
-				next.event = event
-				next.vol.cur, err = event.GetVolume()
-				next.vol.target = 1.0
-				next.params = make(map[string]paramState)
-				musics[name] = &next
-				current = &next
-			}
-
-		case target := <-music_volume:
-			if current != nil {
-				current.vol.target = target
-			}
-
-		case <-music_stop:
-			if current != nil {
-				current.vol.target = 0.0
-				current.stop = true
-			}
-
-		case req := <-param_control:
-			if current != nil {
-				if _, ok := current.params[req.name]; !ok {
-					param, err := current.event.GetParameter(req.name)
-					if err != nil {
-						base.Error().Printf("Can't get parameter '%s': %v", req.name, err)
-						break
-					}
-					current.params[req.name] = paramState{param: param}
-				}
-				state := current.params[req.name]
-				state.cur, _ = state.param.GetValue()
-				state.target = req.val
-				current.params[req.name] = state
-			}
+		case f := <-requests:
+			f(p)
+		case now := <-ticker.C:
+			p.think(now, now.Sub(last))
+			last = now
 		}
 	}
 }
 
-func PlayMusic(name string) {
-	if system == nil {
-		return
+func (p *player) close() {
+	for _, v := range p.voices {
+		v.close()
 	}
-	music_start <- name
+	for _, m := range p.music {
+		m.close()
+	}
+	p.device.Close()
+	p.closed = true
 }
 
-func StopMusic() {
-	music_stop <- true
+func (p *player) think(now time.Time, dt time.Duration) {
+	var later []pendingSound
+	for _, s := range p.pending {
+		if s.at.After(now) {
+			later = append(later, s)
+		} else {
+			p.start(s.sample, s.volume)
+		}
+	}
+	p.pending = later
+
+	var playing []*voice
+	for _, v := range p.voices {
+		if err := v.fill(); err != nil || v.done() {
+			v.close()
+			continue
+		}
+		playing = append(playing, v)
+	}
+	p.voices = playing
+
+	var kept []*music
+	for _, m := range p.music {
+		m.step(dt)
+		if m.stopping && m.volume.cur < silence {
+			m.close()
+			continue
+		}
+		kept = append(kept, m)
+	}
+	p.music = kept
 }
 
-func SetMusicParam(name string, val float64) {
-	if system == nil {
-		return
+// complain logs something about name, but only once since the same sounds tend
+// to be played a lot.
+func (p *player) complain(name string, problem any) {
+	if !p.broken[name] {
+		p.broken[name] = true
+		base.Warn().Printf("Unable to play '%s': %v", name, problem)
 	}
-	param_control <- paramRequest{name: name, val: val}
 }
 
-func PlaySound(name string, volume float64) {
-	if system == nil {
+func (p *player) playSound(name string, volume float64) {
+	e, ok := p.events.find(name)
+	if !ok {
+		p.complain(name, "no such event")
 		return
 	}
-	sound, err := system.GetEvent(name, fmod.MODE_DEFAULT)
+	volume *= e.Volume
+	now := time.Now()
+	for i := range e.Sounds {
+		s := &e.Sounds[i]
+		at := now.Add(ms(s.Delay))
+		for range max(s.Count, 1) {
+			if at.After(now) {
+				p.pending = append(p.pending, pendingSound{at: at, sample: s, volume: volume})
+			} else {
+				p.start(s, volume)
+			}
+			at = at.Add(ms(s.Interval))
+		}
+	}
+}
+
+func ms(s span) time.Duration {
+	return time.Duration(s.pick() * float64(time.Millisecond))
+}
+
+// load gets one of the sample's files ready to play. It returns nil if that
+// doesn't work.
+func (p *player) load(s *sample, loop bool, gain float64) *voice {
+	if len(s.Files) == 0 {
+		return nil
+	}
+	name := s.Files[rand.IntN(len(s.Files))]
+	v, err := newVoice(filepath.Join(p.dir, filepath.FromSlash(name)), s, loop)
 	if err != nil {
-		base.Error().Printf("Unable to get event '%s': %v", name, err)
+		p.complain(name, err)
+		return nil
+	}
+	v.setGain(gain)
+	if err := v.fill(); err != nil {
+		p.complain(name, err)
+		v.close()
+		return nil
+	}
+	return v
+}
+
+func (p *player) start(s *sample, volume float64) {
+	v := p.load(s, false, volume)
+	if v == nil {
 		return
 	}
-	sound.SetVolume(volume)
-	sound.Start()
+	if err := p.device.BindAudioStream(v.stream); err != nil {
+		p.complain(s.Files[0], err)
+		v.close()
+		return
+	}
+	p.voices = append(p.voices, v)
+}
+
+// current returns the music that is playing, not counting any that is fading
+// out.
+func (p *player) current() *music {
+	if len(p.music) == 0 || p.music[len(p.music)-1].stopping {
+		return nil
+	}
+	return p.music[len(p.music)-1]
+}
+
+func (p *player) playMusic(name string) {
+	e, ok := p.events.find(name)
+	if !ok {
+		p.complain(name, "no such event")
+		return
+	}
+	if cur := p.current(); cur != nil && cur.event == e {
+		return
+	}
+	p.stopMusic()
+	m := &music{name: name, event: e, volume: fade{cur: 1, target: 1}, params: make(map[string]*fade)}
+	var streams []*sdl.AudioStream
+	for i := range e.Sounds {
+		s := &e.Sounds[i]
+		if s.Param != "" && m.params[s.Param] == nil {
+			m.params[s.Param] = &fade{}
+		}
+		if v := p.load(s, e.Loop, m.gain(s)); v != nil {
+			m.voices = append(m.voices, v)
+			streams = append(streams, v.stream)
+		}
+	}
+	if len(streams) == 0 {
+		return
+	}
+	// Binding them all at once keeps the layers in sync.
+	if err := p.device.BindAudioStreams(streams); err != nil {
+		p.complain(name, err)
+		m.close()
+		return
+	}
+	p.music = append(p.music, m)
+}
+
+func (p *player) stopMusic() {
+	if cur := p.current(); cur != nil {
+		cur.volume.target = 0
+		cur.stopping = true
+	}
+}
+
+func (p *player) setMusicParam(name string, val float64) {
+	cur := p.current()
+	if cur == nil {
+		return
+	}
+	param, ok := cur.params[name]
+	if !ok {
+		p.complain(cur.name, "it has no parameter "+name)
+		return
+	}
+	param.target = val
+}
+
+// gain returns how loud s should be right now.
+func (m *music) gain(s *sample) float64 {
+	gain := m.event.Volume * m.volume.cur
+	if param := m.params[s.Param]; param != nil {
+		gain *= s.Curve.at(param.cur)
+	}
+	return gain
+}
+
+func (m *music) step(dt time.Duration) {
+	m.volume.step(dt)
+	for _, param := range m.params {
+		param.step(dt)
+	}
+	for _, v := range m.voices {
+		v.setGain(m.gain(v.sample))
+		_ = v.fill()
+	}
+}
+
+func (m *music) close() {
+	for _, v := range m.voices {
+		v.close()
+	}
 }

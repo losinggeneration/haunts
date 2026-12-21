@@ -7,7 +7,7 @@
   },
   "Target_enemies": true,
   "Sounds"   : {
-    "consume": "Haunts/SFX/Denizens/Cultists/Eidolon/Maw"
+    "consume": "Haunts/SFX/Denizens/Cultists/Maw/Consume"
   },
   "Ap"       : 2,
   "Strength" : 10,
