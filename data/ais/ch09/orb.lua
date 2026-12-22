@@ -1,9 +1,8 @@
+-- Orbs float up to the nearest intruder, where the level blows them up.
 function Think()
-  target = GetTarget()
+  local target = GetTarget()
   if target then
-  	print("doingstuff")
-    HeadTowards(target.Pos)
-    print("Didstuff")
+    WalkTo(target, 1)
   end
   return false
 end

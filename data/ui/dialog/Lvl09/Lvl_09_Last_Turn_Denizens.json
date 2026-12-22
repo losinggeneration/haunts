@@ -1,0 +1,16 @@
+{
+  "Size": "medium",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Text": "The Engine is about to finish its cycle. This is the last chance to destroy it!",
+          "Image": {
+            "Path": "ui/dialog/Lvl09/denizens.png"
+          }
+        }
+      ]
+    }
+  }
+}

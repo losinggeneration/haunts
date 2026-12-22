@@ -1,0 +1,16 @@
+{
+  "Size": "medium",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "Hold out for {turns} more turns and the Engine will finish its cycle.",
+          "Image": {
+            "Path": "ui/dialog/Lvl09/intruders2.png"
+          }
+        }
+      ]
+    }
+  }
+}

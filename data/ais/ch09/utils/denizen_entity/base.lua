@@ -9,7 +9,7 @@ function GetTarget()
   print("targetting2")
   enemies = Utils.NearestNEntities(3, "intruder")
   if table.getn(enemies) == 0 then
-    enemies = Cheat.GetEntsByName("Device")
+    enemies = Cheat.GetEntsByName("Belascic Purgation Engine")
   end
   print("targetting4")
   if table.getn(enemies) > 0 then
@@ -21,7 +21,7 @@ end
 
 function GetDevice()
   print("targetting2")
-  enemies = Cheat.GetEntsByName("Device")
+  enemies = Cheat.GetEntsByName("Belascic Purgation Engine")
     print("targetting4")
   if table.getn(enemies) > 0 then
     print("targetting5")

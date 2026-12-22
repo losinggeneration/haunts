@@ -19,7 +19,7 @@
   },
   "Base": {
     "Ap_max": 0,
-    "Hp_max": 1000,
+    "Hp_max": 850,
     "Corpus": 1,
     "Ego": 1,
     "Sight": 10

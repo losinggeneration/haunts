@@ -1,0 +1,16 @@
+{
+  "Size": "medium",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "The Engine is almost done. Hold the Klorthos off for one more turn!",
+          "Image": {
+            "Path": "ui/dialog/Lvl09/intruders2.png"
+          }
+        }
+      ]
+    }
+  }
+}

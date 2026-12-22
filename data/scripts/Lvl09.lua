@@ -2,6 +2,13 @@ function IsStoryMode()
   return true
 end
 
+-- The Intruders win if both of these die, or if the Engine lasts this many of
+-- the Denizens' turns.  The Denizens win if the Engine is destroyed or all of
+-- the Intruders die.
+KlorthoNames = {"Major Torgo Klortho", "Dr. Beatrice Klortho"}
+IntruderNames = {"Genevieve Torres", "Nikola Fury", "Doc Pulver"}
+PurgeTurns = 18
+
 function DoTutorials()
   --We should totally do some tutorials here.
   --It would be super cool.
@@ -50,30 +57,31 @@ function Init(data)
   Script.SetVisibility("denizens")
 
   spawn = Script.GetSpawnPointsMatching("Denizen_Start")
-  ServitorEnts = {} 
-  ServitorEnts[1] = "Major Torgo Klortho"
-  ServitorEnts[2] = "Dr. Beatrice Klortho"
-  Script.SpawnEntitySomewhereInSpawnPoints(ServitorEnts[1], spawn, false)
-  Script.SpawnEntitySomewhereInSpawnPoints(ServitorEnts[2], spawn, false)
-  
-  intruder_names = {"Genevieve Torres", "Nikola Fury", "Doc Pulver"}
+  for _, name in pairs(KlorthoNames) do
+    Script.SpawnEntitySomewhereInSpawnPoints(name, spawn, false)
+  end
+
   intruder_spawn = Script.GetSpawnPointsMatching("Intruders_Start")
-  for _, name in pairs(intruder_names) do
+  for _, name in pairs(IntruderNames) do
     ent = Script.SpawnEntitySomewhereInSpawnPoints(name, intruder_spawn, false)
   end
   spawn = Script.GetSpawnPointsMatching("Device_Spawn")
   ent = Script.SpawnEntitySomewhereInSpawnPoints("Belascic Purgation Engine", spawn, false)
   store.DeviceName = "Belascic Purgation Engine"
   Script.SetWaypoint("DeviceDen", "denizens", ent.Pos, 2)
-  Script.SetWaypoint("Device", "intruders", ent.Pos, 2)
+  -- The computer would just stand guard on the Engine and never see the
+  -- golems coming.  Without the waypoint it goes out and fights.
+  if Net.Active() or store.side ~= "Denizens" then
+    Script.SetWaypoint("Device", "intruders", ent.Pos, 2)
+  end
 
   Script.SaveStore()
 
   Script.DialogBox("ui/dialog/Lvl09/Lvl_09_Opening_Denizens.json")
-  Script.FocusPos(GetEntWithName(ServitorEnts[1]).Pos)
+  Script.FocusPos(GetEntWithName(KlorthoNames[1]).Pos)
   store.execs = {}
 
-  store.TurnsRemaining = 30
+  store.TurnsRemaining = PurgeTurns
 end
 
 function RoundStart(intruders, round)
@@ -163,8 +171,9 @@ function OnAction(intruders, round, exec)
   store.execs[table.getn(store.execs) + 1] = exec
   
   if exec.Ent.Side.Denizen then
-    --if a deni ent attacks the Device, kill that ent and aoe the room.
-    if GetDistanceBetweenEnts(exec.Ent, DeviceEnt()) <= 2 then
+    --a minion that gets near the Engine blows up.  The Klorthos know better
+    --than to get that close.
+    if not IsNamed(exec.Ent, KlorthoNames) and GetDistanceBetweenEnts(exec.Ent, DeviceEnt()) <= 2 then
       StoreDespawn(exec.Ent)
       DeviceAoe()
     end
@@ -178,18 +187,13 @@ function OnAction(intruders, round, exec)
     end
   end
 
-  if DeviceEnt().HpCur <= 0 then
-    --game over, the denizens win.
+  if DeviceEnt().HpCur <= 0 or not AnyAlive(IntruderNames) then
     Script.Sleep(2)
     GameOver("ui/dialog/Lvl09/Lvl_09_Victory_Denizens.json")
-  end
-
-  --so does killing all the denizens
-  if not AnyDenizensAlive() then
-    --game over, the denizens win.
+  elseif not AnyAlive(KlorthoNames) then
     Script.Sleep(2)
     GameOver("ui/dialog/Lvl09/Lvl_09_Victory_Intruders.json")
-  end  
+  end
 
   --if they just summoned, we need to find the thing they summoned, bind it's ai and kill it's ap.
   if exec.Action.Type == "Summon" and exec.Ent.Side.Denizen then
@@ -227,6 +231,15 @@ function OnAction(intruders, round, exec)
 end
 
 function RoundEnd(intruders, round)
+  -- The Engine finishes once the Denizens have had their last turn.
+  if not intruders then
+    store.TurnsRemaining = store.TurnsRemaining - 1
+    if store.TurnsRemaining <= 0 then
+      GameOver("ui/dialog/Lvl09/Lvl_09_Victory_Intruders.json")
+      return
+    end
+  end
+
   if Net.Active() then
     Net.UpdateExecs(Script.SaveGameState(), store.execs)
     Script.ShowMainBar(false)
@@ -274,7 +287,7 @@ end
 
 -- The start of the Denizens' turn, before they see the Intruders' turn.
 function denizensOnRound()
-  store.TurnsRemaining = store.TurnsRemaining - 1
+  TurnsDialog("Denizens")
 end
 
 -- The start of the Intruders' turn, before they see the Denizens' turn.
@@ -283,6 +296,16 @@ function intrudersOnRound()
   if not store.bIntruderIntroDone then
     store.bIntruderIntroDone = true
     Script.DialogBox("ui/dialog/Lvl09/Lvl_09_Opening_Intruders.json")
+  end
+  TurnsDialog("Intruders")
+end
+
+-- Tells side how many turns the Denizens have left to destroy the Engine.
+function TurnsDialog(side)
+  if store.TurnsRemaining <= 1 then
+    Script.DialogBox("ui/dialog/Lvl09/Lvl_09_Last_Turn_" .. side .. ".json")
+  else
+    Script.DialogBox("ui/dialog/Lvl09/Lvl_09_Turns_Remaining_" .. side .. ".json", {turns=store.TurnsRemaining})
   end
 end
 
@@ -376,22 +399,22 @@ function DeviceEnt()
   end
 end
 
-function AnyIntrudersAlive()
-  for _, ent in pairs(Script.GetAllEnts()) do
-    if ent.Side.Intruder and ent.HpCur > 0 then
+function IsNamed(ent, names)
+  for _, name in pairs(names) do
+    if ent.Name == name then
       return true
     end
   end
-  return false  
+  return false
 end
 
-function AnyDenizensAlive()
+function AnyAlive(names)
   for _, ent in pairs(Script.GetAllEnts()) do
-    if ent.Side.Denizen and ent.HpCur > 0 then
+    if IsNamed(ent, names) and ent.HpCur > 0 then
       return true
     end
   end
-  return false  
+  return false
 end
 
 function pointIsInSpawn(pos, sp)
@@ -520,15 +543,15 @@ function GetEntWithName(name)
   end
 end
 
+-- A golem blowing up next to the Engine damages it, and anything standing
+-- right next to it.
 function DeviceAoe()
   device = DeviceEnt()
   for _, ent in pairs(Script.GetAllEnts()) do
-    if GetDistanceBetweenEnts(ent, device) <= 6 then
-      if ent.Name == store.DeviceName then
-        StoreDamage(ent, 50)
-      else
-        StoreDamage(ent, 4)
-      end
+    if ent.Name == store.DeviceName then
+      StoreDamage(ent, 50)
+    elseif GetDistanceBetweenEnts(ent, device) <= 3 then
+      StoreDamage(ent, 4)
     end
   end
 end

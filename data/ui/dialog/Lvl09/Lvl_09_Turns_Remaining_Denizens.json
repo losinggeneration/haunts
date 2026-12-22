@@ -1,0 +1,16 @@
+{
+  "Size": "medium",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Text": "The Engine will finish its cycle in {turns} turns. Get the golems to it!",
+          "Image": {
+            "Path": "ui/dialog/Lvl09/denizens.png"
+          }
+        }
+      ]
+    }
+  }
+}
