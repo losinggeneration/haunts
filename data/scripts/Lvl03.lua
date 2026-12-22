@@ -24,6 +24,9 @@ function Side()
 end
 
 function OnStartup()
+  if Net.Active() and CheckGameOver() then
+    return
+  end
   Script.PlayMusic("Haunts/Music/Adaptive/Bed 1")
   if not store.tension then
     store.tension = 0.0
@@ -169,6 +172,8 @@ function RoundStart(intruders, round)
     store.game = nil
     store.game = Script.SaveGameState()
     if Net.Active() then
+      -- What the other player replays is what happens from here on.
+      store.execs = {}
       Net.UpdateState(store.game)
     end
     return
@@ -233,6 +238,8 @@ function RoundStart(intruders, round)
   store.game = nil
   if Net.Active() then
     store.game = Script.SaveGameState()
+    -- What the other player replays is what happens from here on.
+    store.execs = {}
     Net.UpdateState(store.game)
   else
     store.game = Script.SaveGameState()
@@ -368,8 +375,7 @@ function checkExec(exec, is_playback)
         if exec.Ent.Conditions["Carrying Antidote"] then
           --The intruders got to the exit with the Antidote.  Game over.
           Script.Sleep(2)
-          Script.DialogBox("ui/dialog/Lvl03/Lvl_03_Victory_Intruders.json")    
-          Script.EndGame()
+          GameOver("ui/dialog/Lvl03/Lvl_03_Victory_Intruders.json")
         end
       end
     end
@@ -387,8 +393,7 @@ function checkExec(exec, is_playback)
   --deni's win when all intruders dead.
   if not AnyIntrudersAlive() then
     Script.Sleep(2)
-    Script.DialogBox("ui/dialog/Lvl03/Lvl_03_Victory_Denizens.json")
-    Script.EndGame()
+    GameOver("ui/dialog/Lvl03/Lvl_03_Victory_Denizens.json")
   end 
 
   --if the deni master used Signal Shift Change, permit spawning and end the turn.
@@ -422,6 +427,28 @@ function checkExec(exec, is_playback)
       end
     end
   end
+end
+
+-- Shows who won and ends the game.  Online this turn gets sent right away,
+-- since it won't end the normal way, and the other player finds out who won
+-- when they replay it.  If this is that replay there's nothing to send.
+function GameOver(dialog)
+  store.victory = dialog
+  if Net.Active() and not replaying then
+    Net.UpdateExecs(Script.SaveGameState(), store.execs)
+  end
+  Script.DialogBox(dialog)
+  Script.EndGame()
+end
+
+-- Ends the game here too if the other player already won.
+function CheckGameOver()
+  if store.victory then
+    Script.DialogBox(store.victory)
+    Script.EndGame()
+    return true
+  end
+  return false
 end
 
 function DoPlayback(state, execs, intruders)
@@ -483,8 +510,16 @@ function RoundEnd(intruders, round)
     Script.ShowMainBar(false)
     Net.Wait()
     -- cur = Script.SaveGameState()
-    state, execs = Net.LatestStateAndExecs()
+    state, execs, after = Net.LatestStateAndExecs()
+    replaying = true
     DoPlayback(state, execs, intruders)
+    replaying = false
+    -- The replay only shows the turn, what it did to the store isn't in the
+    -- execs.  The turn ends the way it ended for the other player.
+    Script.LoadGameState(after)
+    if CheckGameOver() then
+      return
+    end
     Script.ShowMainBar(true)
     return
   end

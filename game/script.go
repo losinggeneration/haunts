@@ -213,6 +213,8 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 
 					if (len(resp.Game.Execs)%2 == 1) == (side == SideExplorers) {
 						gp.game.OnRound(false)
+						// Minions and the like play on their own, from this turn on too.
+						gp.game.activateAis()
 					}
 				}
 			}
@@ -236,17 +238,7 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 					base.Error().Printf("Error running Init(): %v", err)
 				}
 				LuaDoString(gp.script.L, "if OnStartup then OnStartup() end")
-				for i := range gp.game.Ents {
-					gp.game.Ents[i].Ai.Activate()
-				}
-				if gp.game.Side == SideHaunt {
-					gp.game.Ai.minions.Activate()
-					gp.game.Ai.denizens.Activate()
-					gp.game.player_inactive = gp.game.Ai.denizens.Active()
-				} else {
-					gp.game.Ai.intruders.Activate()
-					gp.game.player_inactive = gp.game.Ai.intruders.Active()
-				}
+				gp.game.activateAis()
 			}
 		}
 		if gp.game == nil {
@@ -1250,7 +1242,7 @@ func bindAi(gp *GamePanel) lua.LuaGoFunction {
 			default:
 				gp.game.Ai.denizens = nil
 				path := filepath.Join(base.GetDataDir(), "ais", source)
-				gp.game.Ai.Path.Denizens = path
+				gp.game.Ai.Path.Denizens = base.Path(path)
 				ai_maker(path, gp.game, nil, &gp.game.Ai.denizens, DenizensAi)
 				if gp.game.Ai.denizens == nil {
 					gp.game.Ai.denizens = inactiveAi{}
@@ -1266,7 +1258,7 @@ func bindAi(gp *GamePanel) lua.LuaGoFunction {
 			default:
 				gp.game.Ai.intruders = nil
 				path := filepath.Join(base.GetDataDir(), "ais", source)
-				gp.game.Ai.Path.Intruders = path
+				gp.game.Ai.Path.Intruders = base.Path(path)
 				ai_maker(path, gp.game, nil, &gp.game.Ai.intruders, IntrudersAi)
 				if gp.game.Ai.intruders == nil {
 					gp.game.Ai.intruders = inactiveAi{}
@@ -1275,7 +1267,7 @@ func bindAi(gp *GamePanel) lua.LuaGoFunction {
 		case "minions":
 			gp.game.Ai.minions = nil
 			path := filepath.Join(base.GetDataDir(), "ais", source)
-			gp.game.Ai.Path.Minions = path
+			gp.game.Ai.Path.Minions = base.Path(path)
 			ai_maker(path, gp.game, nil, &gp.game.Ai.minions, MinionsAi)
 			if gp.game.Ai.minions == nil {
 				gp.game.Ai.minions = inactiveAi{}
@@ -1879,17 +1871,19 @@ func netLatestStateAndExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 			base.Error().Printf("Unable to get the latest turn: %v", err)
 			return 0
 		}
-		if len(resp.Game.Before) == 0 || len(resp.Game.Before) != len(resp.Game.Execs) {
+		g := resp.Game
+		if len(g.Before) == 0 || len(g.Before) != len(g.Execs) || len(g.After) != len(g.Execs) {
 			base.Error().Printf("Not the same number of States and Execs")
 			return 0
 		}
-		state := resp.Game.Before[len(resp.Game.Before)-1]
-		L.PushString(string(state))
-		buf := bytes.NewBuffer(resp.Game.Execs[len(resp.Game.Execs)-1])
+		last := len(g.Execs) - 1
+		L.PushString(string(g.Before[last]))
+		buf := bytes.NewBuffer(g.Execs[last])
 		gp.script.syncStart()
 		LuaDecodeValue(buf, L, gp.game)
 		gp.script.syncEnd()
-		return 2
+		L.PushString(string(g.After[last]))
+		return 3
 	}
 }
 

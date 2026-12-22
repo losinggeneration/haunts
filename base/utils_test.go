@@ -1,6 +1,8 @@
 package base
 
 import (
+	"bytes"
+	"encoding/gob"
 	"path/filepath"
 	"testing"
 )
@@ -82,5 +84,24 @@ func TestTryRelative(t *testing.T) {
 		if got := TryRelative(tc.base, tc.target); got != tc.want {
 			t.Errorf("TryRelative(%q, %q) = %q, want %q", tc.base, tc.target, got, tc.want)
 		}
+	}
+}
+
+// A saved Path is loaded relative to the data dir of whoever loads it, which
+// is how a game state from one player's computer works on the other's.
+func TestPathGobFollowsDatadir(t *testing.T) {
+	SetDatadir(t.TempDir())
+	var buf bytes.Buffer
+	saved := Path(filepath.Join(GetDataDir(), "ais", "minions.lua"))
+	if err := gob.NewEncoder(&buf).Encode(saved); err != nil {
+		t.Fatal(err)
+	}
+	SetDatadir(t.TempDir())
+	var got Path
+	if err := gob.NewDecoder(&buf).Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	if want := Path(filepath.Join(GetDataDir(), "ais", "minions.lua")); got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }

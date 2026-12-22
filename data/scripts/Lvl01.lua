@@ -30,6 +30,9 @@ end
 -- This function is run once when the game is loaded, regardless of whether or
 -- not Init is run.
 function OnStartup()
+  if Net.Active() and CheckGameOver() then
+    return
+  end
   Script.PlayMusic("Haunts/Music/Adaptive/Bed 1")
   if not store.tension then
     store.tension = 0.0
@@ -183,6 +186,8 @@ function RoundStart(intruders, round)
     store.game = nil
     store.game = Script.SaveGameState()
     if Net.Active() then
+      -- What the other player replays is what happens from here on.
+      store.execs = {}
       Net.UpdateState(store.game)
     end
     return
@@ -248,6 +253,8 @@ function RoundStart(intruders, round)
   if Net.Active() then
     store.game = Script.SaveGameState()
     print("Update State Round/Intruders: ", round, intruders)
+    -- What the other player replays is what happens from here on.
+    store.execs = {}
     Net.UpdateState(store.game)
   else
     store.game = Script.SaveGameState()
@@ -349,18 +356,16 @@ function checkExec(exec, is_playback)
     if exec.Ent and exec.Ent.Side.Intruder and GetDistanceBetweenEnts(exec.Ent, store.Waypoint3) <= 3 then
       --The intruders got to the third waypoint.  Game over, man.  Game over.
       Script.Sleep(2)
-      Script.DialogBox("ui/dialog/Lvl01/Victory_Intruders.json")
       store.tension = 0.7
       Script.SetMusicParam("tension_level", 0.7)
-      Script.EndGame()
+      GameOver("ui/dialog/Lvl01/Victory_Intruders.json")
     end   
   end
 
 
   if not AnyIntrudersAlive() then
     Script.Sleep(2)
-    Script.DialogBox("ui/dialog/Lvl01/Victory_Denizens.json")
-    Script.EndGame()
+    GameOver("ui/dialog/Lvl01/Victory_Denizens.json")
   end 
 
   -- --after any action, if this ent's Ap is 0, we can select the next ent for them
@@ -384,6 +389,28 @@ function OnAction(intruders, round, exec)
   checkExec(exec, false)
 end
  
+
+-- Shows who won and ends the game.  Online this turn gets sent right away,
+-- since it won't end the normal way, and the other player finds out who won
+-- when they replay it.  If this is that replay there's nothing to send.
+function GameOver(dialog)
+  store.victory = dialog
+  if Net.Active() and not replaying then
+    Net.UpdateExecs(Script.SaveGameState(), store.execs)
+  end
+  Script.DialogBox(dialog)
+  Script.EndGame()
+end
+
+-- Ends the game here too if the other player already won.
+function CheckGameOver()
+  if store.victory then
+    Script.DialogBox(store.victory)
+    Script.EndGame()
+    return true
+  end
+  return false
+end
 
 function DoPlayback(state, execs, intruders)
   Script.LoadGameState(state)
@@ -418,10 +445,10 @@ function DoPlayback(state, execs, intruders)
       Script.DoExec(exec)
 
       --will be used at turn start to try to reselect the last thing they acted with.
-      if exec.Ent.Side == "intruders" then
+      if exec.Ent and exec.Ent.Side == "intruders" then
         store.LastIntruderEnt = exec.Ent
       end
-      if exec.Ent.Side == "denizens" then
+      if exec.Ent and exec.Ent.Side == "denizens" then
         store.LastDenizenEnt = exec.Ent
       end
     end
@@ -473,8 +500,16 @@ function RoundEnd(intruders, round)
     Script.ShowMainBar(false)
     Net.Wait()
     -- cur = Script.SaveGameState()
-    state, execs = Net.LatestStateAndExecs()
+    state, execs, after = Net.LatestStateAndExecs()
+    replaying = true
     DoPlayback(state, execs, intruders)
+    replaying = false
+    -- The replay only shows the turn, what it did to the store isn't in the
+    -- execs.  The turn ends the way it ended for the other player.
+    Script.LoadGameState(after)
+    if CheckGameOver() then
+      return
+    end
     Script.ShowMainBar(true)
     return
   end

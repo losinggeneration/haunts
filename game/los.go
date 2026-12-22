@@ -222,7 +222,8 @@ type gameDataGobbable struct {
 
 	Ai struct {
 		Path struct {
-			Minions, Denizens, Intruders string
+			// Saved relative to the data dir, the other player's is elsewhere.
+			Minions, Denizens, Intruders base.Path
 		}
 		minions, denizens, intruders Ai
 	}
@@ -293,19 +294,19 @@ func (g *Game) GobDecode(data []byte) error {
 	// If Ais were bound then their paths will be listed here and we have to
 	// reload them
 	if g.Ai.Path.Denizens != "" {
-		ai_maker(g.Ai.Path.Denizens, g, nil, &g.Ai.denizens, DenizensAi)
+		ai_maker(g.Ai.Path.Denizens.String(), g, nil, &g.Ai.denizens, DenizensAi)
 	}
 	if g.Ai.denizens == nil {
 		g.Ai.denizens = inactiveAi{}
 	}
 	if g.Ai.Path.Intruders != "" {
-		ai_maker(g.Ai.Path.Intruders, g, nil, &g.Ai.intruders, IntrudersAi)
+		ai_maker(g.Ai.Path.Intruders.String(), g, nil, &g.Ai.intruders, IntrudersAi)
 	}
 	if g.Ai.intruders == nil {
 		g.Ai.intruders = inactiveAi{}
 	}
 	if g.Ai.Path.Minions != "" {
-		ai_maker(g.Ai.Path.Minions, g, nil, &g.Ai.minions, MinionsAi)
+		ai_maker(g.Ai.Path.Minions.String(), g, nil, &g.Ai.minions, MinionsAi)
 	}
 	if g.Ai.minions == nil {
 		g.Ai.minions = inactiveAi{}
@@ -472,19 +473,7 @@ func (g *Game) OnRound(do_scripts bool) {
 	// masters might be running with stale data if one of the entities has been
 	// reloaded.
 	if do_scripts {
-		for i := range g.Ents {
-			g.Ents[i].Ai.Activate()
-			base.Log().Printf("EntityActive '%s': %t", g.Ents[i].Name, g.Ents[i].Ai.Active())
-		}
-
-		if g.Side == SideHaunt {
-			g.Ai.minions.Activate()
-			g.Ai.denizens.Activate()
-			g.player_inactive = g.Ai.denizens.Active()
-		} else {
-			g.Ai.intruders.Activate()
-			g.player_inactive = g.Ai.intruders.Active()
-		}
+		g.activateAis()
 	}
 
 	g.removeDead()
@@ -504,6 +493,22 @@ func (g *Game) OnRound(do_scripts bool) {
 		g.hovered_ent.selected = false
 	}
 	g.hovered_ent = nil
+}
+
+// activateAis starts the turn of the ais of the side whose turn it is.
+func (g *Game) activateAis() {
+	for i := range g.Ents {
+		g.Ents[i].Ai.Activate()
+		base.Log().Printf("EntityActive '%s': %t", g.Ents[i].Name, g.Ents[i].Ai.Active())
+	}
+	if g.Side == SideHaunt {
+		g.Ai.minions.Activate()
+		g.Ai.denizens.Activate()
+		g.player_inactive = g.Ai.denizens.Active()
+	} else {
+		g.Ai.intruders.Activate()
+		g.player_inactive = g.Ai.intruders.Active()
+	}
 }
 
 func (g *Game) removeDead() {
