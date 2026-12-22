@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"io/ioutil"
+	"os"
 	"path/filepath"
 	"regexp"
 	"time"
@@ -687,6 +688,11 @@ func selectEnt(gp *GamePanel) lua.LuaGoFunction {
 			base.Error().Printf("Tried to SelectEnt on an entity that's not on the current side.")
 			return 0
 		}
+		// Selecting moves the camera, which would show the player where the
+		// computer's units are.
+		if gp.game.ComputerControls(ent.Side()) {
+			return 0
+		}
 		gp.game.SelectEnt(ent)
 		return 0
 	}
@@ -868,49 +874,22 @@ func spawnEntitySomewhereInSpawnPoints(gp *GamePanel) lua.LuaGoFunction {
 		hidden := L.ToBoolean(-1)
 		L.Pop(1)
 
-		var tx, ty int
-		var count int64 = 0
-		L.PushNil()
 		ent := MakeEntity(name, gp.game)
-		var side Side
-		if ent.Side() == SideExplorers {
-			side = SideHaunt
-		}
-		if ent.Side() == SideHaunt {
-			side = SideExplorers
-		}
-		for L.Next(-2) != 0 {
-			sp := LuaToSpawnPoint(L, gp.game, -1)
-			L.Pop(1)
-			if sp == nil {
-				continue
-			}
-			sx, sy := sp.Pos()
-			sdx, sdy := sp.Dims()
-			for x := sx; x < sx+sdx; x++ {
-				for y := sy; y < sy+sdy; y++ {
-					if gp.game.IsCellOccupied(x, y) {
-						continue
-					}
-					if hidden && ent.game.TeamLos(side, x, y, 1, 1) {
-						continue
-					}
-					// This will choose a random position from all positions and giving
-					// all positions an equal chance of being chosen.
-					count++
-					if gp.game.RandN(int(count)) == 0 {
-						tx = x
-						ty = y
-					}
-				}
-			}
-		}
-		if count == 0 {
-			base.Error().Printf("Unable to find an available position to spawn %s", name)
-			return 0
-		}
 		if ent == nil {
 			base.Error().Printf("Cannot make an entity named '%s', no such thing.", name)
+			return 0
+		}
+		var spawns []*house.SpawnPoint
+		L.PushNil()
+		for L.Next(-2) != 0 {
+			if sp := LuaToSpawnPoint(L, gp.game, -1); sp != nil {
+				spawns = append(spawns, sp)
+			}
+			L.Pop(1)
+		}
+		tx, ty, ok := gp.game.randomFreeCell(spawns, ent.Side(), hidden)
+		if !ok {
+			base.Error().Printf("Unable to find an available position to spawn %s", name)
 			return 0
 		}
 		if gp.game.SpawnEntity(ent, tx, ty) {
@@ -963,6 +942,24 @@ func placeEntities(gp *GamePanel) lua.LuaGoFunction {
 			L.GetTable(-2)
 			costs = append(costs, L.ToInteger(-1))
 			L.Pop(2)
+		}
+		if len(names) > 0 {
+			if side := MakeEntity(names[0], gp.game).Side(); gp.game.ComputerControls(side) {
+				ents := gp.game.placeRandomly(names, costs, L.ToInteger(-1), L.ToString(-4))
+				L.NewTable()
+				for i := range ents {
+					L.PushInteger(int64(i + 1))
+					LuaPushEntity(L, ents[i])
+					L.SetTable(-3)
+				}
+				return 1
+			}
+		}
+		// Levels don't always move the camera to where the player places.
+		if spawns := gp.game.spawnsMatching(L.ToString(-4)); len(spawns) > 0 {
+			x, y := spawns[0].FPos()
+			dx, dy := spawns[0].Dims()
+			gp.game.viewer.Focus(x+float64(dx)/2, y+float64(dy)/2)
 		}
 		ep, done, err := MakeEntityPlacer(gp.game, names, costs, L.ToInteger(-2), L.ToInteger(-1), L.ToString(-4))
 		if err != nil {
@@ -1048,6 +1045,16 @@ func dialogBox(gp *GamePanel) lua.LuaGoFunction {
 				L.Pop(1)
 			}
 			L.Pop(1)
+		}
+		if gp.game.dialogForComputer(path) {
+			L.NewTable()
+			if choice := randomDialogChoice(path); choice != "" {
+				L.PushInteger(1)
+				L.PushString(choice)
+				L.SetTable(-3)
+			}
+			base.Log().Printf("Dialog %s answered by the computer", path)
+			return 1
 		}
 		box, output, err := MakeDialogBox(filepath.ToSlash(path), args)
 		if err != nil {
@@ -1222,7 +1229,12 @@ func bindAi(gp *GamePanel) lua.LuaGoFunction {
 				base.Error().Printf("Referenced an entity with id == %d which doesn't exist.", target)
 				return 0
 			}
-			ent.Ai_file_override = base.Path(filepath.Join(base.GetDataDir(), "ais", filepath.FromSlash(L.ToString(-1))))
+			path := filepath.Join(base.GetDataDir(), "ais", filepath.FromSlash(L.ToString(-1)))
+			if _, err := os.Stat(path); err != nil {
+				base.Warn().Printf("No ai for %s: %v", ent.Name, err)
+				path = ""
+			}
+			ent.Ai_file_override = base.Path(path)
 			ent.LoadAi()
 			return 0
 		}

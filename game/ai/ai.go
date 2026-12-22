@@ -264,7 +264,13 @@ func (a *Ai) masterRoutine() {
 					// previous error
 					game.LuaSetExecutionLimit(a.L, 2500000)
 
-					game.LuaDoString(a.L, "Think()")
+					think := "Think()"
+					if a.ent != nil && a.ent.Game().ComputerControls(a.ent.Side()) {
+						// Units whose own ai found nothing to do go exploring rather
+						// than standing still all game.
+						think = "local ap = Me.ApCur; Think(); if Utils.Exists(Me) and Me.ApCur == ap and ap > 0 then Wander() end"
+					}
+					game.LuaDoString(a.L, think)
 					if a.ent == nil {
 						base.Log().Printf("Completed master")
 					} else {

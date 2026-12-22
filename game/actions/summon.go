@@ -187,6 +187,21 @@ func (a *SummonAction) HandleInput(group gui.EventGroup, g *game.Game) (bool, ga
 	return false, nil
 }
 
+// AiSummon is the exec for ent summoning at (x, y), or nil if it can't.
+func (a *SummonAction) AiSummon(ent *game.Entity, x, y int) game.ActionExec {
+	g := ent.Game()
+	if !a.Preppable(ent, g) || g.IsCellOccupied(x, y) || !ent.HasLos(x, y, 1, 1) {
+		return nil
+	}
+	if ex, ey := ent.Pos(); dist(ex, ey, x, y) > a.Range {
+		return nil
+	}
+	var exec summonExec
+	exec.SetBasicData(ent, a)
+	exec.Pos = g.ToVertex(x, y)
+	return &exec
+}
+
 func (a *SummonAction) RenderOnFloor() {
 	if a.ent == nil {
 		return

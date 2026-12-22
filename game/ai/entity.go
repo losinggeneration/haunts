@@ -1,6 +1,7 @@
 package ai
 
 import (
+	_ "embed"
 	"fmt"
 	"sort"
 
@@ -12,8 +13,15 @@ import (
 	"github.com/aarzilli/golua/lua"
 )
 
+// wander is the engine's fallback for computer units with nothing to do, see
+// masterRoutine.
+//
+//go:embed wander.lua
+var wander string
+
 func (a *Ai) addEntityContext() {
 	a.loadUtils("entity")
+	game.LuaDoString(a.L, wander)
 
 	game.LuaPushEntity(a.L, a.ent)
 	a.L.SetGlobal("Me")
@@ -25,6 +33,7 @@ func (a *Ai) addEntityContext() {
 		"Move":               func() { a.L.PushGoClosure(DoMoveFunc(a)) },
 		"DoorToggle":         func() { a.L.PushGoClosure(DoDoorToggleFunc(a)) },
 		"InteractWithObject": func() { a.L.PushGoClosure(DoInteractWithObjectFunc(a)) },
+		"Summon":             func() { a.L.PushGoClosure(DoSummonFunc(a)) },
 	})
 	a.L.SetMetaTable(-2)
 	a.L.SetGlobal("Do")
@@ -257,6 +266,42 @@ func DoAoeAttackFunc(a *Ai) lua.LuaGoFunction {
 		} else {
 			L.PushNil()
 		}
+		return 1
+	}
+}
+
+// Summons at the specified position.
+//
+//	Format:
+//	res = DoSummon(action, pos)
+//
+//	Inputs:
+//	action - string     - Name of the summon action to use.
+//	pos    - table[x,y] - Where to summon.
+//
+//	Outputs:
+//	res - boolean - true if the action performed, nil otherwise.
+func DoSummonFunc(a *Ai) lua.LuaGoFunction {
+	return func(L *lua.State) int {
+		if !game.LuaCheckParamsOk(L, "DoSummon", game.LuaString, game.LuaPoint) {
+			return 0
+		}
+		me := a.ent
+		name := L.ToString(-2)
+		summon, ok := getActionByName(me, name).(*actions.SummonAction)
+		if !ok {
+			game.LuaDoError(L, fmt.Sprintf("Entity '%s' (id=%d) has no summon action named '%s'.", me.Name, me.Id, name))
+			return 0
+		}
+		x, y := game.LuaToPoint(L, -1)
+		exec := summon.AiSummon(me, x, y)
+		if exec == nil {
+			L.PushNil()
+			return 1
+		}
+		a.execs <- exec
+		<-a.pause
+		L.PushBoolean(true)
 		return 1
 	}
 }
@@ -1072,6 +1117,12 @@ func randFunc(a *Ai) lua.LuaGoFunction {
 			return 0
 		}
 		n := L.ToInteger(-1)
+		// Scripts pick from lists that can be empty, like a boxed in unit's
+		// pathable points. Indexing with nil gives them nil back.
+		if n < 1 {
+			L.PushNil()
+			return 1
+		}
 		L.PushInteger(int64(a.game.RandN(n) + 1))
 		return 1
 	}

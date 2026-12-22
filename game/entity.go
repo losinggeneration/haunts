@@ -121,6 +121,10 @@ func (e *Entity) LoadAi() {
 	if e.Ai_file_override != "" {
 		filename = e.Ai_file_override.String()
 	}
+	if filename == "" && (e.Side() == SideHaunt || e.Side() == SideExplorers) {
+		// It only runs when the computer plays this side.
+		filename = filepath.Join(base.GetDataDir(), "ais", "default.lua")
+	}
 	if filename == "" {
 		base.Log().Printf("No ai for %s", e.Name)
 		e.Ai = inactiveAi{}
