@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"sort"
 	"strings"
+	"sync"
 	"unsafe"
 )
 
@@ -40,13 +41,23 @@ import (
 // method named Load() that takes zero inputs and zero outputs then its Load
 // method will be called after all of its data has been loaded.
 
-var registry_registry map[string]reflect.Value
-
-func init() {
+// registry_registry is guarded by registryMu since the shaders registry is
+// loaded on the render thread while the main goroutine loads the others.
+var (
+	registryMu        sync.RWMutex
 	registry_registry = make(map[string]reflect.Value)
+)
+
+func getRegistry(name string) (reflect.Value, bool) {
+	registryMu.RLock()
+	defer registryMu.RUnlock()
+	reg, ok := registry_registry[name]
+	return reg, ok
 }
 
 func RemoveRegistry(name string) {
+	registryMu.Lock()
+	defer registryMu.Unlock()
 	delete(registry_registry, name)
 }
 
@@ -68,6 +79,8 @@ func RegisterRegistry(name string, registry interface{}) {
 	if field, ok := mr.Type().Elem().Elem().FieldByName("Name"); !ok || field.Type.Kind() != reflect.String {
 		Error().Printf("Registry must store values that have a Name field of type string")
 	}
+	registryMu.Lock()
+	defer registryMu.Unlock()
 	if _, ok := registry_registry[name]; ok {
 		Error().Printf("Cannot register two registries with the same name '%s'", name)
 	}
@@ -78,7 +91,7 @@ func RegisterRegistry(name string, registry interface{}) {
 // registered through RegisterRegistry().  object must be a pointer of the type
 // appropriate for the named registry.
 func RegisterObject(registry_name string, object interface{}) {
-	reg, ok := registry_registry[registry_name]
+	reg, ok := getRegistry(registry_name)
 	if !ok {
 		Error().Printf("Tried to register an object into an unknown registry '%s'", registry_name)
 	}
@@ -107,7 +120,7 @@ func RegisterObject(registry_name string, object interface{}) {
 // registry.  The object should also embed a field of this type which the value
 // in the registry will be assigned to.
 func GetObject(registry_name string, object interface{}) {
-	reg, ok := registry_registry[registry_name]
+	reg, ok := getRegistry(registry_name)
 	if !ok {
 		Error().Printf("Tried to load an object from an unknown registry '%s'", registry_name)
 	}
@@ -141,7 +154,7 @@ func GetObject(registry_name string, object interface{}) {
 
 // Returns a sorted list of all names in the specified registry
 func GetAllNamesInRegistry(registry_name string) []string {
-	reg, ok := registry_registry[registry_name]
+	reg, ok := getRegistry(registry_name)
 	if !ok {
 		Error().Printf("Requested names from an unknown registry '%s'", registry_name)
 	}
@@ -227,7 +240,7 @@ func ProcessObject(val reflect.Value, tag string) {
 // Files begining with '.' are ignored in this process
 func RegisterAllObjectsInDir(registry_name, dir, suffix, format string) {
 	Log().Printf("Registering directory: '%s'", dir)
-	reg, ok := registry_registry[registry_name]
+	reg, ok := getRegistry(registry_name)
 	if !ok {
 		Error().Printf("Tried to load objects into an unknown registry '%s'", registry_name)
 	}

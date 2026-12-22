@@ -26,8 +26,26 @@ var (
 	logger      *log.Logger
 	log_reader  io.Reader
 	log_out     *os.File
-	log_console *bytes.Buffer
+	log_console *syncBuffer
 )
+
+// syncBuffer lets the console read the log while other goroutines write it.
+type syncBuffer struct {
+	sync.Mutex
+	b bytes.Buffer
+}
+
+func (s *syncBuffer) Write(p []byte) (int, error) {
+	s.Lock()
+	defer s.Unlock()
+	return s.b.Write(p)
+}
+
+func (s *syncBuffer) Read(p []byte) (int, error) {
+	s.Lock()
+	defer s.Unlock()
+	return s.b.Read(p)
+}
 
 func SetDatadir(_datadir string) {
 	datadir = _datadir
@@ -50,7 +68,7 @@ func setupLogger() {
 		fmt.Printf("Unable to open log file: %v\nLogging to stdout...\n", err.Error())
 		log_out = os.Stdout
 	}
-	log_console = bytes.NewBuffer(nil)
+	log_console = &syncBuffer{}
 	log_writer := io.MultiWriter(log_console, log_out)
 	logger = log.New(log_writer, "> ", log.Ltime|log.Lshortfile)
 }
