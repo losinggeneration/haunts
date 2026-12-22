@@ -130,6 +130,29 @@ func (a *BasicAttack) Push(L *lua.State) {
 		L.PushInteger(int64(a.Current_ammo))
 	}
 	L.SetTable(-3)
+	L.PushString("Allies")
+	L.PushBoolean(a.Target_allies)
+	L.SetTable(-3)
+	L.PushString("Enemies")
+	L.PushBoolean(a.Target_enemies)
+	L.SetTable(-3)
+	pushKindAndConditions(L, a.Kind, a.Conditions)
+}
+
+// pushKindAndConditions adds what an attack is resisted with and the
+// conditions it gives to the action table on top of the stack.
+func pushKindAndConditions(L *lua.State, kind status.Kind, conditions []string) {
+	L.PushString("Kind")
+	L.PushString(string(kind))
+	L.SetTable(-3)
+	L.PushString("Conditions")
+	L.NewTable()
+	for i, c := range conditions {
+		L.PushInteger(int64(i + 1))
+		L.PushString(c)
+		L.SetTable(-3)
+	}
+	L.SetTable(-3)
 }
 
 // Results - used by the ai to get feedback on what its actions did.

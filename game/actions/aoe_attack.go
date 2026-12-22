@@ -127,6 +127,7 @@ func (a *AoeAttack) Push(L *lua.State) {
 		L.PushInteger(int64(a.Current_ammo))
 	}
 	L.SetTable(-3)
+	pushKindAndConditions(L, a.Kind, a.Conditions)
 }
 
 func (a *AoeAttack) AP() int {

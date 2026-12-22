@@ -267,8 +267,8 @@ func (a *Ai) masterRoutine() {
 					think := "Think()"
 					if a.ent != nil && a.ent.Game().ComputerControls(a.ent.Side()) {
 						// Units whose own ai found nothing to do go exploring rather
-						// than standing still all game.
-						think = "local ap = Me.ApCur; Think(); if Utils.Exists(Me) and Me.ApCur == ap and ap > 0 then Wander() end"
+						// than standing still all game, unless it set Hold to stay put.
+						think = "local ap = Me.ApCur; Think(); if Utils.Exists(Me) and Me.ApCur == ap and ap > 0 and not Hold then Wander() end"
 					}
 					game.LuaDoString(a.L, think)
 					if a.ent == nil {
