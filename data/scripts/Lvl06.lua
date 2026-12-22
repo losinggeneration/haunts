@@ -11,28 +11,51 @@ end
 --****END TUTORIAL****--
 
 --****EVENTS****--
+function Side()
+  if Net.Active() then
+    return Net.Side()
+  end
+  return store.side
+end
+
+function OnStartup()
+  if not Net.Active() or CheckGameOver() then
+    return
+  end
+  Script.PlayMusic("Haunts/Music/Adaptive/Bed 2")
+  Script.SetMusicParam("tension_level", 0.1)
+  Script.SetVisibility(string.lower(Side()))
+end
+
 function Init(data)
-  side_choices = Script.ChooserFromFile("ui/start/versus/side.json")
+  if Net.Active() then
+    -- Only the player starting the game runs Init(), and they're the Denizens.
+    side_choices = {"Denizens"}
+  else
+    side_choices = Script.ChooserFromFile("ui/start/versus/side.json")
+  end
 
   Script.LoadHouse("Lvl_06_creature_feature")
   Script.PlayMusic("Haunts/Music/Adaptive/Bed 2")
   Script.SetMusicParam("tension_level", 0.1)     
 
   store.side = side_choices[1]
-  if store.side == "Humans" then
+  if store.side == "Humans" or Net.Active() then
     Script.BindAi("denizen", "human")
     Script.BindAi("minions", "minions.lua")
     Script.BindAi("intruder", "human")
-  end
-  if store.side == "Denizens" then
-    Script.BindAi("denizen", "human")
-    Script.BindAi("minions", "minions.lua")
-    Script.BindAi("intruder", "intruders.lua")
-  end
-  if store.side == "Intruders" then
-    Script.BindAi("denizen", "denizens.lua")
-    Script.BindAi("minions", "minions.lua")
-    Script.BindAi("intruder", "human")
+  else
+    -- Online store.side is "Denizens" too, which mustn't rebind the intruders.
+    if store.side == "Denizens" then
+      Script.BindAi("denizen", "human")
+      Script.BindAi("minions", "minions.lua")
+      Script.BindAi("intruder", "intruders.lua")
+    end
+    if store.side == "Intruders" then
+      Script.BindAi("denizen", "denizens.lua")
+      Script.BindAi("minions", "minions.lua")
+      Script.BindAi("intruder", "human")
+    end
   end
 
   --Spawn intro versions of each of the 4 master.
@@ -91,6 +114,7 @@ function denizensSetup()
 end
 
 function RoundStart(intruders, round)
+  turn_started = false
   if not store.execs then
     store.execs = {}
   end
@@ -98,6 +122,10 @@ function RoundStart(intruders, round)
   if round == 1 then
     if intruders then
       intrudersSetup() 
+      if Net.Active() then
+        -- Online there's no pass to the Intruders later to show this with.
+        Script.DialogBox("ui/dialog/Lvl06/Lvl_06_Opening_Intruders.json")
+      end
     else
       Script.DialogBox("ui/dialog/Lvl06/Lvl_06_Opening_Denizens.json")
       Script.FocusPos(Script.GetSpawnPointsMatching("Master_Start")[1].Pos)
@@ -113,8 +141,16 @@ function RoundStart(intruders, round)
     store.game = nil  --otherwise every state contains all of the ones before it.
     store.game = Script.SaveGameState()
     Script.EndPlayerInteraction()
-
+    SendTurnStart()
     return
+  end
+
+  if Net.Active() then
+    if intruders then
+      intrudersOnRound()
+    else
+      denizensOnRound()
+    end
   end
 
   if store.bChoiceMode then
@@ -129,7 +165,7 @@ function RoundStart(intruders, round)
   side = {Intruder = intruders, Denizen = not intruders, Npc = false, Object = false}
   SelectCharAtTurnStart(side)
 
-  if store.side == "Humans" then
+  if Side() == "Humans" then
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
     if intruders then
@@ -141,9 +177,21 @@ function RoundStart(intruders, round)
   else
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
-    Script.SetVisibility(string.lower(store.side))
-    Script.ShowMainBar(intruders == (store.side == "Intruders"))
+    Script.SetVisibility(string.lower(Side()))
+    Script.ShowMainBar(intruders == (Side() == "Intruders"))
   end
+  SendTurnStart()
+end
+
+-- Online, the other player replays this turn starting from here.
+function SendTurnStart()
+  if Net.Active() then
+    store.game = nil
+    store.game = Script.SaveGameState()
+    store.execs = {}
+    Net.UpdateState(store.game)
+  end
+  turn_started = true
 end
 
 function OnMove(ent, path)
@@ -177,13 +225,11 @@ function OnAction(intruders, round, exec)
         Script.SetAp(exec.Ent, 0)
         if store.ScoreCounter >= 20 then
           Script.Sleep(2)
-          Script.DialogBox("ui/dialog/Lvl06/Lvl_06_Victory_Intruders.json")
-          Script.EndGame()
+          GameOver("ui/dialog/Lvl06/Lvl_06_Victory_Intruders.json")
         end
         if store.ScoreCounter <= 0 then
           Script.Sleep(2)
-          Script.DialogBox("ui/dialog/Lvl06/Lvl_06_Victory_Denizens.json")
-          Script.EndGame()
+          GameOver("ui/dialog/Lvl06/Lvl_06_Victory_Denizens.json")
         end
       end
     end
@@ -204,6 +250,24 @@ function OnAction(intruders, round, exec)
 end
 
 function RoundEnd(intruders, round)
+  if Net.Active() then
+    Net.UpdateExecs(Script.SaveGameState(), store.execs)
+    Script.ShowMainBar(false)
+    Net.Wait()
+    local state, execs, after = Net.LatestStateAndExecs()
+    replaying = true
+    DoPlayback(state, execs, intruders)
+    replaying = false
+    -- The replay only shows the turn, the turn ends the way it ended for the
+    -- other player.
+    Script.LoadGameState(after)
+    if CheckGameOver() then
+      return
+    end
+    Script.ShowMainBar(true)
+    return
+  end
+
   if round == 1 then
     return
   end
@@ -223,7 +287,6 @@ function RoundEnd(intruders, round)
     end
   end
 
-  next_store = {}
   if intruders then
     Script.DialogBox("ui/dialog/Lvl06/pass_to_denizens.json")
     if store.bChoiceMode then
@@ -231,7 +294,7 @@ function RoundEnd(intruders, round)
     else             
 
     end
-
+    denizensOnRound()
   else
     if not bIntruderIntroDone then
       bIntruderIntroDone = true
@@ -244,69 +307,104 @@ function RoundEnd(intruders, round)
       Script.DialogBox("ui/dialog/Lvl06/pass_to_intruders.json")
     end
 
-
-    if store.bChoiceMode then
-
-    else
-      if not store.bDeniSetupDone then
-        next_store.bDeniSetupDone = true
-        RespawnDeadPeople(false)
-      end 
-    end
-
+    intrudersOnRound()
   end
 
   if humans then
-    Script.SetLosMode("intruders", "entities")
-    Script.SetLosMode("denizens", "entities")
-    execs = store.execs
-    --this also loads the store from the start of the turn, but we need to keep what changed since then.
-    local kept_store = store
-    Script.LoadGameState(store.game)
-    store = kept_store
-
-    --focus the camera on somebody on each team.
-    side2 = {Intruder = not intruders, Denizen = intruders, Npc = false, Object = false}  --reversed because it's still one side's turn when we're replaying their actions for the other side.
-    ent2 = GetEntityWithMostAP(side2)
-    if ent2 then  --they might not have anyone yet, or not anymore.
-      Script.FocusPos(ent2.Pos)
-    end
-
-    for _, exec in pairs(execs) do
-      bDone = false
-      if exec.script_spawn then
-        doSpawn(exec)
-        bDone = true
-      end
-      if exec.script_setPos then
-        doSetPos(exec)
-        bDone = true
-      end      
-      if exec.script_despawn then
-        deSpawn(exec)
-        bDone = true
-      end      
-      if exec.script_waypoint then
-        doWaypoint(exec)
-        bDone = true
-      end                 
-      if not bDone then
-        Script.DoExec(exec)
-
-        --will be used at turn start to try to reselect the last thing they acted with.
-        if exec.Ent.Side == "intruders" then
-          LastIntruderEnt = exec.Ent
-        end 
-        if exec.Ent.Side == "denizens" then
-          LastDenizenEnt = GetMasterEnt() --always the master on this board
-        end 
-      end
-    end
-  end
-  for key, value in pairs(next_store) do
-    store[key] = value
+    DoPlayback(store.game, store.execs, intruders)
   end
   store.execs = {}
+end
+
+-- The start of the Denizens' turn, before they see the Intruders' turn.
+function denizensOnRound()
+end
+
+-- The start of the Intruders' turn, before they see the Denizens' turn.
+function intrudersOnRound()
+  if store.bChoiceMode then
+
+  else
+    --the Denizens' team arrives once the choosing is over.
+    if not store.bDeniSetupDone then
+      store.bDeniSetupDone = true
+      RespawnDeadPeople(false)
+    end 
+  end
+end
+
+-- Shows who won and ends the game.  Online this turn gets sent right away,
+-- since it won't end the normal way, and the other player finds out who won
+-- when they replay it.  If this is that replay there's nothing to send.
+function GameOver(dialog)
+  store.victory = dialog
+  if Net.Active() and not replaying then
+    if not turn_started then
+      SendTurnStart()
+    end
+    Net.UpdateExecs(Script.SaveGameState(), store.execs)
+  end
+  Script.DialogBox(dialog)
+  Script.EndGame()
+end
+
+-- Ends the game here too if the other player already won.
+function CheckGameOver()
+  if store.victory then
+    Script.DialogBox(store.victory)
+    Script.EndGame()
+    return true
+  end
+  return false
+end
+
+-- Shows the other side's turn: from the state it started in, do what they did.
+function DoPlayback(state, execs, intruders)
+  -- Moves are only valid through what the side can see.
+  Script.SetLosMode("intruders", "entities")
+  Script.SetLosMode("denizens", "entities")
+  --this also loads the store from the start of the turn, but we need to keep what changed since then.
+  local kept_store = store
+  Script.LoadGameState(state)
+  store = kept_store
+
+  --focus the camera on somebody on each team.
+  side2 = {Intruder = not intruders, Denizen = intruders, Npc = false, Object = false}  --reversed because it's still one side's turn when we're replaying their actions for the other side.
+  ent2 = GetEntityWithMostAP(side2)
+  if ent2 then  --they might not have anyone yet, or not anymore.
+    Script.FocusPos(ent2.Pos)
+  end
+
+  for _, exec in pairs(execs) do
+    bDone = false
+    if exec.script_spawn then
+      doSpawn(exec)
+      bDone = true
+    end
+    if exec.script_setPos then
+      doSetPos(exec)
+      bDone = true
+    end      
+    if exec.script_despawn then
+      deSpawn(exec)
+      bDone = true
+    end      
+    if exec.script_waypoint then
+      doWaypoint(exec)
+      bDone = true
+    end                 
+    if not bDone then
+      Script.DoExec(exec)
+
+      --will be used at turn start to try to reselect the last thing they acted with.
+      if exec.Ent and exec.Ent.Side == "intruders" then
+        LastIntruderEnt = exec.Ent
+      end 
+      if exec.Ent and exec.Ent.Side == "denizens" then
+        LastDenizenEnt = exec.Ent --there's no single master on this board
+      end 
+    end
+  end
 end
 
 function EndChoicePhase()
@@ -398,6 +496,9 @@ function StoreSetPos(ent, setPos)
 end
 
 function doSetPos(SetPosExec)
+  if not SetPosExec.entity then  --a replayed entity might not exist here.
+    return
+  end
    return Script.SetPosition(SetPosExec.entity, SetPosExec.pos)
 end
 
@@ -408,6 +509,9 @@ function StoreDespawn(ent)
 end
 
 function deSpawn(despawnExec)
+  if not despawnExec.entity then  --a replayed entity might not exist here.
+    return
+  end
   Script.SetHp(despawnExec.entity, 0)
   Script.PlayAnimations(despawnExec.entity, {"defend", "killed"})
   DeadBodyDump = Script.GetSpawnPointsMatching("Dead_People")
