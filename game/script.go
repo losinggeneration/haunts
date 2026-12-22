@@ -1511,11 +1511,11 @@ func playAnimations(gp *GamePanel) lua.LuaGoFunction {
 		}
 		gp.script.syncStart()
 		ent := LuaToEntity(L, gp.game, -2)
+		gp.script.syncEnd()
 		if ent == nil {
 			base.Warn().Printf("Tried to PlayAnimation on an entity that doesn't exist.")
 			return 0
 		}
-		gp.script.syncEnd()
 		ent.Sprite().Wait([]string{"ready", "killed"})
 		if ent.Sprite().AnimState() == "ready" {
 			L.PushNil()

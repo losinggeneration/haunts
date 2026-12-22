@@ -339,6 +339,11 @@ func (a *BasicAttack) Maintain(dt int64, g *game.Game, ae game.ActionExec) game.
 			return game.Complete
 		}
 	}
+	// A sprite that has played its death never gets back to ready.
+	if a.ent.Sprite().State() == "killed" || a.target.Sprite().State() == "killed" {
+		base.Error().Printf("Got a basic attack with someone who's already been killed: %v", a.exec)
+		return game.Complete
+	}
 	if a.ent.Sprite().State() == "ready" && a.target.Sprite().State() == "ready" {
 		a.target.TurnToFace(a.ent.Pos())
 		a.ent.TurnToFace(a.target.Pos())

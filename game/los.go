@@ -463,6 +463,11 @@ func (g *Game) OnRound(do_scripts bool) {
 		g.viewer.Los_tex.Remap()
 	}
 
+	// Before anything else, or the dead could get a turn: a condition that
+	// heals over time would bring them back with a dead sprite, and anything
+	// that died during the last turn's RoundStart would still be here.
+	g.removeDead()
+
 	for i := range g.Ents {
 		if g.Ents[i].Side() == g.Side {
 			g.Ents[i].OnRound()
@@ -475,8 +480,6 @@ func (g *Game) OnRound(do_scripts bool) {
 	if do_scripts {
 		g.activateAis()
 	}
-
-	g.removeDead()
 
 	if do_scripts {
 		g.script.OnRound(g)
