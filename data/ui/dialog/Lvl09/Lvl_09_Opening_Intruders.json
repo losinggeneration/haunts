@@ -1,12 +1,60 @@
 {
-  "Size": "medium",
+  "Size": "large",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
         {
-          "Text": "Opening Intruders.",
-          "Image":{
+          "Next": "Start2",
+          "Text": "Tyree Manse, the third of November, 1974. I set down these particulars in haste, and by the light of a single lantern, so that whatever befalls us tonight, some account of it may survive.",
+          "Image": {
+            "Path": "ui/dialog/Lvl09/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "Doc Pulver has given fifteen years and two marriages to his Belascic Purgation Engine. Fed sufficient power, he assures me, it will flood the house with a tide in which no spirit can endure. I have seen it hum. I do not doubt him.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/hunter.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "Nikola Fury, a collector of occult machinery, paid for the contrivance and means to see it run. I came for the house's new owners, of whom I have heard such rumors this past year as no editor of mine would print.",
+          "Image": {
+            "Path": "ui/dialog/Lvl07/collector.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start5",
+          "Text": "Those owners -- Major Torgo and Dr. Beatrice Klortho -- have not been idle. Already I hear their golems in the halls above: the slow scrape of clay upon the boards, and with it the wet, impatient breathing of the things they call fiends.",
+          "Image": {
+            "Path": "ui/dialog/Lvl07/reporter.png"
+          }
+        }
+      ]
+    },
+    "Start5": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "Protect the Engine until its cycle is complete, or kill both Klorthos. Let no golem reach the Engine: each will burst asunder beside it, and maim whoever stands near. If the Engine is destroyed, or all three of us fall, the house will have its way.",
+          "Image": {
             "Path": "ui/dialog/Lvl09/intruders2.png"
           }
         }

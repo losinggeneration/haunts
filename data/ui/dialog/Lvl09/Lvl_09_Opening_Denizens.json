@@ -1,16 +1,72 @@
 {
-  "Size": "medium",
-  "Pages": 
-  {
-    "Start": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+  "Size": "large",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
         {
-          "Text": "Opening Denizens.",
-          "Image":
-          {
+          "Next": "Start2",
+          "Text": "Tyree Manse, the third of November, 1974. For eighty years this house has driven out every soul so rash as to purchase it. My husband and I purchased it anyway -- and I am willing to confess that we have never once regretted the bargain.",
+          "Image": {
+            "Path": "ui/dialog/Lvl09/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "You will have heard, perhaps, that Major Torgo Klortho was dismissed from Army Intelligence, and that I was dismissed from the university. You will not have heard why. The Pentagon will not say, and the faculty -- poor timid creatures! -- dare not.",
+          "Image": {
+            "Path": "ui/dialog/Lvl06/scientist.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "Mad, you call us? Attend, then, and observe how calmly I relate it. In the vaults beneath this house we found the notes of Cornelius Bosch and the formulas of Dr. Elias Tyree, precisely where the house had kept them for us.",
+          "Image": {
+            "Path": "ui/dialog/Lvl06/scientist.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start5",
+          "Text": "From Bosch's notes I have shaped his golem anew, of clay and copper wire. From Tyree's formulas Torgo brews the serum by the barrel. And the spirits of the house (who are not particular) serve whoever feeds them. We feed them well.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/golem.png"
+          }
+        }
+      ]
+    },
+    "Start5": {
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
+        {
+          "Next": "Start6",
+          "Text": "And now -- intruders! They have hauled into the lower halls a Belascic Purgation Engine, a contrivance built to scour every spirit from a house in a single night. Should it complete its cycle, the house dies, and our labors with it.",
+          "Image": {
+            "Path": "ui/dialog/Lvl09/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start6": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Text": "Send the golems down the gantlet. Each that reaches the Engine will tear itself asunder and carry off a piece of the machine. Destroy the Engine, or all three intruders, before its cycle ends -- and keep my husband and me alive, for if we both fall, the house is lost.",
+          "Image": {
             "Path": "ui/dialog/Lvl09/denizens.png"
           }
         }

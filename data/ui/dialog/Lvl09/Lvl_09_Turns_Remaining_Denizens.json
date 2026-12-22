@@ -5,7 +5,7 @@
       "Format": "NoOptionsRightImage",
       "Sections": [
         {
-          "Text": "The Engine will finish its cycle in {turns} turns. Get the golems to it!",
+          "Text": "The Engine's cycle will be complete in {turns} turns. Make haste with the golems!",
           "Image": {
             "Path": "ui/dialog/Lvl09/denizens.png"
           }

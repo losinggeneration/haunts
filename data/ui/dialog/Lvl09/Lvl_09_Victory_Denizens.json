@@ -1,18 +1,38 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "The denizens did it n stuff.",
-          "Image":
-          {
+          "Next": "Start2",
+          "Text": "The Engine expired in a shower of sparks and wet clay -- a most gratifying spectacle. Its guardians we carried down to the laboratories. They are resting there now. They are resting very quietly.",
+          "Image": {
+            "Path": "ui/dialog/Lvl09/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "Torgo is pleased; the government he once served would pay handsomely for a machine that kills ghosts. I am more pleased still. Doc Pulver's notes explain how the Engine works, and whatever works in one direction may, with patience, be made to work in reverse.",
+          "Image": {
+            "Path": "ui/dialog/Lvl06/scientist.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Text": "The spirits of Tyree Manse, spared, are grateful to us. For now.",
+          "Image": {
             "Path": "ui/dialog/Lvl09/denizens.png"
-          }   
+          }
         }
       ]
     }

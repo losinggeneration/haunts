@@ -1,18 +1,50 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "Intruders FTW.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl09/intruders2.png"
-          }   
+          "Next": "Start2",
+          "Text": "The Engine's hum rose until it passed beyond all hearing. Every bulb in Tyree Manse burst at once -- and then the house was still, with a stillness I had not known it could possess.",
+          "Image": {
+            "Path": "ui/dialog/Lvl09/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "The shades were gone. The fiends lay twitching upon the floor, only sick men now. The golems slumped into heaps of clay. Doc Pulver, mopping his brow, pronounced the house clean.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/hunter.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "I filed my story the next morning. My editor ran it on page twelve, beside the horoscopes -- which is, I suppose, where such accounts belong.",
+          "Image": {
+            "Path": "ui/dialog/Lvl07/reporter.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
+        {
+          "Text": "Doc Pulver was mistaken about the house. It was some years before any of us learned how gravely.",
+          "Image": {
+            "Path": "ui/dialog/Lvl09/1912c.png"
+          }
         }
       ]
     }

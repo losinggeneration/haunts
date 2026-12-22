@@ -5,7 +5,7 @@
       "Format": "NoOptionsRightImage",
       "Sections": [
         {
-          "Text": "The Engine is about to finish its cycle. This is the last chance to destroy it!",
+          "Text": "The Engine shudders toward the close of its cycle. Now or never -- destroy it!",
           "Image": {
             "Path": "ui/dialog/Lvl09/denizens.png"
           }
