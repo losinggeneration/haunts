@@ -73,7 +73,9 @@ function CrushIntruder(debuf, cond, melee, ranged, aoe)
     end
     ps = Utils.AllPathablePoints(Me.Pos, enemies[1].Pos, min, Me.Actions[attack].Range)
     if table.getn(ps) > 0 then
-      return Do.Move(ps, 1000)
+      local ap = Me.ApCur
+      Do.Move(ps, 1000)
+      return Utils.Exists(Me) and Me.ApCur < ap
     end
   end
   target = lowest_ent
