@@ -1,3 +1,15 @@
+-- The Intruders win once they have this many charges: one for each Cleanse
+-- Point they hold at the end of the Denizens' turn.
+ChargesToWin = 10
+-- The Denizens win if the Intruders haven't got them by the end of this round.
+Dawn = 25
+-- The Denizens start with this many points of servitors.  While Bosch lives
+-- the house gives him up to ReinforcePoints of his spirits back at the start
+-- of each of his turns.  The Golem's servitors are much sturdier, and he's
+-- much harder to kill, so he gets none.
+ServitorPoints = 10
+ReinforcePoints = {Golem = 0, Bosch = 4}
+
 function setLosModeToRoomsWithSpawnsMatching(side, pattern)
   sp = Script.GetSpawnPointsMatching(pattern)
   rooms = {}
@@ -64,36 +76,32 @@ function Init(data)
   placed = Script.PlaceEntities("Master_.*", ents, 1, 1)
   if placed[1].Name == "Golem" then
     store.MasterName = "Golem"
-    ServitorEnts = {
+    store.ServitorEnts = {
       {"Corpse", 1},
       {"Eidolon", 2},
     }
   end
   if placed[1].Name == "Bosch" then
     store.MasterName = "Bosch"
-    ServitorEnts = {
+    store.ServitorEnts = {
       {"Angry Shade", 1},
       {"Lost Soul", 1},
-    }  
+    }
   end
 
   setLosModeToRoomsWithSpawnsMatching("denizens", "Servitors_.*")
-  Script.PlaceEntities("Servitors_Start", ServitorEnts, 0, 10)
-print("poo")
+  Script.PlaceEntities("Servitors_Start", store.ServitorEnts, 0, ServitorPoints)
   Script.FocusPos(MasterEnt().Pos)   
   store.execs = {}
-print("poo2")
   store.OpPoints = {}
   i = 1
   for _, spawn in pairs(Script.GetSpawnPointsMatching("Cleanse_Point")) do
-    print("poo3")
     Script.SetWaypoint("Cleanse" .. i, "intruders", spawn.Pos, 3)
     Script.SetWaypoint("CleanseDeni" .. i, "denizens", spawn.Pos, 3)
     store.OpPoints[i] = spawn.Pos
     i = i + 1
   end
-print("poo4")
-  store.OpGoal = 10
+  store.OpGoal = ChargesToWin
   store.OpCurrent = 0
 end
 
@@ -125,6 +133,10 @@ function RoundStart(intruders, round)
     Script.SetVisibility("intruders")
     setLosModeToRoomsWithSpawnsMatching("intruders", "Intruder.*")
     placed = Script.PlaceEntities("Intruder.*", ents, 1, 6)
+  end
+
+  if not intruders and round > 1 then
+    Reinforce()
   end
 
   store.game = nil  --otherwise every state contains all of the ones before it.
@@ -230,6 +242,11 @@ function RoundEnd(intruders, round)
       GameOver("ui/dialog/Lvl10/Lvl_10_Victory_Intruders.json")
       return
     end
+    if round >= Dawn then
+      GameOver("ui/dialog/Lvl10/Lvl_10_Victory_Denizens.json")
+      return
+    end
+    store.RoundsLeft = Dawn - round
   end
 
   if Net.Active() then
@@ -277,6 +294,31 @@ function RoundEnd(intruders, round)
   store.execs = {}
 end
 
+-- The house sends its master more servitors, before the turn is saved so
+-- that the other player's replay starts with them.
+function Reinforce()
+  local master = MasterEnt()
+  if not master or master.HpCur <= 0 then
+    return
+  end
+  local value = ServitorPoints
+  for _, ent in pairs(Script.GetAllEnts()) do
+    for _, servitor in pairs(store.ServitorEnts) do
+      if ent.Name == servitor[1] and ent.HpCur > 0 then
+        value = value - servitor[2]
+      end
+    end
+  end
+  value = math.min(value, ReinforcePoints[store.MasterName])
+  if value > 0 then
+    Script.SetVisibility("denizens")
+    setLosModeToRoomsWithSpawnsMatching("denizens", "Servitors_.*")
+    Script.FocusPos(master.Pos)
+    Script.PlaceEntities("Servitors_Start", store.ServitorEnts, 0, value)
+    Script.SetLosMode("denizens", "entities")
+  end
+end
+
 --at start of intruder turn, push the score by the number of occupied op points.
 function ScoreOpPoints()
   store.occupiedPoints = 0
@@ -295,7 +337,7 @@ end
 
 -- The start of the Denizens' turn, before they see the Intruders' turn.
 function denizensOnRound()
-  Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Score_Denizens.json", {points=store.occupiedPoints, countdown=(store.OpGoal - store.OpCurrent)})
+  Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Score_Denizens.json", {points=store.occupiedPoints, countdown=(store.OpGoal - store.OpCurrent), dawn=(store.RoundsLeft or Dawn)})
 end
 
 -- The start of the Intruders' turn, before they see the Denizens' turn.
@@ -304,7 +346,7 @@ function intrudersOnRound()
     store.bIntruderIntroDone = true
     Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Opening_Intruders.json")
   end
-  Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Score_Intruders.json", {points=store.occupiedPoints, countdown=(store.OpGoal - store.OpCurrent)})
+  Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Score_Intruders.json", {points=store.occupiedPoints, countdown=(store.OpGoal - store.OpCurrent), dawn=(store.RoundsLeft or Dawn)})
 end
 
 -- Shows who won and ends the game.  Online this turn gets sent right away,
@@ -385,14 +427,6 @@ function DoPlayback(state, execs, intruders)
   end
 end
 
-function DeviceEnt()
-  for _, ent in pairs(Script.GetAllEnts()) do
-    if ent.Name == store.DeviceName then
-      return ent
-    end
-  end
-end
-
 function AnyIntrudersAlive()
   for _, ent in pairs(Script.GetAllEnts()) do
     if ent.Side.Intruder and ent.HpCur > 0 then
@@ -409,10 +443,6 @@ function AnyDenizensAlive()
     end
   end
   return false  
-end
-
-function pointIsInSpawn(pos, sp)
-  return pos.X >= sp.Pos.X and pos.X < sp.Pos.X + sp.Dims.Dx and pos.Y >= sp.Pos.Y and pos.Y < sp.Pos.Y + sp.Dims.Dy
 end
 
 function StoreSpawn(name, spawnPos)
@@ -528,53 +558,6 @@ function doSetPos(setPosExec)
     return
   end
   Script.SetPosition(setPosExec.entity, setPosExec.newPos)
-end
-
-function GetEntWithName(name)
-  for _, ent in pairs(Script.GetAllEnts()) do
-    if ent.Name == name then
-      return ent
-    end
-  end
-end
-
-function DeviceAoe()
-  device = DeviceEnt()
-  for _, ent in pairs(Script.GetAllEnts()) do
-    if GetDistanceBetweenEnts(ent, device) <= 6 then
-      if ent.Name == store.DeviceName then
-        StoreDamage(ent, 50)
-      else
-        StoreDamage(ent, 4)
-      end
-    end
-  end
-end
-
-function IsBaneNearIntruder(baneEnt)
-  for _, ent in pairs(Script.GetAllEnts()) do
-    if ent.Side.Intruder then
-      if GetDistanceBetweenEnts(baneEnt, ent) <= 1 then
-        return true
-      end
-    end
-  end
-end
-
-function BaneAoe(baneEnt)
-  for _, ent in pairs(Script.GetAllEnts()) do
-    if GetDistanceBetweenEnts(ent, baneEnt) <= 4 then
-      StoreDamage(ent, 4)
-    end
-  end
-end
-
-function GetEntAtPos(pos)
-  for _, ent in pairs(Script.GetAllEnts()) do
-    if ent.Pos.X == pos.X and ent.Pos.Y == pos.Y then
-      return ent 
-    end
-  end
 end
 
 function MasterEnt()
