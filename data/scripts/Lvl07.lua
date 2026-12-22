@@ -254,7 +254,9 @@ function RoundEnd(intruders, round)
 
   bSkipOtherChecks = false  --Resets this every round
 
-  if store.side == "Humans" then
+  -- Against the computer there is no one to pass to and nothing to replay.
+  local humans = store.side == "Humans"
+  if humans then
     Script.ShowMainBar(false)
     Script.SetLosMode("intruders", "blind")
     Script.SetLosMode("denizens", "blind")
@@ -263,23 +265,25 @@ function RoundEnd(intruders, round)
     else
       Script.SetVisibility("intruders")
     end
+  end
 
-    next_store = {}
-    if intruders then
-      Script.DialogBox("ui/dialog/Lvl07/pass_to_denizens.json")
+  next_store = {}
+  if intruders then
+    Script.DialogBox("ui/dialog/Lvl07/pass_to_denizens.json")
 
-      if store.bVictimFound and not store.bToldDenizensAboutVictim then
-        next_store.bToldDenizensAboutVictim = true
-        Script.DialogBox("ui/dialog/Lvl07/Lvl_07_Intruders_Found_Victim_Denizens.json")
-      end 
-    else
-      Script.DialogBox("ui/dialog/Lvl07/pass_to_intruders.json")
-      if not store.bDoneIntruderIntro then
-        next_store.bDoneIntruderIntro = true
-        Script.DialogBox("ui/dialog/Lvl07/Lvl_07_Opening_Intruders.json")
-      end
+    if store.bVictimFound and not store.bToldDenizensAboutVictim then
+      next_store.bToldDenizensAboutVictim = true
+      Script.DialogBox("ui/dialog/Lvl07/Lvl_07_Intruders_Found_Victim_Denizens.json")
+    end 
+  else
+    Script.DialogBox("ui/dialog/Lvl07/pass_to_intruders.json")
+    if not store.bDoneIntruderIntro then
+      next_store.bDoneIntruderIntro = true
+      Script.DialogBox("ui/dialog/Lvl07/Lvl_07_Opening_Intruders.json")
     end
+  end
 
+  if humans then
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
     execs = store.execs
@@ -340,11 +344,11 @@ function RoundEnd(intruders, round)
         end 
       end
     end
-    for key, value in pairs(next_store) do
-      store[key] = value
-    end
-    store.execs = {}
   end
+  for key, value in pairs(next_store) do
+    store[key] = value
+  end
+  store.execs = {}
 
   store.execs = {}
   SwapDenizens(intruders)

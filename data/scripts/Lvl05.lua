@@ -360,7 +360,9 @@ function RoundEnd(intruders, round)
 
   bSkipOtherChecks = false  --Resets this every round
 
-  if store.side == "Humans" then
+  -- Against the computer there is no one to pass to and nothing to replay.
+  local humans = store.side == "Humans"
+  if humans then
     Script.ShowMainBar(false)
     Script.SetLosMode("intruders", "blind")
     Script.SetLosMode("denizens", "blind")
@@ -369,44 +371,46 @@ function RoundEnd(intruders, round)
     else
       Script.SetVisibility("intruders")
     end
+  end
 
-    next_store = {}
-    if intruders then
-      Script.DialogBox("ui/dialog/Lvl05/pass_to_denizens.json")
-      if store.nTurnsRemaining == 0 and store.bSummoning then
-        Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Victory_Denizens.json")
-        Script.EndGame()
-      end
-      if store.bMasterAttacked then
-        next_store.bMasterAttacked = false --keep us from showing this more than once.
-        Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Master_Attacked_Denizens.json")
-      end
+  next_store = {}
+  if intruders then
+    Script.DialogBox("ui/dialog/Lvl05/pass_to_denizens.json")
+    if store.nTurnsRemaining == 0 and store.bSummoning then
+      Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Victory_Denizens.json")
+      Script.EndGame()
+    end
+    if store.bMasterAttacked then
+      next_store.bMasterAttacked = false --keep us from showing this more than once.
+      Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Master_Attacked_Denizens.json")
+    end
+    if store.bSummoning then
+      Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Turns_Remaining_Denizens.json", {turns=store.nTurnsRemaining})
+    end
+  else
+    if not bIntruderIntroDone then
+      bIntruderIntroDone = true
+      Script.DialogBox("ui/dialog/Lvl05/pass_to_intruders.json")
+      Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Opening_Intruders.json")
+      bSkipOtherChecks = true
+    end
+
+    if not bSkipOtherChecks then  --if we haven't showed any of the other start messages, use the generic pass.
+      Script.DialogBox("ui/dialog/Lvl05/pass_to_intruders.json")
+      
       if store.bSummoning then
-        Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Turns_Remaining_Denizens.json", {turns=store.nTurnsRemaining})
-      end
-    else
-      if not bIntruderIntroDone then
-        bIntruderIntroDone = true
-        Script.DialogBox("ui/dialog/Lvl05/pass_to_intruders.json")
-        Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Opening_Intruders.json")
-        bSkipOtherChecks = true
-      end
-
-      if not bSkipOtherChecks then  --if we haven't showed any of the other start messages, use the generic pass.
-        Script.DialogBox("ui/dialog/Lvl05/pass_to_intruders.json")
-        
-        if store.bSummoning then
-          --reduce the turns remaining and tell the intruders about it.
-          next_store.nTurnsRemaining = store.nTurnsRemaining - 1
-          if store.nTurnsRemaining == 0 then
-            Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Last_Turn_Intruders.json")
-          else
-            Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Turns_Remaining_Intruders.json", {turns=store.nTurnsRemaining})
-          end
+        --reduce the turns remaining and tell the intruders about it.
+        next_store.nTurnsRemaining = store.nTurnsRemaining - 1
+        if store.nTurnsRemaining == 0 then
+          Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Last_Turn_Intruders.json")
+        else
+          Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Turns_Remaining_Intruders.json", {turns=store.nTurnsRemaining})
         end
       end
     end
+  end
 
+  if humans then
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
     execs = store.execs
@@ -448,13 +452,13 @@ function RoundEnd(intruders, round)
         end 
       end
     end
-    for key, value in pairs(next_store) do
-      store[key] = value
-    end
-    store.execs = {}
-    if not intruders then 
-      ZeroDenizenAp()  --Always set all deni AP = 0 to protect the master.
-    end
+  end
+  for key, value in pairs(next_store) do
+    store[key] = value
+  end
+  store.execs = {}
+  if not intruders then 
+    ZeroDenizenAp()  --Always set all deni AP = 0 to protect the master.
   end
 end
 

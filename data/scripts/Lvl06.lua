@@ -210,7 +210,9 @@ function RoundEnd(intruders, round)
 
   bSkipOtherChecks = false  --Resets this every round
 
-  if store.side == "Humans" then
+  -- Against the computer there is no one to pass to and nothing to replay.
+  local humans = store.side == "Humans"
+  if humans then
     Script.ShowMainBar(false)
     Script.SetLosMode("intruders", "blind")
     Script.SetLosMode("denizens", "blind")
@@ -219,40 +221,42 @@ function RoundEnd(intruders, round)
     else
       Script.SetVisibility("intruders")
     end
+  end
 
-    next_store = {}
-    if intruders then
-      Script.DialogBox("ui/dialog/Lvl06/pass_to_denizens.json")
-      if store.bChoiceMode then
+  next_store = {}
+  if intruders then
+    Script.DialogBox("ui/dialog/Lvl06/pass_to_denizens.json")
+    if store.bChoiceMode then
 
-      else             
-
-      end
-
-    else
-      if not bIntruderIntroDone then
-        bIntruderIntroDone = true
-        Script.DialogBox("ui/dialog/Lvl06/pass_to_intruders.json")
-        Script.DialogBox("ui/dialog/Lvl06/Lvl_06_Opening_Intruders.json")
-        bSkipOtherChecks = true
-      end
-
-      if not bSkipOtherChecks then  --if we haven't showed any of the other start messages, use the generic pass.
-        Script.DialogBox("ui/dialog/Lvl06/pass_to_intruders.json")
-      end
-
-
-      if store.bChoiceMode then
-
-      else
-        if not store.bDeniSetupDone then
-          next_store.bDeniSetupDone = true
-          RespawnDeadPeople(false)
-        end 
-      end
+    else             
 
     end
 
+  else
+    if not bIntruderIntroDone then
+      bIntruderIntroDone = true
+      Script.DialogBox("ui/dialog/Lvl06/pass_to_intruders.json")
+      Script.DialogBox("ui/dialog/Lvl06/Lvl_06_Opening_Intruders.json")
+      bSkipOtherChecks = true
+    end
+
+    if not bSkipOtherChecks then  --if we haven't showed any of the other start messages, use the generic pass.
+      Script.DialogBox("ui/dialog/Lvl06/pass_to_intruders.json")
+    end
+
+
+    if store.bChoiceMode then
+
+    else
+      if not store.bDeniSetupDone then
+        next_store.bDeniSetupDone = true
+        RespawnDeadPeople(false)
+      end 
+    end
+
+  end
+
+  if humans then
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
     execs = store.execs
@@ -298,11 +302,11 @@ function RoundEnd(intruders, round)
         end 
       end
     end
-    for key, value in pairs(next_store) do
-      store[key] = value
-    end
-    store.execs = {}
   end
+  for key, value in pairs(next_store) do
+    store[key] = value
+  end
+  store.execs = {}
 end
 
 function EndChoicePhase()

@@ -192,7 +192,9 @@ function RoundEnd(intruders, round)
 
   bSkipOtherChecks = false  --Resets this every round
 
-  if store.side == "Humans" then
+  -- Against the computer there is no one to pass to and nothing to replay.
+  local humans = store.side == "Humans"
+  if humans then
     Script.ShowMainBar(false)
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
@@ -201,27 +203,29 @@ function RoundEnd(intruders, round)
     else
       Script.SetVisibility("intruders")
     end
+  end
 
-    next_store = {}
-    if intruders then
-      Script.DialogBox("ui/dialog/Lvl09/pass_to_denizens.json")
-    else
-      if not bIntruderIntroDone then
-        bIntruderIntroDone = true
-        Script.DialogBox("ui/dialog/Lvl09/pass_to_intruders.json")
-        Script.DialogBox("ui/dialog/Lvl09/Lvl_09_Opening_Intruders.json")
-        bSkipOtherChecks = true
-      end
-
-      if not bSkipOtherChecks then  --if we haven't showed any of the other start messages, use the generic pass.
-        Script.DialogBox("ui/dialog/Lvl09/pass_to_intruders.json")
-      end          
+  next_store = {}
+  if intruders then
+    Script.DialogBox("ui/dialog/Lvl09/pass_to_denizens.json")
+  else
+    if not bIntruderIntroDone then
+      bIntruderIntroDone = true
+      Script.DialogBox("ui/dialog/Lvl09/pass_to_intruders.json")
+      Script.DialogBox("ui/dialog/Lvl09/Lvl_09_Opening_Intruders.json")
+      bSkipOtherChecks = true
     end
 
-    if intruders then
-      store.TurnsRemaining = store.TurnsRemaining - 1
-    end
+    if not bSkipOtherChecks then  --if we haven't showed any of the other start messages, use the generic pass.
+      Script.DialogBox("ui/dialog/Lvl09/pass_to_intruders.json")
+    end          
+  end
 
+  if intruders then
+    store.TurnsRemaining = store.TurnsRemaining - 1
+  end
+
+  if humans then
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
     execs = store.execs
@@ -271,11 +275,11 @@ function RoundEnd(intruders, round)
         end 
       end
     end
-    for key, value in pairs(next_store) do
-      store[key] = value
-    end
-    store.execs = {}
   end
+  for key, value in pairs(next_store) do
+    store[key] = value
+  end
+  store.execs = {}
 end
 
 function DeviceEnt()

@@ -187,7 +187,9 @@ function RoundEnd(intruders, round)
 
   bSkipOtherChecks = false  --Resets this every round
 
-  if store.side == "Humans" then
+  -- Against the computer there is no one to pass to and nothing to replay.
+  local humans = store.side == "Humans"
+  if humans then
     Script.ShowMainBar(false)
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
@@ -196,49 +198,51 @@ function RoundEnd(intruders, round)
     else
       Script.SetVisibility("intruders")
     end
+  end
 
-    next_store = {}
-    next_store.occupiedPoints = store.occupiedPoints
-    next_store.OpGoal = store.OpGoal
-    next_store.OpCurrent = store.OpCurrent
-    if intruders then
-      Script.DialogBox("ui/dialog/Lvl10/pass_to_denizens.json")
-      Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Score_Denizens.json", {points=store.occupiedPoints, countdown=(store.OpGoal - store.OpCurrent)})
-    else
-      if not bIntruderIntroDone then
-        bIntruderIntroDone = true
-        Script.DialogBox("ui/dialog/Lvl10/pass_to_intruders.json")
-        Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Opening_Intruders.json")
-        bSkipOtherChecks = true
-      end
-
-      if not bSkipOtherChecks then  --if we haven't showed any of the other start messages, use the generic pass.
-        Script.DialogBox("ui/dialog/Lvl10/pass_to_intruders.json")
-      end          
+  next_store = {}
+  next_store.occupiedPoints = store.occupiedPoints
+  next_store.OpGoal = store.OpGoal
+  next_store.OpCurrent = store.OpCurrent
+  if intruders then
+    Script.DialogBox("ui/dialog/Lvl10/pass_to_denizens.json")
+    Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Score_Denizens.json", {points=store.occupiedPoints, countdown=(store.OpGoal - store.OpCurrent)})
+  else
+    if not store.bIntruderIntroDone then
+      store.bIntruderIntroDone = true
+      Script.DialogBox("ui/dialog/Lvl10/pass_to_intruders.json")
+      Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Opening_Intruders.json")
+      bSkipOtherChecks = true
     end
 
-    if not intruders then
-      --at start of intruder turn, push the score by the number of occupied op points.
-      next_store.occupiedPoints = 0
-      for i = 1, 3, 1 do
-        for _, ent in pairs(Script.GetAllEnts()) do
-          if ent.Side.Intruder then
-            if GetDistanceBetweenPoints(store.OpPoints[i], ent.Pos) <= 3 then
-              next_store.occupiedPoints = next_store.occupiedPoints + 1
-              break
-            end
+    if not bSkipOtherChecks then  --if we haven't showed any of the other start messages, use the generic pass.
+      Script.DialogBox("ui/dialog/Lvl10/pass_to_intruders.json")
+    end          
+  end
+
+  if not intruders then
+    --at start of intruder turn, push the score by the number of occupied op points.
+    next_store.occupiedPoints = 0
+    for i = 1, 3, 1 do
+      for _, ent in pairs(Script.GetAllEnts()) do
+        if ent.Side.Intruder then
+          if GetDistanceBetweenPoints(store.OpPoints[i], ent.Pos) <= 3 then
+            next_store.occupiedPoints = next_store.occupiedPoints + 1
+            break
           end
         end
       end
-      next_store.OpCurrent = next_store.OpCurrent + next_store.occupiedPoints
-      if next_store.OpCurrent >= next_store.OpGoal then
-        Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Victory_Intruders.json")
-        Script.EndGame()
-      else 
-        Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Score_Intruders.json", {points=next_store.occupiedPoints, countdown=(next_store.OpGoal - next_store.OpCurrent)})
-      end
     end
+    next_store.OpCurrent = next_store.OpCurrent + next_store.occupiedPoints
+    if next_store.OpCurrent >= next_store.OpGoal then
+      Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Victory_Intruders.json")
+      Script.EndGame()
+    else 
+      Script.DialogBox("ui/dialog/Lvl10/Lvl_10_Score_Intruders.json", {points=next_store.occupiedPoints, countdown=(next_store.OpGoal - next_store.OpCurrent)})
+    end
+  end
 
+  if humans then
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
     execs = store.execs
@@ -288,11 +292,11 @@ function RoundEnd(intruders, round)
         end 
       end
     end
-    for key, value in pairs(next_store) do
-      store[key] = value
-    end
-    store.execs = {}
   end
+  for key, value in pairs(next_store) do
+    store[key] = value
+  end
+  store.execs = {}
 end
 
 function DeviceEnt()

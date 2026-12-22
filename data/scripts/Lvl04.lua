@@ -229,21 +229,26 @@ function OnMove(ent, path)
   return table.getn(path)
 end
 
-function BeaconCanSeeEnt(ent)
-  return BeaconCanSeePoint(ent.Pos)
+function BeaconCanSeeEnt(ent, lit)
+  return BeaconCanSeePoint(ent.Pos, lit)
 end
 
-function BeaconCanSeePoint(pos)
+-- Cells any beacon can see, built once per check; scanning every beacon's los
+-- for every denizen ran past the Lua execution limit.
+function LitCells()
+  local lit = {}
   for _, beaconEnt in pairs(Script.GetAllEnts()) do
     if beaconEnt.Name == "Beacon" then
-      for _, pointsBeaconCanSee in pairs(Script.GetLos(beaconEnt)) do
-        if (pos.X == pointsBeaconCanSee.X) and (pos.Y == pointsBeaconCanSee.Y) then
-          return true
-        end 
+      for _, p in pairs(Script.GetLos(beaconEnt)) do
+        lit[p.X .. "," .. p.Y] = true
       end
     end
-  end 
-  return false
+  end
+  return lit
+end
+
+function BeaconCanSeePoint(pos, lit)
+  return (lit or LitCells())[pos.X .. "," .. pos.Y] == true
 end
 
 function checkExec(exec, is_playback)
@@ -375,10 +380,11 @@ function SetActivatedRooms()
 end 
 
 function IlluminateDenizens()
+  local lit = LitCells()
   for _, deniEnt in pairs(Script.GetAllEnts()) do
     if deniEnt.Side.Denizen  then
       --is this denizen entity within range of any beacons
-      if BeaconCanSeeEnt(deniEnt) then
+      if BeaconCanSeeEnt(deniEnt, lit) then
         --this deni is illuminated
         StoreCondition("Illuminated", deniEnt, true)
         doCondition(condition_exec)
@@ -520,23 +526,17 @@ function RoundEnd(intruders, round)
       Script.SetVisibility("intruders")
     end
 
-    if intruders then
-      Script.DialogBox("ui/dialog/Lvl03/pass_to_denizens.json")
-    else
-      Script.DialogBox("ui/dialog/Lvl03/pass_to_intruders.json")
-    end
-
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
     DoPlayback(store.game, store.execs, intruders)
-
-    if intruders then
-      denizensOnRound()
-    else
-      intrudersOnRound()
-    end    
-    store.execs = {}
   end
+
+  if intruders then
+    denizensOnRound()
+  else
+    intrudersOnRound()
+  end
+  store.execs = {}
 end
 
 function StoreSpawn(name, spawnPos)

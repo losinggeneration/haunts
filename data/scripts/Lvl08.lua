@@ -218,7 +218,9 @@ function RoundEnd(intruders, round)
 
   bSkipOtherChecks = false  --Resets this every round
 
-  if store.side == "Humans" then
+  -- Against the computer there is no one to pass to and nothing to replay.
+  local humans = store.side == "Humans"
+  if humans then
     Script.ShowMainBar(false)
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
@@ -227,37 +229,39 @@ function RoundEnd(intruders, round)
     else
       Script.SetVisibility("intruders")
     end
+  end
 
-    next_store = {}
-    if intruders then
-      Script.DialogBox("ui/dialog/Lvl08/pass_to_denizens.json")
-    else
-      if not bIntruderIntroDone then
-        bIntruderIntroDone = true
-        Script.DialogBox("ui/dialog/Lvl08/pass_to_intruders.json")
-        Script.DialogBox("ui/dialog/Lvl08/Lvl_08_Opening_Intruders.json")
-        bSkipOtherChecks = true
-      end
-
-      if not bSkipOtherChecks then  --if we haven't showed any of the other start messages, use the generic pass.
-        Script.DialogBox("ui/dialog/Lvl08/pass_to_intruders.json")
-      end
-
-      if store.bReinforce then
-        Script.DialogBox("ui/dialog/Lvl08/Lvl_08_Choice_Reinforce_Intruders.json")
-        next_store.bReinforce = false
-      end
-      if store.bMaws then
-        Script.DialogBox("ui/dialog/Lvl08/Lvl_08_Choice_Maws_Intruders.json")
-        next_store.bMaws = false
-      end
-      if store.bTurrets then
-        Script.DialogBox("ui/dialog/Lvl08/Lvl_08_Choice_Turrets_Intruders.json")
-        next_store.bTurrets = false
-      end            
-
+  next_store = {}
+  if intruders then
+    Script.DialogBox("ui/dialog/Lvl08/pass_to_denizens.json")
+  else
+    if not bIntruderIntroDone then
+      bIntruderIntroDone = true
+      Script.DialogBox("ui/dialog/Lvl08/pass_to_intruders.json")
+      Script.DialogBox("ui/dialog/Lvl08/Lvl_08_Opening_Intruders.json")
+      bSkipOtherChecks = true
     end
 
+    if not bSkipOtherChecks then  --if we haven't showed any of the other start messages, use the generic pass.
+      Script.DialogBox("ui/dialog/Lvl08/pass_to_intruders.json")
+    end
+
+    if store.bReinforce then
+      Script.DialogBox("ui/dialog/Lvl08/Lvl_08_Choice_Reinforce_Intruders.json")
+      next_store.bReinforce = false
+    end
+    if store.bMaws then
+      Script.DialogBox("ui/dialog/Lvl08/Lvl_08_Choice_Maws_Intruders.json")
+      next_store.bMaws = false
+    end
+    if store.bTurrets then
+      Script.DialogBox("ui/dialog/Lvl08/Lvl_08_Choice_Turrets_Intruders.json")
+      next_store.bTurrets = false
+    end            
+
+  end
+
+  if humans then
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
     execs = store.execs
@@ -307,11 +311,11 @@ function RoundEnd(intruders, round)
         end 
       end
     end
-    for key, value in pairs(next_store) do
-      store[key] = value
-    end
-    store.execs = {}
   end
+  for key, value in pairs(next_store) do
+    store[key] = value
+  end
+  store.execs = {}
 end
 
 function MasterEnt()

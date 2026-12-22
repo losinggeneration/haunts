@@ -321,14 +321,14 @@ function RoundEnd(intruders, round)
     Script.SetLosMode("intruders", "entities")
     Script.SetLosMode("denizens", "entities")
     DoPlayback(store.game, store.execs, intruders)
-
-    if intruders then
-      denizensOnRound()
-    else
-      intrudersOnRound()
-    end    
-    store.execs = {}
   end
+
+  if intruders then
+    denizensOnRound()
+  else
+    intrudersOnRound()
+  end
+  store.execs = {}
 end
 
 function DoPlayback(state, execs, intruders)
