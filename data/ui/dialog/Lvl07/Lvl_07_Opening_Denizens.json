@@ -39,7 +39,7 @@
       [
         {
           "Next": "Start4",
-          "Text": "Attendance soared, as did Burton’s fame - for much of the early 1950s, The Tyree Wax Museum drew tourists from hundreds of miles. But now, in 1958, attendance has fallen and Burton knows he needs new exhibits: wax figures that capture the true essence of horror in every detail.",
+          "Text": "Attendance soared, as did Burton's fame - for much of the early 1950s, The Tyree Wax Museum drew tourists from hundreds of miles. But now, in 1958, attendance has fallen and Burton knows he needs new exhibits: wax figures that capture the true essence of horror in every detail.",
           "Image":
           {
             "Path": "ui/dialog/Lvl07/psychopath.png"
@@ -99,7 +99,7 @@
       [
         {
           "Next": "Start8",
-          "Text": "Burton’s mimics look like wax figures to the intruders, and cannot be harmed or attacked while in disguise. But attacking the intruders breaks the wax, leaving the mimics vulnerable.",
+          "Text": "Burton's mimics look like wax figures to the intruders, and cannot be harmed or attacked while in disguise. But attacking the intruders breaks the wax, leaving the mimics vulnerable.",
           "Image":
           {
             "Path": "ui/dialog/Lvl07/collector.png"

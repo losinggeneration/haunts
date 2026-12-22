@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"unicode"
 
 	"github.com/aarzilli/golua/lua"
 )
@@ -119,6 +120,10 @@ func TestDataJsonParses(t *testing.T) {
 		var v any
 		if err := json.Unmarshal(data, &v); err != nil {
 			t.Errorf("%s: %v", file, err)
+		}
+		// The font only has glyphs for ASCII (see gui.MakeDictionary).
+		if i := strings.IndexFunc(string(data), func(r rune) bool { return r > unicode.MaxASCII }); i >= 0 {
+			t.Errorf("%s: non-ASCII text at byte %d won't render", file, i)
 		}
 	}
 }

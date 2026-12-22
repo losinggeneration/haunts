@@ -24,7 +24,7 @@
       [
         {
           "Next": "Start3",
-          "Text": "The only thing that set this waxwork aside from all the other side shows, was that the horrors on display in wax form were all terrifying events from the house’s own sordid and bloody past.",
+          "Text": "The only thing that set this waxwork aside from all the other side shows, was that the horrors on display in wax form were all terrifying events from the house's own sordid and bloody past.",
           "Image":
           {
             "Path": "ui/dialog/Lvl07/1952c.png"
@@ -39,7 +39,7 @@
       [
         {
           "Next": "Start4",
-          "Text": "Brett Bozeman, a struggling artist desperate for work, took a job apprenticing to Burton. The work was good, despite The Maestro’s eccentricities, until attendance at the museum began to drop.",
+          "Text": "Brett Bozeman, a struggling artist desperate for work, took a job apprenticing to Burton. The work was good, despite The Maestro's eccentricities, until attendance at the museum began to drop.",
           "Image":
           {
             "Path": "ui/dialog/Lvl07/collector.png"
@@ -54,7 +54,7 @@
       [
         {
           "Next": "Start5",
-          "Text": "The Maestro became more and more obsessed with the house’s history, and drew in new employees that shared his obsession, even if they didn’t have a talent for sculpture.",
+          "Text": "The Maestro became more and more obsessed with the house's history, and drew in new employees that shared his obsession, even if they didn't have a talent for sculpture.",
           "Image":
           {
             "Path": "ui/dialog/Lvl07/psychopath.png"
@@ -69,7 +69,7 @@
       [
         {
           "Next": "Start6",
-          "Text": "Bozeman, curious as to how such obvious sycophants were managing to produce such life-like wax figures, stumbled upon The Maestro’s secret: the wax itself is the product of dark magic and ritual sacrifice.",
+          "Text": "Bozeman, curious as to how such obvious sycophants were managing to produce such life-like wax figures, stumbled upon The Maestro's secret: the wax itself is the product of dark magic and ritual sacrifice.",
           "Image":
           {
             "Path": "ui/dialog/Lvl07/wax_cultist.png"
