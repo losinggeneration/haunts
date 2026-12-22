@@ -3,11 +3,11 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "The kid blowed up our turrets.",
-          "Image":{
-            "Path": "ui/dialog/Lvl08/intruders2.png"
+          "Text": "The boy clapped his hands, and every one of Pulver's pylons cracked through at once. Pulver has not stopped swearing.",
+          "Image": {
+            "Path": "ui/dialog/stills/sigil_dialog.png"
           }
         }
       ]

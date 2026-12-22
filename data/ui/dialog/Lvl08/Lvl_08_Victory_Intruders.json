@@ -1,18 +1,50 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "Intruders FTW.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl08/intruders2.png"
-          }   
+          "Next": "Start2",
+          "Text": "I took him up in my arms, and he was only a boy -- light, and warm, and frightened. Behind us the house gave a great groan, as of timbers giving way, and the staff dropped where they stood, like puppets whose strings are cut.",
+          "Image": {
+            "Path": "ui/dialog/Lvl08/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "We carried him out into the rain. By the gate he was asleep, and by morning he remembered nothing of the house at all. A dentist and his wife in Ohio adopted him the next spring. I am told he is a very ordinary child.",
+          "Image": {
+            "Path": "ui/dialog/stills/detective_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "The Trustees closed the Home and boarded up the manse. Doc Pulver went back to his workshop with a notebook full of readings, and a look in his eye I did not like. He had heard the house breathing, he said. He could build a thing to stop it.",
+          "Image": {
+            "Path": "ui/dialog/stills/hunter_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
+        {
+          "Text": "The house stood empty for ten years. It was waiting, I think. It is very good at waiting.",
+          "Image": {
+            "Path": "ui/dialog/Lvl08/1912c.png"
+          }
         }
       ]
     }

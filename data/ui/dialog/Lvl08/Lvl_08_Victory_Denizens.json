@@ -1,18 +1,38 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "The denizens did it n stuff.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl08/denizens.png"
-          }   
+          "Next": "Start2",
+          "Text": "By midnight it was over. The house closed about the strangers as a hand closes about a moth, and they fought very bravely, as I have told the boy. He was much taken with the policewoman, and asked whether she might stay. I could not refuse him. I never can.",
+          "Image": {
+            "Path": "ui/dialog/Lvl08/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "And so she stays, with the conjurer and the man in goggles. They are quite changed. They no longer sleep, nor eat, nor go home. The nurses have shown them their duties, and they attend the boy with the most touching devotion.",
+          "Image": {
+            "Path": "ui/dialog/stills/cult_leader_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Text": "The Trustees are very pleased with us. Not one child has ever left the Tyree Home unhappy. Not one child has ever left the Tyree Home at all.",
+          "Image": {
+            "Path": "ui/dialog/stills/creepy_child_dialog.png"
+          }
         }
       ]
     }

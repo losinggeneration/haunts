@@ -3,11 +3,11 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "The kid spawned maws.",
-          "Image":{
-            "Path": "ui/dialog/Lvl08/intruders2.png"
+          "Text": "The boy laughed, and the floorboards laughed with him. Here and there the floor has opened into a whirling mouth. Keep well back from them.",
+          "Image": {
+            "Path": "ui/dialog/stills/maw_dialog.png"
           }
         }
       ]

@@ -1,12 +1,60 @@
 {
-  "Size": "medium",
+  "Size": "large",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
         {
-          "Text": "Opening Intruders.",
-          "Image":{
+          "Next": "Start2",
+          "Text": "The Tyree Home for Foundlings, the ninth of October, 1963. I am Sergeant Ruth Calloway of the county police, and I set this down so that the Captain, who will not believe it, may at least have it in writing.",
+          "Image": {
+            "Path": "ui/dialog/Lvl08/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "In two years not one child has been adopted from the Tyree Home, nor has one of its staff been seen in town. The Trustees call it devotion. I called it a case, and when the Captain would not, I came on my own time, and brought help.",
+          "Image": {
+            "Path": "ui/dialog/stills/detective_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "Professor Anselm Varga, who lectures upon the occult to anyone who will buy his dinner, assures me the house has taken a child for its heart. Where the boy goes, the house follows; whatever he wishes, it grants. He seems delighted.",
+          "Image": {
+            "Path": "ui/dialog/stills/occultist_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start5",
+          "Text": "Doc Pulver brought his instruments, and a crate of copper pylons he swears will hold off anything without a pulse. His needles have not been still since we crossed the threshold. He says the house is awake. He says it is playing.",
+          "Image": {
+            "Path": "ui/dialog/stills/hunter_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start5": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "We must reach the boy, within two paces, while none of his keepers stand within five. Set Pulver's pylons to cover us, and do not crowd together, for the floor opens where we gather. Each toy he reaches makes the house stronger; after the third it is too late.",
+          "Image": {
             "Path": "ui/dialog/Lvl08/intruders2.png"
           }
         }

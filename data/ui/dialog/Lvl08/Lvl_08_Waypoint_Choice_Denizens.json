@@ -1,44 +1,43 @@
 {
-  "Size": "medium",
+  "Size": "large",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsNoImage",
-      "Sections":[
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Choice1",
-          "Text": "Kid is flipping out."
+          "Text": "The boy has found his toy, and the house is listening. What shall he wish for?",
+          "Image": {
+            "Path": "ui/dialog/stills/creepy_child_dialog.png"
+          }
         }
       ]
     },
     "Choice1": {
       "Format": "ThreeOptions",
-      "Sections":[
+      "Sections": [
         {
-          "Id":   "Reinforce",
-          "Text": "Reinforce.",
-          "Image":{
-            "Path": "ui/dialog/Lvl08/denizens.png"
+          "Id": "Reinforce",
+          "Text": "More nurses",
+          "Image": {
+            "Path": "ui/dialog/stills/robed_dialog.png"
           }
         },
         {
-          "Id":   "Maws",
-          "Text": "Maws.",
-          "Image":{
-            "Path": "ui/dialog/Lvl08/denizens.png"
+          "Id": "Maws",
+          "Text": "Open the floor",
+          "Image": {
+            "Path": "ui/dialog/stills/maw_dialog.png"
           }
-        },        
+        },
         {
-          "Id":   "Turrets",
-          "Text": "Turrets.",
-          "Image":{
-            "Path": "ui/dialog/Lvl08/denizens.png"
+          "Id": "Turrets",
+          "Text": "Break the pylons",
+          "Image": {
+            "Path": "ui/dialog/stills/sigil_dialog.png"
           }
         }
       ]
     }
   }
 }
-
-	
-	
-	

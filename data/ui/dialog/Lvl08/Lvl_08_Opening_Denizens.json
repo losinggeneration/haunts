@@ -1,16 +1,60 @@
 {
-  "Size": "medium",
-  "Pages": 
-  {
-    "Start": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+  "Size": "large",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
         {
-          "Text": "Opening Denizens.",
-          "Image":
-          {
+          "Next": "Start2",
+          "Text": "The Tyree Home for Foundlings, the ninth of October, 1963. The Trustees, having sold off the waxworks, resolved that the old manse should at last do some good in the world. They filled it with children. The house was grateful.",
+          "Image": {
+            "Path": "ui/dialog/Lvl08/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "Among the first was a boy left upon our step in a basket, with no name pinned to him. We call him nothing. The house calls him something, I believe, for when he laughs the doors laugh with him, and when he weeps the walls weep.",
+          "Image": {
+            "Path": "ui/dialog/stills/creepy_child_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "I am Superintendent here, and his foster father, and I say without vanity that no child was ever better kept. The nurses and tutors attend him day and night. They no longer sleep, nor eat, nor go home. They do not seem to mind.",
+          "Image": {
+            "Path": "ui/dialog/stills/cult_leader_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start5",
+          "Text": "He wanders the halls from one plaything to the next, and wherever he stops to play, the house grants him a wish. Tonight strangers have come to take him from us -- a policewoman, a conjurer, and a man in goggles. They shall not have him.",
+          "Image": {
+            "Path": "ui/dialog/stills/creepy_child_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start5": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Text": "Keep his servitors within five paces of him: should a stranger come within two while none of you stand near, they will carry him off. Each time he reaches his toy, choose his wish. Slay the strangers, or let him reach his toy three times, and he is ours.",
+          "Image": {
             "Path": "ui/dialog/Lvl08/denizens.png"
           }
         }

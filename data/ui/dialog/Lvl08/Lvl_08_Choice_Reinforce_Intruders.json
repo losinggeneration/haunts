@@ -3,11 +3,11 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "The kid reinforced.",
-          "Image":{
-            "Path": "ui/dialog/Lvl08/intruders2.png"
+          "Text": "Doors opened all down the hall, and more of the staff filed out in their white uniforms -- smiling, and quite silent.",
+          "Image": {
+            "Path": "ui/dialog/stills/robed_dialog.png"
           }
         }
       ]
