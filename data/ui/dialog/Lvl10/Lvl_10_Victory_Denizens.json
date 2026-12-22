@@ -1,18 +1,50 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "The denizens did it n stuff.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl10/denizens.png"
-          }   
+          "Next": "Start2",
+          "Text": "Dawn came grey and late, as it always does here. By then their candles were out and their chalk scuffed away, and my halls were quiet once more. They were very brave. They are always very brave.",
+          "Image": {
+            "Path": "ui/dialog/Lvl10/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "The lieutenant walks my upper landing now, with all the others who came to close me. The collector keeps his flintlocks in the gallery; he has his souvenir after all. Quill still mutters his rite in the cellar. No one listens.",
+          "Image": {
+            "Path": "ui/dialog/stills/shade_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "Penny Tyree did not run. She sat down upon my stair and wept, and then she stopped weeping, and went up to the room that was always hers. The last of the Tyrees has come home. I am so very glad to have her.",
+          "Image": {
+            "Path": "ui/dialog/stills/teen_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
+        {
+          "Text": "Come and visit. The door is open. It is always open.",
+          "Image": {
+            "Path": "ui/dialog/Lvl10/1912c.png"
+          }
         }
       ]
     }

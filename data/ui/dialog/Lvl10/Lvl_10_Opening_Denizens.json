@@ -1,16 +1,60 @@
 {
-  "Size": "medium",
-  "Pages": 
-  {
-    "Start": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+  "Size": "large",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
         {
-          "Text": "Opening Denizens.",
-          "Image":
-          {
+          "Next": "Start2",
+          "Text": "Walpurgis Night, the thirtieth of April, 1985. Ninety years ago tonight my master laid my last stone, and I opened my eyes. I have been many things since -- sanitorium, museum, laboratory, home for foundlings -- and I have been patient through them all.",
+          "Image": {
+            "Path": "ui/dialog/Lvl10/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "They have tried to cleanse me before: with prayers, with pylons, with that ridiculous Engine. Each time I slept a little, and woke a little stronger. Tonight I am wide awake, and I have called my master home.",
+          "Image": {
+            "Path": "ui/dialog/stills/shade_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "Cornelius Bosch walks my halls again, as hale as on the night he built me; or, if you would rather, the clay son he left unfinished in my cellars has risen in his stead. Choose which of them shall keep me tonight.",
+          "Image": {
+            "Path": "ui/dialog/stills/bosch_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start5",
+          "Text": "And now a little company has come with chalk and candles to put me to sleep for good. They mean to consecrate three seals within my walls, and to hold them until their rite is done. Should they finish it, I die.",
+          "Image": {
+            "Path": "ui/dialog/stills/golem_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start5": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Text": "An intruder within three paces of a seal when your turn ends holds it, and each seal held is a charge. Kill them all, or keep them from ten charges until dawn, 25 rounds hence. While Bosch lives his spirits return to him; the Golem's servants do not.",
+          "Image": {
             "Path": "ui/dialog/Lvl10/denizens.png"
           }
         }

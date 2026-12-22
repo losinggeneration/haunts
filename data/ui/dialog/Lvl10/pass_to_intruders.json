@@ -3,11 +3,11 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
           "Text": "It is the Intruders' turn.",
-          "Image":{
-            "Path": "ui/dialog/Lvl09/intruders2.png"
+          "Image": {
+            "Path": "ui/dialog/Lvl10/intruders2.png"
           }
         }
       ]

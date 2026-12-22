@@ -3,10 +3,10 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "The intruders activated {points} this turn.  They will win if they get {countdown} more charges.",
-          "Image":{
+          "Text": "We held {points} of the seals. {countdown} more charges will finish the rite, and dawn is {dawn} rounds away. Quill will not say what happens if we are still here when it comes.",
+          "Image": {
             "Path": "ui/dialog/Lvl10/intruders2.png"
           }
         }

@@ -3,10 +3,10 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "The intruders activated {points} last turn.  They will win if they get {countdown} more charges.",
-          "Image":{
+          "Text": "Last turn the intruders held {points} of my seals. {countdown} more charges and I am undone -- but dawn is only {dawn} rounds away.",
+          "Image": {
             "Path": "ui/dialog/Lvl10/denizens.png"
           }
         }

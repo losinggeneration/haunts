@@ -1,18 +1,50 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "Intruders FTW.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl10/intruders2.png"
-          }   
+          "Next": "Start2",
+          "Text": "At the tenth charge Quill cried out the last word of his rite, and every door in the Manse slammed at once. Then came a sound I shall hear until I die -- a long, low sigh, as of some great beast lying down, very tired, to sleep.",
+          "Image": {
+            "Path": "ui/dialog/Lvl10/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "Whatever was left of its master crumbled, and the spirits went out like candles. We ran. Behind us a crack opened from the roof to the cellars, and the Manse fell in upon itself with a roar like the sea. Then there was only the rain.",
+          "Image": {
+            "Path": "ui/dialog/stills/occultist_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "Penny stood in the rain and watched until nothing was left but a heap of stone and a smell of old smoke. The dreams had stopped, she said. For the first time in her life she was alone in her own head.",
+          "Image": {
+            "Path": "ui/dialog/stills/teen_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "I closed all eleven files the next morning. Nothing grows on the hill where the Manse stood, and Wren keeps trying to buy it. Quill tells him not to. I have stopped dreaming of the house. Nearly.",
+          "Image": {
+            "Path": "ui/dialog/stills/detective_dialog.png"
+          }
         }
       ]
     }

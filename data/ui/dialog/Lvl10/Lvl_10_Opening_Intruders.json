@@ -1,12 +1,60 @@
 {
-  "Size": "medium",
+  "Size": "large",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
         {
-          "Text": "Opening Intruders.",
-          "Image":{
+          "Next": "Start2",
+          "Text": "The Manse, Walpurgis Night, 1985. I am Lieutenant Helen Marsh of the state police, and I have closed eleven files on this house -- disappearances, every one, and not a body among them. Tonight I mean to close the house.",
+          "Image": {
+            "Path": "ui/dialog/Lvl10/1912c.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "Ambrose Quill has studied the Manse for thirty years. The house was never haunted, he says: it is the haunting. Prayers and engines only put it to sleep. To kill it we must consecrate three seals within its walls, and hold them until the rite is done.",
+          "Image": {
+            "Path": "ui/dialog/stills/occultist_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "Silas Wren buys cursed things for a living, and is the only man in the county who could afford Quill's candles. He has brought a brace of flintlocks loaded with something he will not name. He means, I think, to take home a souvenir.",
+          "Image": {
+            "Path": "ui/dialog/stills/collector_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start5",
+          "Text": "And Penny Tyree, sixteen, the last of her family, who has dreamed of this house every night of her life. The house knows her name. Quill says that is why we need her. I do not like it, but she would have come alone.",
+          "Image": {
+            "Path": "ui/dialog/stills/teen_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start5": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "Hold a seal by standing within three paces of it when the Denizens' turn ends; each seal held is a charge. Ten charges complete the rite. Finish it before dawn, 25 rounds hence, or kill every Denizen. Kill Bosch, and his spirits stop returning.",
+          "Image": {
             "Path": "ui/dialog/Lvl10/intruders2.png"
           }
         }

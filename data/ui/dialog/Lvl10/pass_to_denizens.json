@@ -3,11 +3,11 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Sections": [
         {
           "Text": "It is the Denizens' turn.",
-          "Image":{
-            "Path": "ui/dialog/Lvl09/denizens.png"
+          "Image": {
+            "Path": "ui/dialog/Lvl10/denizens.png"
           }
         }
       ]
