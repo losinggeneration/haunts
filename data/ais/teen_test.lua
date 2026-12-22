@@ -26,7 +26,7 @@ function Think()
 	if target == nil then
 		return
 	end
-	if Utils.RangedDistBetweenEntities (Me, target) <2 then
+	if (Utils.RangedDistBetweenEntities(Me, target) or 1000) < 2 then
 		MoveWithinRangeAndAttack(1, "Kick", target)
 	else
 		MoveWithinRangeAndAttack (2, "Pistol", target)

@@ -76,7 +76,7 @@ function HeadTowards(target)
   end
   print("SCRIPT: HEadingTowards 3")
   path = Utils.RoomPath(current, target_room)
-  if table.getn(path) == 0 then
+  if not path or table.getn(path) == 0 then
     return false  -- No room path to the unexplored room - shouldn't happen
   end
   print("SCRIPT: HEadingTowards 4")

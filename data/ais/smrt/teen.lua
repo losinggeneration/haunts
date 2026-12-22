@@ -25,7 +25,7 @@ function Think()
   end
 
   leader = GetLeader()
-  if Utils.RangedDistBetweenEntities(Me, leader) < 5 then
+  if (Utils.RangedDistBetweenEntities(Me, leader) or 1000) < 5 then
     while CrushEnemies() do
     print("TEEN: Crush")
     end

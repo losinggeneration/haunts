@@ -1,10 +1,17 @@
 function moveWithinRangeAndAttack (min_range, attack, target)
+	if not target then
+		return
+	end
 	-- some units share their ai with another one that has different attacks
-	if not Me.Actions[attack] then
+	if not Me.Actions[attack] or Me.Actions[attack].Type ~= "Basic Attack" then
+		attack = nil
 		for name, action in pairs(Me.Actions) do
 			if action.Type == "Basic Attack" then
 				attack = name
 			end
+		end
+		if not attack then
+			return
 		end
 	end
 	max_range = Me.Actions[attack].Range

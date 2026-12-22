@@ -21,7 +21,7 @@ end
 -- Last look for a nearby unexplored room and head in that direction
 function Think()
   leader = GetLeader()
-  if Utils.RangedDistBetweenEntities(Me, leader) < 5 then
+  if (Utils.RangedDistBetweenEntities(Me, leader) or 1000) < 5 then
     while CrushEnemies() do
     end
 

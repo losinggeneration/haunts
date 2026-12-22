@@ -12,7 +12,7 @@
 function Think()
 	intruders = Utils.NearestNEntities (10, "intruder")
 	for _, intruder in pairs (intruders) do
-		if Utils.RangedDistBetweenEntities (Me, intruder) <3 then
+		if (Utils.RangedDistBetweenEntities(Me, intruder) or 1000) < 3 then
 			moveWithinRangeAndAttack(3, "Crozier", intruder)
 		else
 		target = allyHasCondition(false, "Inspired")

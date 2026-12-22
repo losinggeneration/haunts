@@ -1,7 +1,7 @@
 function Think()
   while CrushIntruder(nil, nil, "Chill Touch", nil, nil) do
   end
-  target = NearestIntruder()
+  target = Utils.NearestNEntities(1, "intruder")[1]
   if target then
   	print("doingstuff")
     HeadTowards(target)

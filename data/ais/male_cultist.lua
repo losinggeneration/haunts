@@ -10,7 +10,7 @@
 function Think()
 	intruders = Utils.NearestNEntities (10, "intruder")
 	for _, intruder in pairs (intruders) do
-		if Utils.RangedDistBetweenEntities (Me, intruder) <2 then
+		if (Utils.RangedDistBetweenEntities(Me, intruder) or 1000) < 2 then
 			if intruder.Conditions ["Agony"] then
 				moveWithinRangeAndAttack(3, "Envenomed Dart", intruder)
 			else

@@ -15,7 +15,7 @@ function protectMaster(master, intruders)
 
     -- Check if the intruder is close enough to the master to hit it with
     -- a basic attack.
-    if Utils.RangedDistBetweenEntities(master, intruder) <= range then
+    if (Utils.RangedDistBetweenEntities(master, intruder) or 1000) <= range then
       -- We found an intruder that is too close to the master, so we will go
       -- after him.
       ps = Utils.AllPathablePoints(Me.Pos, intruder.Pos, 1, 1)
