@@ -90,6 +90,9 @@ type OnlineMenu struct {
 
 var net_id mrgnet.NetId
 
+// onlineLevels are the levels whose scripts can be played online.
+var onlineLevels = map[string]bool{"Lvl01.lua": true, "Lvl02.lua": true, "Lvl03.lua": true, "Lvl04.lua": true}
+
 func InsertOnlineMenu(ui gui.WidgetParent) error {
 	var sm OnlineMenu
 	datadir := base.GetDataDir()
@@ -143,6 +146,7 @@ func InsertOnlineMenu(ui gui.WidgetParent) error {
 			ui.RemoveChild(&sm)
 			err = InsertMapChooser(
 				ui,
+				onlineLevels,
 				func(name string) {
 					ui.AddChild(MakeGamePanel(name, nil, nil, resp.Game_key))
 				},

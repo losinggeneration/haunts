@@ -55,6 +55,7 @@ func InsertStartMenu(ui gui.WidgetParent) error {
 		ui.RemoveChild(&sm)
 		err := InsertMapChooser(
 			ui,
+			nil,
 			func(name string) {
 				ui.AddChild(MakeGamePanel(name, nil, nil, ""))
 			},

@@ -219,13 +219,18 @@ type Chooser struct {
 	finished bool
 }
 
-func InsertMapChooser(ui gui.WidgetParent, chosen func(string), resert func(ui gui.WidgetParent) error) error {
+// InsertMapChooser offers the levels whose script is in only, or every level
+// if only is nil.
+func InsertMapChooser(ui gui.WidgetParent, only map[string]bool, chosen func(string), resert func(ui gui.WidgetParent) error) error {
 	var bops []OptionBasic
 	datadir := base.GetDataDir()
 	err := base.LoadAndProcessObject(filepath.Join(datadir, "ui", "start", "versus", "map_select.json"), "json", &bops)
 	if err != nil {
 		base.Error().Printf("Unable to insert MapChooser: %v", err)
 		return err
+	}
+	if only != nil {
+		algorithm.Choose(&bops, func(ob OptionBasic) bool { return only[ob.Id] })
 	}
 	var opts []Option
 	algorithm.Map(bops, &opts, func(ob OptionBasic) Option { return &ob })
