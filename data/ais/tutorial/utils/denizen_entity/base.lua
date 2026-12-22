@@ -69,6 +69,9 @@ function CrushIntruder(debuf, cond, melee, ranged, aoe)
     end
   end
   target = lowest_ent
+  if not target then
+    return false
+  end
   dist = Utils.RangedDistBetweenEntities(Me, target)
   if not dist then
     return false

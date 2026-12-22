@@ -8,7 +8,7 @@ function GetTarget()
   print("targetting1")
   print("targetting2")
   enemies = Utils.NearestNEntities(3, "intruder")
-  if not enemies then
+  if table.getn(enemies) == 0 then
     enemies = Cheat.GetEntsByName("Device")
   end
   print("targetting4")
@@ -54,6 +54,9 @@ function CrushIntruder(debuf, cond, melee, ranged, aoe)
   if not attack then
     attack = melee
   end
+  if not Me.Actions[attack] then
+    return false
+  end
   print("crush 3")
   max_dist = Me.Actions[attack].Range
   lowest_hp = 10000
@@ -79,6 +82,9 @@ function CrushIntruder(debuf, cond, melee, ranged, aoe)
     end
   end
   target = lowest_ent
+  if not target then
+    return false
+  end
   dist = Utils.RangedDistBetweenEntities(Me, target)
   if not dist then
     return false
