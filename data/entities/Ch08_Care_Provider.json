@@ -27,5 +27,5 @@
     "step": "Haunts/SFX/Intruders/Footsteps"
   }, 
   "Dissolve": false,
-    "Ai_path": "ais/robed_cultist_new.lua"
+  "Ai_path": "ais/ch08/servitor.lua"
 }

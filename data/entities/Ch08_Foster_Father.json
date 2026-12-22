@@ -20,10 +20,11 @@
   },
   "Base": {
     "Ap_max": 10,
-    "Hp_max": 115,
+    "Hp_max": 45,
     "Corpus": 12,
     "Ego": 11,
     "Sight": 30
   },
-  "Dissolve": false
+  "Dissolve": false,
+  "Ai_path": "ais/ch08/servitor.lua"
 }

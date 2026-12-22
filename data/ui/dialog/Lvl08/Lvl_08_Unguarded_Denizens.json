@@ -1,0 +1,16 @@
+{
+  "Size": "medium",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Text": "The boy has strayed from his keepers! Bring them within five paces of him, or the strangers will carry him off.",
+          "Image": {
+            "Path": "ui/dialog/stills/creepy_child_dialog.png"
+          }
+        }
+      ]
+    }
+  }
+}

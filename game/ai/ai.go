@@ -144,6 +144,22 @@ func (a *Ai) setupLuaState() error {
 		base.Log().Printf("Ai(%p): %s", a, res)
 		return 0
 	})
+	// Lets an ai build on another one: include("ais/default.lua") and then
+	// replace the functions that should work differently.
+	a.L.Register("include", func(L *lua.State) int {
+		if !game.LuaCheckParamsOk(L, "include", game.LuaString) {
+			return 0
+		}
+		path := filepath.Join(base.GetDataDir(), L.ToString(-1))
+		prog, err := os.ReadFile(path)
+		if err != nil {
+			base.Error().Printf("Unable to include ai file: %v", err)
+			return 0
+		}
+		a.watch(path)
+		game.LuaDoString(L, string(prog))
+		return 0
+	})
 	a.L.Register("randN", func(L *lua.State) int {
 		n := L.GetTop()
 		if n == 0 || !L.IsNumber(-1) {

@@ -367,7 +367,8 @@ function objective()
   return moveTo(points)
 end
 
-function Think()
+-- What the rest needs to know at the start of a turn.
+function prepare()
   summoned = false
   Hold = false
   Masters = {}
@@ -375,6 +376,10 @@ function Think()
     Masters[m.id] = true
   end
   InCombat = table.getn(Utils.NearestNEntities(1, foes())) > 0
+end
+
+function Think()
+  prepare()
   -- A master with nothing left to hide behind has to fight itself.
   local master = Me.Side.Denizen and summoner() and table.getn(Utils.NearestNEntities(2, friends())) > 1
   for i = 1, 20 do

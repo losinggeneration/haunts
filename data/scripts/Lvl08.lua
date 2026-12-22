@@ -14,6 +14,11 @@ ServitorEnts[1] = "Care Provider"
 ServitorEnts[2] = "Tutor"
 ServitorEnts[3] = "Foster Father"
 
+-- The Denizens win once the Chaos Child has played with this many toys.
+ToysToWin = 3
+-- What a Maelstrom does each turn to every Intruder near it.
+MawDamage = 2
+
 function Side()
   if Net.Active() then
     return Net.Side()
@@ -85,6 +90,8 @@ function Init(data)
   Script.DialogBox("ui/dialog/Lvl08/Lvl_08_Opening_Denizens.json")
   Script.FocusPos(MasterEnt().Pos)   
   SelectNewOpPoint()
+  StoreWaypoint("Kid", "intruders", MasterEnt().Pos, 1, false)
+  StoreWaypoint("Kid2", "denizens", MasterEnt().Pos, 1, false)
   store.execs = {} 
 end
 
@@ -110,6 +117,9 @@ function RoundStart(intruders, round)
 
   store.game = nil  --otherwise every state contains all of the ones before it.
   store.game = Script.SaveGameState()
+  -- The maws already did their thing in that state, replaying it would
+  -- despawn people who are already gone.
+  store.execs = {}
   side = {Intruder = intruders, Denizen = not intruders, Npc = false, Object = false}
   SelectCharAtTurnStart(side)
   if Side() == "Humans" then
@@ -188,6 +198,12 @@ function OnAction(intruders, round, exec)
   if exec.Ent.Name == store.MasterName then
     if GetDistanceBetweenEnts(exec.Ent, GetEntWithName("Toy")) <= 3 then
       --kid's gonna flip out!
+      store.Toys = (store.Toys or 0) + 1
+      if store.Toys >= ToysToWin then
+        Script.Sleep(2)
+        GameOver("ui/dialog/Lvl08/Lvl_08_Victory_Denizens.json")
+        return
+      end
       choice = Script.DialogBox("ui/dialog/Lvl08/Lvl_08_Waypoint_Choice_Denizens.json")
       if choice[1] == "Reinforce" then
         for index = 1, 4, 1 do        
@@ -225,12 +241,12 @@ function OnAction(intruders, round, exec)
     end
   end
 
-  --warn the denizens if there aren't any near the kid.
-  if not store.WarnedDenizensAboutVulnerableKid then
+  --warn the denizens, once, if there aren't any near the kid.
+  if not store.WarnedDenizensAboutVulnerableKid and not replaying then
     if exec.Ent.Side.Denizen then
       if not DeniEntNearKid() then
         store.WarnedDenizensAboutVulnerableKid = true
-        --!!!!!!!Dialogue to warn the denizens
+        Script.DialogBox("ui/dialog/Lvl08/Lvl_08_Unguarded_Denizens.json")
       end
     end
   end
@@ -637,7 +653,7 @@ function MawAttack()
       for _, ent in pairs(Script.GetAllEnts()) do
         if ent.Side.Intruder then
           if GetDistanceBetweenEnts(mawEnt, ent) <= 7 then
-            StoreDamage(ent, 4)
+            StoreDamage(ent, MawDamage)
           end
         end
       end

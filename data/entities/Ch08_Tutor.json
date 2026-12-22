@@ -24,5 +24,5 @@
     "Sight": 10
   },
   "Dissolve": false,
-    "ai_path": "ais/male_cultist.lua"
+  "Ai_path": "ais/ch08/servitor.lua"
 }
