@@ -233,6 +233,14 @@ function GetDistanceBetweenPoints(pos1, pos2)
   return v1 + v2
 end
 
+-- What this level does to ent when its side's turn starts, beyond what always
+-- happens.  Online the other player's turns get checked against it.
+function TurnStart(ent)
+  if ent.Side.Denizen and ent.Name == store.MasterName then
+    return {Ap = 30}
+  end
+end
+
 function GetMasterEnt()
   for _, ent in pairs(Script.GetAllEnts()) do
     if ent.Name == store.MasterName then
@@ -570,7 +578,7 @@ function GameOver(dialog)
     if not turn_started then
       SendTurnStart()
     end
-    Net.UpdateExecs(Script.SaveGameState(), store.execs)
+    Net.GameOver(Script.SaveGameState(), store.execs)
   end
   Script.DialogBox(dialog)
   Script.EndGame()

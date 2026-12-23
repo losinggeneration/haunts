@@ -178,6 +178,7 @@ function RoundStart(intruders, round)
 
   if not intruders then
     masterEnt = GetEntWithName(store.MasterName)
+    -- TurnStart has to match this.
     --any mimics that start out near the maestro have extra AP
     for _, ent in pairs(Script.GetAllEnts()) do
       if ent.Name == "Mimic" and masterEnt then  --the maestro might be dead
@@ -402,7 +403,7 @@ function GameOver(dialog)
     if not turn_started then
       SendTurnStart()
     end
-    Net.UpdateExecs(Script.SaveGameState(), store.execs)
+    Net.GameOver(Script.SaveGameState(), store.execs)
   end
   Script.DialogBox(dialog)
   Script.EndGame()
@@ -751,4 +752,17 @@ function GetEntityWithMostAP(side)
     end
   end
   return entToSelect
+end
+
+-- What this level does to ent when its side's turn starts, beyond what always
+-- happens.  Online the other player's turns get checked against it.
+function TurnStart(ent)
+  -- Wax figures go into storage when they turn back into mimics.
+  if string.find(ent.Name, "Wax_Denizen") then
+    return {Moves = true}
+  end
+  local master = GetEntWithName(store.MasterName)
+  if ent.Name == "Mimic" and master and GetDistanceBetweenEnts(ent, master) <= 10 then
+    return {Ap = 12}
+  end
 end

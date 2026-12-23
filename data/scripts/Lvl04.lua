@@ -479,7 +479,7 @@ end
 function GameOver(dialog)
   store.victory = dialog
   if Net.Active() and not replaying then
-    Net.UpdateExecs(Script.SaveGameState(), store.execs)
+    Net.GameOver(Script.SaveGameState(), store.execs)
   end
   Script.DialogBox(dialog)
   Script.EndGame()

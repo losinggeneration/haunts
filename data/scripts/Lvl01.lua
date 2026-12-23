@@ -337,7 +337,7 @@ function GameOver(dialog)
     if not turn_started then
       SendTurnStart()
     end
-    Net.UpdateExecs(Script.SaveGameState(), store.execs)
+    Net.GameOver(Script.SaveGameState(), store.execs)
   end
   Script.DialogBox(dialog)
   Script.EndGame()
