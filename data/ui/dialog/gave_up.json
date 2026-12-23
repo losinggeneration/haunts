@@ -1,0 +1,13 @@
+{
+  "Size": "medium",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsNoImage",
+      "Sections": [
+        {
+          "Text": "The other player gave up, so you win."
+        }
+      ]
+    }
+  }
+}

@@ -301,23 +301,35 @@ end
 function RoundEnd(intruders, round)
   if Net.Active() then
     if not intruders and round > 1 then
-      -- The Intruders only ever get to see wax figures.  This is part of the
-      -- end state, not the turn, so the swap isn't replayed.
+      -- The Intruders only ever get to see wax figures.  The swap is replayed
+      -- too, or the turn wouldn't end the same way for them, but quietly.
       local turn_execs = store.execs
       store.execs = {}
       SwapDenizens(false)
+      for _, exec in pairs(store.execs) do
+        exec.quiet = true
+        turn_execs[table.getn(turn_execs) + 1] = exec
+      end
       store.execs = turn_execs
     end
     Net.UpdateExecs(Script.SaveGameState(), store.execs)
     Script.ShowMainBar(false)
-    Net.Wait()
+    if not Net.Wait() then
+      Script.DialogBox("ui/dialog/gave_up.json")
+      Script.EndGame()
+      return
+    end
     local state, execs, after = Net.LatestStateAndExecs()
     replaying = true
     DoPlayback(state, execs, intruders)
     replaying = false
     -- The replay only shows the turn, the turn ends the way it ended for the
     -- other player.
+    local fair = Net.CheckTurn(after)
     Script.LoadGameState(after)
+    if not fair then
+      Script.DialogBox("ui/dialog/turn_mismatch.json")
+    end
     if CheckGameOver() then
       return
     end
@@ -502,7 +514,9 @@ function deSpawn(despawnExec)
   end
   if despawnExec.entity.Name == "Mimic" then
     Script.SetHp(despawnExec.entity, 0)
-    Script.PlayAnimations(despawnExec.entity, {"defend", "killed"})
+    if not despawnExec.quiet then
+      Script.PlayAnimations(despawnExec.entity, {"defend", "killed"})
+    end
     Script.SetPosition(despawnExec.entity, Script.GetSpawnPointsMatching("Dead_People")[1].Pos)
   else
     if string.find(despawnExec.entity.Name, "Wax_Intruder") then  --only happens when the intruders find the victim

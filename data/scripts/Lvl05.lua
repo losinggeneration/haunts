@@ -426,9 +426,11 @@ function ApplySuspects()
   end
 end
 
+-- The other player's replay only knows about the change from the execs.
 function SetCondition(ent, name, on)
   if (ent.Conditions[name] == true) ~= on then
     Script.SetCondition(ent, name, on)
+    store.execs[table.getn(store.execs) + 1] = {script_condition = true, entity = ent, name = name, add = on}
   end
 end
 
@@ -472,14 +474,22 @@ function RoundEnd(intruders, round)
     end
     Net.UpdateExecs(Script.SaveGameState(), store.execs)
     Script.ShowMainBar(false)
-    Net.Wait()
+    if not Net.Wait() then
+      Script.DialogBox("ui/dialog/gave_up.json")
+      Script.EndGame()
+      return
+    end
     local state, execs, after = Net.LatestStateAndExecs()
     replaying = true
     DoPlayback(state, execs, intruders)
     replaying = false
     -- The replay only shows the turn, the turn ends the way it ended for the
     -- other player.
+    local fair = Net.CheckTurn(after)
     Script.LoadGameState(after)
+    if not fair then
+      Script.DialogBox("ui/dialog/turn_mismatch.json")
+    end
     if CheckGameOver() then
       return
     end
@@ -607,6 +617,10 @@ function DoPlayback(state, execs, intruders)
       doWaypoint(exec)
       bDone = true
     end             
+    if exec.script_condition then
+      Script.SetCondition(exec.entity, exec.name, exec.add)
+      bDone = true
+    end
     if not bDone then
       Script.DoExec(exec)
 

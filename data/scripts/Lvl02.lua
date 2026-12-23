@@ -396,14 +396,22 @@ function RoundEnd(intruders, round)
   if Net.Active() then
     Net.UpdateExecs(Script.SaveGameState(), store.execs)
     Script.ShowMainBar(false)
-    Net.Wait()
+    if not Net.Wait() then
+      Script.DialogBox("ui/dialog/gave_up.json")
+      Script.EndGame()
+      return
+    end
     local state, execs, after = Net.LatestStateAndExecs()
     replaying = true
     DoPlayback(state, execs, intruders)
     replaying = false
     -- The replay only shows the turn, the turn ends the way it ended for the
     -- other player.
+    local fair = Net.CheckTurn(after)
     Script.LoadGameState(after)
+    if not fair then
+      Script.DialogBox("ui/dialog/turn_mismatch.json")
+    end
     if CheckGameOver() then
       return
     end
