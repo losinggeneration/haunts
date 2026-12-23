@@ -327,12 +327,17 @@ function summon()
   return false
 end
 
+-- Objects it already used: some stay ready afterwards, and it would use them
+-- again and again.
+local used = {}
+
 function useObject()
   if not Me.Side.Intruder or not Me.Actions["Interact"] or Me.ApCur < Me.Actions["Interact"].Ap then
     return false
   end
   for _, o in pairs(Utils.NearestNEntities(3, "object")) do
-    if o.State == "ready" and Do.InteractWithObject(o) then
+    if o.State == "ready" and not used[o.id] and Do.InteractWithObject(o) then
+      used[o.id] = true
       return true
     end
   end
