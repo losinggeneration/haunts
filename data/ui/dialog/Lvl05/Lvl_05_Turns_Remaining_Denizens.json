@@ -3,11 +3,11 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "Just {turns} turns until the ritual is complete.",
-          "Image":{
-            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
+          "Text": "Turns left in the ritual: {turns}. Then Nuratum breathes again.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/ancient-one-f.png"
           }
         }
       ]

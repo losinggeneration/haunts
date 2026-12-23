@@ -3,10 +3,10 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "Ses-kalla begins the ritual. His lost love shall live again, no matter the cost!",
-          "Image":{
+          "Text": "The ritual has begun, and the dead of my homeland rise to guard me. Hold the guards back until it is finished. Nuratum, I come.",
+          "Image": {
             "Path": "ui/dialog/Lvl05/ancient-one-f.png"
           }
         }

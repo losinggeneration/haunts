@@ -1,152 +1,97 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "January 17, 1934. Opening night at The Museum of Occult Antiquities, presented by The Tyree Trust.",
-          "Image":
-          {
+          "Text": "Three thousand years ago I sat upon a throne in Sumer, and they cast me down from it. I am Ses-kalla. Kings have died and cities gone to dust, and still I walk, for I have one errand in this world and it is not yet finished.",
+          "Image": {
             "Path": "ui/dialog/Lvl05/1932c.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "The undying sorcerer Ses-kalla has walked the Earth since he was ousted from the throne in ancient Sumer.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
-          }       
-        }   
-     ] 
-    },
-    "Start3": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "He is driven by an eternal desire to be reunited with his dead love, Nuratum, whom he dreams of someday restoring to life.",
-          "Image":
-          {
+          "Text": "Her name was Nuratum, blessed of Ishtar, and she died while I yet lived. I swore she would live again. The rite that can return her needs the relics of our age, and in thirty centuries the world has scattered them like seed.",
+          "Image": {
             "Path": "ui/dialog/Lvl05/ancient-one-f.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
+    "Start3": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "Now a fool named Matthias has gathered them under one roof, in the house on the hill they call Tyree Manse. On this night, the seventeenth of January, 1934, he throws its doors open to anyone in an evening coat.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/collector.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start5",
-          "Text": "The new museum opened by the Tyree Trust hosts scores of ancient artifacts Ses-kalla has spent centuries searching for. Now they are all under one roof.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/collector.png"
+          "Text": "So I have put on a borrowed face and come to his party. His hired guards watch every guest, and they are armed. But they do not know which of the four guests is me, and they dare not lay hands on a wealthy patron without good cause.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
           }
         }
       ]
     },
-    "Start5": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start5": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start6",
-          "Text": "Long practiced in disguising himself amongst mortal men, Ses-kalla, has entered the museum in the form of a normal patron. He must secretly gather as many artifacts as possible before he is discovered.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
+          "Text": "Choose which patron is Ses-kalla. You move all four. He steals an artifact by standing within two paces of it, and only you can see where they lie. He begins with one, the relic he brought with him.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/denizens.png"
           }
         }
       ]
     },
-    "Start6": 
-    {
+    "Start6": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start7",
-          "Text": "The museum's heavily armed and observant staff are on guard against supernatural threats, and will be watching for any suspicious behavior.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/collector.png"
+          "Text": "Every patron within six paces of a theft becomes Suspicious, and a lone one is the Prime Suspect. So is a patron who moves farther in a turn than a person can walk. Ses-kalla has strength to spare and must not use it. Keep the others close to him.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/denizens.png"
           }
         }
       ]
-    },                
-    "Start7": 
-    {
+    },
+    "Start7": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start8",
-          "Text": "Ses-kalla can start the Ritual of Renewal to bring back Nuratum at any time, but once he does, he will be immobile and vulnerable.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
+          "Text": "Use Start Summon on Ses-kalla to begin the ritual. It takes eight turns, less one for each artifact, but never fewer than two, and raises a tomb guardian for each. Keep him alive until it is done, or rid the museum of every guard.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/denizens.png"
           }
         }
       ]
     },
-    "Start8": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start8": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Next": "Start9",
-          "Text": "The more artifacts he finds, the faster the ritual and the more tomb guardians he can summon to his aid.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/corpse_dialog.png"
-          }
-        }
-      ]
-    },
-   "Start9": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start10",
-          "Text": "If Ses-kalla can trick the security team into attacking an innocent patron, then the offending security team member will be arrested and removed from the museum.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/bounty-hunter.png"
-          }
-        }
-      ]
-    },
-   "Start10": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Text": "But if he is attacked by security while in disguise, Ses-kalla will be forced to start the ritual immediately.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
+          "Text": "If security accuses Ses-kalla, the ritual begins at once, with whatever he has gathered. If they accuse an innocent patron, the guard who did it is arrested and taken away.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/denizens.png"
           }
         }
       ]

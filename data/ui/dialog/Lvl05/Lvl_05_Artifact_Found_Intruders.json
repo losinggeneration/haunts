@@ -2,12 +2,12 @@
   "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "The disguised ancient one has stolen an artifact!",
-          "Image":{
-            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
+          "Text": "Another case stands empty, and the patrons who lingered near it have been marked. Whatever took it is among them.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/bounty-hunter.png"
           }
         }
       ]

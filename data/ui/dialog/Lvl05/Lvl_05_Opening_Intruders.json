@@ -1,137 +1,85 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "January 17, 1934. Opening night at The Museum of Occult Antiquities, presented by The Tyree Trust.",
-          "Image":
-          {
+          "Text": "January the seventeenth, 1934: opening night of the Museum of Occult Antiquities at Tyree Manse. The Tyree Trust hired my agency to guard its treasures. I am Cora Phinneas, and I have never yet lost a client's property, nor a client.",
+          "Image": {
             "Path": "ui/dialog/Lvl05/1932c.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
+    "Start2": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "SOME GUY, the museum's curator, has assembled the greatest collection of arcane artifact in the world, many of which were already in the old house when he bought it.",
-          "Image":
-          {
+          "Text": "The curator, Christopher Matthias, spent twenty years gathering what hangs in those galleries. Half he bought at auction. The other half he found already in the house, behind its walls and under its floors, as though it had been waiting for him.",
+          "Image": {
             "Path": "ui/dialog/Lvl05/collector.png"
-          }       
-        }   
-     ] 
+          }
+        }
+      ]
     },
-    "Start3": 
-    {
+    "Start3": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start4",
-          "Text": "Of course, such treasures will prove an incredible temptation to some of the less savory supernatural entities in the world. The security team is on guard against potential threats.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/bounty-hunter.png"
+          "Text": "Sonico Mono came with the crates from Baghdad and has not left them since. He says some of the tablets were stolen once before, three thousand years ago, and that the thief is still looking for them. Matthias thinks him mad. I am less certain.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/hunter.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
+    "Start4": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start5",
-          "Text": "An ancient entity has infiltrated the museum disguised as a normal patron.",
-          "Image":
-          {
+          "Text": "Tonight one of our guests is not what he seems. Something old has put on a patron's face and walked in through the front doors, and it means to carry off the collection piece by piece before we can tell which face is its own.",
+          "Image": {
             "Path": "ui/dialog/Lvl05/ancient-one-m.png"
           }
         }
       ]
     },
-    "Start5": 
-    {
+    "Start5": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start6",
-          "Text": "The creature is stealing artifacts from the museum, presumably to use in some dangerous ritual. The team must watch the suspicious-looking visitors closely.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
+          "Text": "Four patrons wander the galleries, and we cannot see which artifacts the thing is after. When one goes missing, every patron within six paces of it becomes Suspicious. If only one stood that close, that one is the Prime Suspect.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/intruders2.png"
           }
         }
       ]
     },
-    "Start6": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+    "Start6": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start7",
-          "Text": "The more artifacts the ancient one collects, the faster his ritual will be and the more monsters he will summon to protect him during the ritual.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/corpse_dialog.png"
+          "Text": "A patron who covers more ground in a turn than a person could walk is the Prime Suspect too. Use Accuse on a patron. If it is the thing, it is unmasked and must begin its ritual at once. If not, the guard who accused is arrested and taken away.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/intruders2.png"
           }
         }
       ]
     },
-    "Start7": 
-    {
+    "Start7": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start8",
-          "Text": "Watch the visitors closely - if any of them move preturnaturally fast or is in a suspicious location when an artifact is stolen, they might be the ancient one.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/reporter_dialog.png"
-          }
-        }
-      ]
-    },
-   "Start8": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start9",
-          "Text": "Attacking the disguised ancient one will reveal him, but attacking an innoncent, wealthy patron will result in the security member being arrested and removed from the museum.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/occultist_dialog.png"
-          }
-        }
-      ]
-    },
-   "Start9": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Text": "But if he is attacked by security while in disguise, Ses-kalla will be forced to start the ritual immediately.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
+          "Text": "Once the ritual begins, the thing stands still and raises a tomb guardian for each artifact it holds. The more it has stolen, the sooner the ritual is done, though never in fewer than two turns. Kill it before then. If every guard is gone, the night is lost.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/intruders2.png"
           }
         }
       ]

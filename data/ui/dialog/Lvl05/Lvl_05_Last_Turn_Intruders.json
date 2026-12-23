@@ -2,12 +2,12 @@
   "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "Final Turn before the ritual is complete, The Ancient One must be stoppd now or never!",
-          "Image":{
-            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
+          "Text": "The chanting rises to a scream. This is the last turn. If the thing is not dead before it ends, Mono says, it will never die at all.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/hunter.png"
           }
         }
       ]

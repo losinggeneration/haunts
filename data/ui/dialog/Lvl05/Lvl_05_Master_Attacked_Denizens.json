@@ -3,10 +3,10 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "Ses-kalla has been discovered by security! The ritual must begin at once.",
-          "Image":{
+          "Text": "They have found me out. No matter. The face I wore falls away like ash, and the ritual begins now, with whatever relics I have gathered.",
+          "Image": {
             "Path": "ui/dialog/Lvl05/ancient-one-m.png"
           }
         }

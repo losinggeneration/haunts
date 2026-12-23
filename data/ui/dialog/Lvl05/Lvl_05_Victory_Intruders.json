@@ -1,62 +1,49 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "The museum is safe for now, although the opening-night party was anything but a success.",
-          "Image":
-          {
+          "Text": "The thing fell at last, and its dead fell with it, and nothing was left of Ses-kalla but a heap of dust in a borrowed evening coat. The guests had long since fled screaming into the snow. The papers called it a gas leak.",
+          "Image": {
             "Path": "ui/dialog/Lvl05/1932c.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
+    "Start2": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "The ancient thing and its corpse-like minions, the stolen artifacts returned to their places on the walls. ",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
-          }       
-        }   
-     ] 
-    },
-    "Start3": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "Unfortunately, it's unlikely that this will be the last time some terrifying thing decides it wants to take what the museum has worked so hard to collect.",
-          "Image":
-          {
+          "Text": "Matthias spent the night putting his relics back in their cases, and did not once look up when I spoke to him. In the morning he asked me to stay on. I said I would think about it.",
+          "Image": {
             "Path": "ui/dialog/Lvl05/collector.png"
           }
         }
       ]
     },
-   "Start4": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+    "Start3": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "Is it possible that the wonders and horrors locked away within the museum's wall might become a center for something besides learning? Something much, much worse?",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/1932c.png"
+          "Next": "Start4",
+          "Text": "Mono swept up the dust himself and sealed it in a jar, and will not tell anyone where he has put it. He says Ses-kalla has died before.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/hunter.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "I took the job. I have a feeling this museum will need watching, and not only from the outside.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/bounty-hunter.png"
           }
         }
       ]

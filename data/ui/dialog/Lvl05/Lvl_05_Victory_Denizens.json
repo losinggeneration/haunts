@@ -1,62 +1,37 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "The museum's patrons flee in terror as the long-separated souls of two ancient lovers meet again for the first time in 3000 years.",
-          "Image":
-          {
+          "Text": "The guests fled screaming into the snow, and the guards who stayed are mine now. In the great hall, beneath the eyes of Matthias's painted saints, Nuratum opened her eyes for the first time in three thousand years.",
+          "Image": {
             "Path": "ui/dialog/Lvl05/1932c.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "Ses-kalla's quest has lasted uncounted lifetimes and left twenty-score victims in its wake, but now it is over.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
-          }       
-        }   
-     ] 
-    },
-    "Start3": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "Nuratum, blessed of Ishtar, is returned, and together the two wizened ancient ones can seize the power and glory that the King of Ur once denied them.",
-          "Image":
-          {
+          "Text": "She did not know this cold country, nor this ugly age. She knew only me. I told her the world had grown old and foolish while she slept, and that it was ours for the taking.",
+          "Image": {
             "Path": "ui/dialog/Lvl05/ancient-one-f.png"
           }
         }
       ]
     },
-   "Start4": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Text": "The treasures of Tyree Manse will take a lifetime to spend, but they have much longer than that to revenge themselves on the world.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl05/1932c.png"
+          "Text": "Twenty score have died to bring us to this night. It is little enough. Tyree Manse is ours, and every treasure in it, and we have far longer than any king of Ur to spend them.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
           }
         }
       ]

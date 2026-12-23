@@ -2,12 +2,12 @@
   "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "Security has uncovered the ancient one. Stop him before he completes the ritual!",
-          "Image":{
-            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
+          "Text": "The patron's face split like old paper, and beneath it was something brown and dry and smiling. It has begun some rite. Kill it before the rite is done.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/bounty-hunter.png"
           }
         }
       ]

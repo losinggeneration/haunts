@@ -2,12 +2,12 @@
   "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "You only have {turns} turns to stop the ancient one's ritual!",
-          "Image":{
-            "Path": "ui/dialog/Lvl05/intruders2.png"
+          "Text": "The thing chants on. Mono says the rite will be finished in {turns} turns, counting this one. Kill it before then.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/hunter.png"
           }
         }
       ]

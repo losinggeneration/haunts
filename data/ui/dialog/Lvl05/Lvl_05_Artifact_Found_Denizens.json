@@ -3,10 +3,10 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "Ses-kalla has successfully stolen an artifact.",
-          "Image":{
+          "Text": "Another relic is mine. The guards did not see me take it, but they will know where it stood, and who was standing near it.",
+          "Image": {
             "Path": "ui/dialog/Lvl05/ancient-one-m.png"
           }
         }

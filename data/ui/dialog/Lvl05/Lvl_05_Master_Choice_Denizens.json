@@ -3,50 +3,44 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Choice1",
-          "Text": "Choose Ses-kalla's Disguise. You will control the other innocent patrons as distractions.",
-          "Image":{
-          "Path": "ui/dialog/Lvl05/ancient-one-m.png"
+          "Text": "Choose the face Ses-kalla wears tonight. The other three are true guests, and you will move them too, to muddy the trail.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/ancient-one-m.png"
           }
         }
       ]
     },
     "Choice1": {
       "Format": "FourOptions",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Id":   "1",
+          "Id": "1",
           "Text": "Alexander Tostowaryk",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/bosch_dialog.png"
+          "Image": {
+            "Path": "ui/dialog/stills/psychopath_dialog.png"
           }
         },
         {
-          "Id":   "2",
+          "Id": "2",
           "Text": "James MacLeod",
-          "Image":
-          {
+          "Image": {
             "Path": "ui/dialog/stills/occultist_dialog.png"
           }
         },
         {
-          "Id":   "3",
+          "Id": "3",
           "Text": "Danielle Marricotte",
-          "Image":
-          {
+          "Image": {
             "Path": "ui/dialog/stills/reporter_dialog.png"
           }
         },
         {
-          "Id":   "4",
+          "Id": "4",
           "Text": "Nelle Anders",
-          "Image":
-          {
+          "Image": {
             "Path": "ui/dialog/stills/cordelia_dialog.png"
           }
         }
@@ -54,7 +48,3 @@
     }
   }
 }
-
-  
-  
-  

@@ -2,12 +2,12 @@
   "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "You've attacked an innocent patron and are under arrest! Come along quietly, please.",
-          "Image":{
-            "Path": "ui/dialog/Lvl05/intruders2.png"
+          "Text": "The guest was only a guest, and a furious one. The police have led one of ours away, and the Trust will hear of it. Still, we can strike that name from the list of suspects.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/bounty-hunter.png"
           }
         }
       ]

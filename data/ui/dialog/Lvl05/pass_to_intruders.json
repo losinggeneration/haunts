@@ -1,13 +1,13 @@
 {
-  "Size": "large",
+  "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsCenterImage",
-      "Sections":[
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "",
-          "Image":{
-            "Path": "ui/dialog/Lvl02/intruders2.png"
+          "Text": "It is the Intruders' turn.",
+          "Image": {
+            "Path": "ui/dialog/Lvl05/intruders2.png"
           }
         }
       ]
