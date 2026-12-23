@@ -1,16 +1,12 @@
 {
   "Size": "medium",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "The treacherous Bozeman has been found, stop him before he escapes!",
-          "Image":
-          {
+          "Text": "The ungrateful boy has been found, and runs for the door. Cut him down before he reaches it. My secret does not leave this house.",
+          "Image": {
             "Path": "ui/dialog/Lvl07/collector.png"
           }
         }

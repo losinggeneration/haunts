@@ -1,76 +1,36 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "The Museum's exhibits are safe, the cause of great art has survived the vandal hordes who sought to extinguish The Maestro's vision.",
-          "Image":
-          {
+          "Text": "The galleries are quiet again. The vandals came to carry off my finest work, and since no one leaves a museum without taking something home, they have stayed to become part of it.",
+          "Image": {
             "Path": "ui/dialog/Lvl07/1952c.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "And now there is new flesh for the rendering process. Where once The Maestro relied solely on bodies from graveyards to create his wonderful wax, now he has bodies still warm from life.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl07/1952c.png"
-          }       
-        }   
-     ] 
-    },
-    "Start3": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "If the whispers in his dreams are right - and thus far they always have been - then the sculptures he and his acolytes create from this new batch will be the most moving and expressive yet.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl07/psychopath.png"
+          "Text": "Bozeman I put in the vat myself. It seemed fitting. He always said he wished his art to live forever.",
+          "Image": {
+            "Path": "ui/dialog/Lvl07/collector.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
+    "Start3": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start5",
-          "Text": "A whole new era of artistic triumph is about to begin for the Tyree Wax Museum.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl07/psychopath.png"
-          }
-        }
-      ]
-    },
-    "Start5": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Text": "All The Maestro needs is more fresh raw material.",
-          "Image":
-          {
+          "Text": "There is fresh material in the cellar now, still warm, and the whispers say the figures I make from it will be my finest yet. We open again on Saturday. Admission is one dollar. Children, as always, are free.",
+          "Image": {
             "Path": "ui/dialog/Lvl07/wax_cultist.png"
           }
         }

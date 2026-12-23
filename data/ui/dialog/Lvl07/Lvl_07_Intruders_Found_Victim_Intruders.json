@@ -3,10 +3,10 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "Bozeman has been rescued, now make for the exit as fast as possible!",
-          "Image":{
+          "Text": "The figure blinked. Beneath the cracked wax was Brett, grey and shaking, but alive. Get him to the marked door before the Maestro learns he has been found. He must walk out himself.",
+          "Image": {
             "Path": "ui/dialog/Lvl07/collector.png"
           }
         }

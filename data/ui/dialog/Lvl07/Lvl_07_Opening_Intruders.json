@@ -1,122 +1,85 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "Matthew Burton's wax museum has thrived as a tourist trap for most of the 1950s, a low-class horror-show that taps into the public's basest desire for cheap thrills.",
-          "Image":
-          {
+          "Text": "Tyree Manse, the last night of October, 1958. Since '53 it has been Burton's Wax Museum, where tourists queue to see the house's own murders done over in wax. I write for the Gazette. I have reviewed the place twice. I never meant to come back.",
+          "Image": {
             "Path": "ui/dialog/Lvl07/1952c.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "The only thing that set this waxwork aside from all the other side shows, was that the horrors on display in wax form were all terrifying events from the house's own sordid and bloody past.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl07/1952c.png"
-          }       
-        }   
-     ] 
-    },
-    "Start3": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "Brett Bozeman, a struggling artist desperate for work, took a job apprenticing to Burton. The work was good, despite The Maestro's eccentricities, until attendance at the museum began to drop.",
-          "Image":
-          {
+          "Text": "Brett went to work there two years ago, apprenticed to Matthew Burton, whom the handbills call The Maestro. Brett has real talent and no money, and we were to be married in the spring. He said the work was good. Then the crowds fell away, and Burton changed.",
+          "Image": {
             "Path": "ui/dialog/Lvl07/collector.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
+    "Start3": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start5",
-          "Text": "The Maestro became more and more obsessed with the house's history, and drew in new employees that shared his obsession, even if they didn't have a talent for sculpture.",
-          "Image":
-          {
+          "Next": "Start4",
+          "Text": "He took on new assistants, sullen young men who could not have carved soap, and yet their figures were the finest in the house. Brett asked how. He found the answer in the cellar: a vat of wax rendered from the dead, and something in the dark that taught Burton how.",
+          "Image": {
             "Path": "ui/dialog/Lvl07/psychopath.png"
           }
         }
       ]
     },
-    "Start5": 
-    {
+    "Start4": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start6",
-          "Text": "Bozeman, curious as to how such obvious sycophants were managing to produce such life-like wax figures, stumbled upon The Maestro's secret: the wax itself is the product of dark magic and ritual sacrifice.",
-          "Image":
-          {
+          "Next": "Start5",
+          "Text": "Wax made that way will take any shape at all, even a living one. Some of the figures in those galleries are not figures. They stand quite still while you look at them. They move when you do not.",
+          "Image": {
             "Path": "ui/dialog/Lvl07/wax_cultist.png"
           }
         }
       ]
     },
-    "Start6": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start7",
-          "Text": "Tutored by some evil presence in the house, The Maestro has been rendering down bodies stolen from local graves and producing a thaumaturgical wax that can take any form.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl07/wax_dead_hunter.png"
-          }
-        }
-      ]
-    },                
-    "Start7": 
-    {
+    "Start5": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start8",
-          "Text": "Bozeman tried to flee, but his former co-workers have trapped him in the museum. Now he hides there, disguised via the disgusting wax as one of the exhibits.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl07/collector.png"
+          "Next": "Start6",
+          "Text": "Brett ran, and they cornered him in the museum, and he did the one thing left to him: he coated himself in their wax and took his place among the exhibits. His kid sister and I have come to find him. We have until the Maestro does.",
+          "Image": {
+            "Path": "ui/dialog/Lvl07/teen1.png"
           }
         }
       ]
     },
-    "Start8": 
-    {
+    "Start6": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "His only hope is that his fiancee and sister will find him and rescue him in time, before The Maestro discovers his hiding place.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl07/reporter.png"
+          "Next": "Start7",
+          "Text": "Eighteen wax figures of our kind stand about the museum, and Brett is one of them. Walk up to a figure to look it over. Once he is found, get him out by the marked door. If Brett falls, or all of us do, the Maestro wins.",
+          "Image": {
+            "Path": "ui/dialog/Lvl07/intruders2.png"
+          }
+        }
+      ]
+    },
+    "Start7": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "Some of the Denizens' figures are mimics. On our turn they are only wax and cannot be harmed. But once a mimic strikes, its wax is broken: it stays flesh, and is easier to hurt. Mimics near the Maestro move faster.",
+          "Image": {
+            "Path": "ui/dialog/Lvl07/intruders2.png"
           }
         }
       ]

@@ -1,77 +1,37 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "Bozeman thought his revelations about The Maestro and his museum would shock the world.",
-          "Image":
-          {
+          "Text": "We dragged Brett out into the rain, still shedding wax like a snake sheds its skin. My story ran on the front page of the Gazette: GRAVE ROBBING AT THE WAX MUSEUM. I thought it would shock the world.",
+          "Image": {
             "Path": "ui/dialog/Lvl07/collector.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "But the local authorities have grown accustomed to such tales from Tyree Manse, and quietly moved in to shut the waxworks down.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl07/collector.png"
-          }       
-        }   
-     ] 
+          "Text": "The world was not shocked. The police have heard stories about Tyree Manse before. They closed the museum quietly, the Trust sold the figures at auction, and the house stood empty again. Someone on the board talks of making it an orphanage.",
+          "Image": {
+            "Path": "ui/dialog/Lvl07/1952c.png"
+          }
+        }
+      ]
     },
-    "Start3": 
-    {
+    "Start3": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start4",
-          "Text": "The Maestro himself was nowhere to be found.",
-          "Image":
-          {
+          "Text": "They never found Burton. They never found his disciples either, only a row of figures in the cellar that no one remembered making. Brett says one of them has his face. He will not say which.",
+          "Image": {
             "Path": "ui/dialog/Lvl07/psychopath.png"
-          }
-        }
-      ]
-    },
-    "Start4": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
-        {
-          "Next": "Start5",
-          "Text": "The Tyree Trust seized Burton's sculptures and auctioned them off to raise funds to refurbish the manse. The Board of Trustees thinks the whole grounds needs an overhaul. Something positive for community.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl07/1952c.png"
-          }
-        }
-      ]
-    },
-    "Start5": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
-        {
-          "Text": "There's talk that the building would be the perfect place for a new orphanage.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl07/1952c.png"
           }
         }
       ]
