@@ -3,10 +3,10 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "The patient is snapped out of a serum-induced haze.  She agrees to join you.",
-          "Image":{
+          "Text": "A Pinkerton agent, sent to find a patient who never wrote home. She found him in the cellar, or what was left of him, and Tyree made her a patient too. She is glad of the chance to settle the account.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/bounty-hunter.png"
           }
         }

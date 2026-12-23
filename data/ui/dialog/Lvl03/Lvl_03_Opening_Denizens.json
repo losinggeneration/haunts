@@ -1,140 +1,100 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "Tyree Sanitorium, Dr. Elias Tyree, Director. December 11, 1918",
-          "Image":
-          {
+          "Text": "Tyree Sanitorium, the eleventh of December, 1918. Mad, they will call me, when they know. But a madman could not have done what I have done in this house, nor kept so careful a record of it, nor slept so soundly after.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/1912c.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "The Great War unleashed unprecedented horror in Europe, and spawned uncountable nightmares in the minds of the soldiers who fought in its trenches.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/1912c.png"
-          }       
-        }   
-     ] 
+          "Text": "The war sent me its broken men by the trainload. In their nightmares I found a door, and my serum opens it a little wider each night. What comes through is not always kind to the men it comes through. That is the price of discovery.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/scientist.png"
+          }
+        }
+      ]
     },
-    "Start3": 
-    {
+    "Start3": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start4",
-          "Text": "Dr. Elias Tyree has converted his family estate into a sanitorium for shell-shocked soldiers, luring them in with promises of a peaceful recovery.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/scientist.png"
-          }
-        }
-      ]
-    },
-    "Start4": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start5",
-          "Text": "Tyree has discovered that the worst nightmares can open up connections to other realms, and the drugs he gives his patients strengthen that connection, bringing the nightmares into this world.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/scientist.png"
-          }
-        }
-      ]
-    },
-    "Start5": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start6",
-          "Text": "This discovery is a world-shaking scientific breakthrough! And if a few broken soldiers are sacrificed in order to make contact with other worlds, well...",
-          "Image":
-          {
+          "Text": "Some of my patients are changed already, though they still sit quietly in their cells and wear their own faces. They are mine now, and they wait only for some fool to open the door.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/eidolon.png"
           }
         }
       ]
     },
-    "Start6": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start4": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Next": "Start7",
-          "Text": "Unfortunately, one of the patients doesn't share Tyree's love of science. He has broken free and seeks not just escape from the sanitorium, but is trying to steal the formula for Tyree's discovery.",
-          "Image":
-          {
+          "Next": "Start5",
+          "Text": "Tonight a fool has. Lieutenant Sax has broken out of his cell with some infernal device of his own making. He means to free the others, steal my formula and carry it to the newspapers. He must not leave this house.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/hunter.png"
           }
         }
       ]
-    },                
-    "Start7": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start8",
-          "Text": "He'll no doubt try to free some fellow patients, although many of them are no longer what they appear to be.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/scientist.png"
-          }
-        }
-      ]
     },
-    "Start8": 
-    {
+    "Start5": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start9",
-          "Text": "The Sanitorium Attendants are devoted followers, a gift from Tyree's mysterious allies from abroad. They need to get close to Sax to stop him.",
-          "Image":
-          {
+          "Next": "Start6",
+          "Text": "Place your staff. Attendants cost 2 and must get close, but they cut deep with their blades. Technicians cost 3 and bring an escapee down from afar with their drugged darts.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/attendant.png"
           }
         }
       ]
     },
-    "Start9": 
-    {
+    "Start6": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "The Technicians can bring down an escapee from a distance, using drug-infused darts.",
-          "Image":
-          {
+          "Next": "Start7",
+          "Text": "Identify Escapee, used within four paces of an Intruder, sounds the alarm. Then three orderlies arrive at the start of each of the Intruders' turns, out of their sight, until twenty of your people stand in the house.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/scientist.png"
+          }
+        }
+      ]
+    },
+    "Start7": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start8",
+          "Text": "Signal Shift Change, used on one of your staff beside you, brings fresh attendants and technicians at the start of your next turn, to replace those you have lost.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/technician.png"
           }
         }
       ]
-    }    
+    },
+    "Start8": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Text": "A freed patient may join the escapees, or may be one of the Infected and join you. Taking the formula sounds the alarm too. Kill whoever carries it, or every escapee, to win. If the formula goes out the front door, you lose.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/denizens.png"
+          }
+        }
+      ]
+    }
   }
 }

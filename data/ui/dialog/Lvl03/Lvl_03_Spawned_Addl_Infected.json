@@ -2,12 +2,12 @@
   "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "Another patient transformed into a monster by Tyree's serum!",
-          "Image":{
-            "Path": "ui/dialog/Lvl03/eidolon.png"
+          "Text": "Another one. Whatever looks out of its eyes is no longer the man who went to France. I will remember the face he had before.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/male-corrupted.png"
           }
         }
       ]

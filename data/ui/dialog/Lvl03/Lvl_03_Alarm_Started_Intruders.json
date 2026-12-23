@@ -2,12 +2,12 @@
   "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "Tyree triggered the alarm! Sanitorium staff are now swarming the complex trying to stop your escape.",
-          "Image":{
-            "Path": "ui/dialog/Lvl03/scientist.png"
+          "Text": "Bells, all through the house. Tyree has seen us and sounded the alarm. Orderlies will come running now, more every turn, until we are out or dead.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/hunter.png"
           }
         }
       ]

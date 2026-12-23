@@ -1,104 +1,50 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "Dr. Tyree's panic subsides as order returns to his Sanitorium.",
-          "Image":
-          {
+          "Text": "The bells have stopped, and the house is quiet again. Lieutenant Sax lies in the snow by the front steps. I took my formula back from his frozen hand myself.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/1912c.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "Whatever foolhardy dreams of escape Sax once had, they're ended now. Another corpse to feed to the things in the catacombs.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/hunter.png"
-          }       
-        }   
-     ] 
-    },
-    "Start3": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "The genius doctor continues his research in secret, with none outside wise to his wondrous discoveries.",
-          "Image":
-          {
+          "Text": "The others went back to their cells, those who could. The rest I sent down to the cellars, where my friends from abroad are always hungry for new material.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/scientist.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
+    "Start3": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start5",
-          "Text": "Controlling the otherworldly creatures grows more challenging of course, but nothing Dr. Tyree can't handle, he's sure.",
-          "Image":
-          {
+          "Next": "Start4",
+          "Text": "My work goes on. What comes through grows harder to hold each night, but I am close now, very close, and when I am finished the world shall know my name.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/eidolon.png"
           }
         }
       ]
     },
-    "Start5": 
-    {
+    "Start4": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start6",
-          "Text": "The house itself can be as much of an challenge as an asset. The walls between nightmare and reality seem thinner here, but there are other secrets hidden within its walls.",
-          "Image":
-          {
+          "Text": "And yet as I write this I hear laughter from below, in the old catacombs where no patient has ever been. I tell myself it is the wind. I write it down all the same.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/1912c.png"
           }
-        }
-      ]
-    },
-    "Start6": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
-        {
-          "Next": "Start7",
-          "Text": "While below the Sanitorium's unused storage area something still stirs in the old catacombs, some creature out of nightmare left laughing quietly to itself..",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/1912c.png"
-          }
-        }
-      ]
-    },                
-    "Start7": 
-    {
-      "Format": "NoOptionsNoImage",
-      "Sections":
-      [
-        {
-          "Text": "All alone in the darkness."
         }
       ]
     }

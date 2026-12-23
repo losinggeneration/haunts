@@ -3,10 +3,10 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "The patient is snapped out of a serum-induced haze.  He agrees to join you.",
-          "Image":{
+          "Text": "His name is Peter Chelios. He collected antiquities before the war, and nightmares since. The serum had him dreaming with his eyes open, but he knows me now, and he will come.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/collector.png"
           }
         }

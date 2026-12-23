@@ -1,49 +1,16 @@
 {
   "Size": "medium",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start2",
-          "Text": "The escaping patients have found the formula for Tyree's serum. Whoever is carrying the it must now escape the sanitorium.",
-          "Image":{
-            "Path": "ui/dialog/Lvl03/intruders2a.png"
+          "Text": "I have Tyree's formula, and the moment I touched it the bells began to ring. Orderlies will pour in now, more every turn. Whoever carries it must reach the front door. If they die, it all dies with them.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/hunter.png"
           }
         }
       ]
-    },
-    "Start2": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start3",
-          "Text": "If the intruder carrying the formula is killed, Tyree will recover it and there will be no stopping his insane experimentation.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/scientist.png"
-          }       
-        }   
-      ] 
-    },    
-    "Start3": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Text": "Stealing the forumla has triggered an alarm, bringing more sanitorium staff into the area, making it harder to escape as time ticks by.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/scientist.png"
-          }       
-        }   
-      ] 
     }
   }
 }

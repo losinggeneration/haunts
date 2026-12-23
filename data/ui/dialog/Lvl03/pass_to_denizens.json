@@ -1,13 +1,13 @@
 {
-  "Size": "large",
+  "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsCenterImage",
-      "Sections":[
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Text": "",
-          "Image":{
-            "Path": "ui/dialog/Lvl02/denizens.png"
+          "Text": "It is the Denizens' turn.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/denizens.png"
           }
         }
       ]

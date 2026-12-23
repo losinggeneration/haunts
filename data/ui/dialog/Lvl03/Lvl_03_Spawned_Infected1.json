@@ -2,11 +2,11 @@
   "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "Tyree's serum is turning these poor patients into monsters!",
-          "Image":{
+          "Text": "He looked up at me with a man's face, and then the face opened. Tyree's serum has made a thing of him, and it fights for Tyree now.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/eidolon.png"
           }
         }

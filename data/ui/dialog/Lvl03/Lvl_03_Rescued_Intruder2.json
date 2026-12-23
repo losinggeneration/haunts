@@ -3,10 +3,10 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "The patient is snapped out of a serum-induced haze.  She agrees to join you.",
-          "Image":{
+          "Text": "She covered Verdun for a Boston paper and came home unable to sleep. Tyree's serum gave her the sleep and took the waking. She is awake now, and she means to write about this house.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/reporter.png"
           }
         }

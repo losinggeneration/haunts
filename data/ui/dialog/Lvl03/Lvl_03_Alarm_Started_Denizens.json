@@ -3,10 +3,10 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "Tyree has begun to panic and triggeres the alarm. Reinforcements are now flooding into the sanitorium to stop the escape.",
-          "Image":{
+          "Text": "I have seen him with my own eyes, and the bells are ringing. Every orderly in the house will come running now, and keep coming, until he is taken.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/scientist.png"
           }
         }

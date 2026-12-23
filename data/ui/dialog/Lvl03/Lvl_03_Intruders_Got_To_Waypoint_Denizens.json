@@ -2,12 +2,12 @@
   "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Text": "The escapees have found the formula. The intruder carrying it must be killed before they escape and tell the world.",
-          "Image":{
-            "Path": "ui/dialog/Lvl03/intruders2a.png"
+          "Text": "My formula is gone from its shelf, and the bells are ringing. Find whoever carries it and kill them before they reach the front door. Nothing else matters now.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/scientist.png"
           }
         }
       ]

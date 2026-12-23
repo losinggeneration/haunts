@@ -1,104 +1,50 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "Tyree's own worst nightmare has come true - one of his patients has revealed his secrets to the world.",
-          "Image":
-          {
+          "Text": "We came out the front door into the snow with the formula, and the bells behind us did not stop ringing until dawn. By then the police were at the gates, and the newspapers the day after.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/1912c.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "Whatever bizzare and dangerous discoveries he was trying to make, Tyree has been stopped.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/scientist.png"
-          }       
-        }   
-     ] 
-    },
-    "Start3": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "The disgraced doctor takes his own life as the authorities arrive at his door.",
-          "Image":
-          {
+          "Text": "They found Dr. Tyree in his study with a pistol in his hand and his notebooks burning in the grate. He left no note. I think he could not bear to be read by anyone but himself.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/scientist.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+    "Start3": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Next": "Start5",
-          "Text": "The creatures that used to be patients are put out of their misery, the attendants who helped create them hung as murderers.",
-          "Image":
-          {
+          "Next": "Start4",
+          "Text": "What was left of the Infected was put out of its misery by men who would not speak of it afterwards. The attendants who had served Tyree went to the gallows still praising him.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/eidolon.png"
           }
         }
       ]
     },
-    "Start5": 
-    {
+    "Start4": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start6",
-          "Text": "The Sanitorium itself is sealed up and turned over to the courts to handle the morass of claims from rival heirs and angry creditors.",
-          "Image":
-          {
+          "Text": "The house was sealed and given over to the courts. But as we ran I heard something laughing in the cellars, something that was never one of Tyree's patients, and I do not believe any court has power over it.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/1912c.png"
           }
-        }
-      ]
-    },
-    "Start6": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
-        {
-          "Next": "Start7",
-          "Text": "While below the Sanitorium's unused storage area something still stirs in the old catacombs, some creature out of nightmare left laughing quietly to itself.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/1912c.png"
-          }
-        }
-      ]
-    },                
-    "Start7": 
-    {
-      "Format": "NoOptionsNoImage",
-      "Sections":
-      [
-        {
-          "Text": "All alone in the darkness."
         }
       ]
     }

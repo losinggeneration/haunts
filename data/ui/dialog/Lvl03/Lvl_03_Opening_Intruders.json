@@ -1,137 +1,85 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "Tyree Sanitorium, Dr. Elias Tyree, Director. December 11, 1918",
-          "Image":
-          {
+          "Text": "Tyree Sanitorium, the eleventh of December, 1918. The guns in France fell silent a month ago, but they have not fallen silent in me. I am Lieutenant Sax, late of the Signal Corps, and for six weeks I have been a patient in this house.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/1912c.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "The Great War unleashed unprecedented horror in Europe, and spawned uncountable nightmares in the minds of the soldiers who fought in its trenches.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/1912c.png"
-          }       
-        }   
-     ] 
+          "Text": "Dr. Elias Tyree promised us rest. Instead he gives us his serum, and with it dreams so black that some of the men do not wake from them, and others wake as something else. I have heard them in the night, scratching at the walls of their cells.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/scientist.png"
+          }
+        }
+      ]
     },
-    "Start3": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+    "Start3": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start4",
-          "Text": "Dr. Elias Tyree has converted his family estate into a sanitorium for shell-shocked soldiers, luring them in with promises of a peaceful recovery.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/scientist.png"
+          "Text": "Tonight I go. Out of the bones of a wireless set and a stolen battery I have made a weapon the War Department would weep to see. I will not leave the others behind, and I will not leave without Tyree's formula, to show the world what he has done.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/hunter.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
+    "Start4": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start5",
-          "Text": "Lt. Sax won much praise from the War Department for his inventions and innovations, but testing them on the battlefield left his mind in a chaos.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/hunter.png"
-          }
-        }
-      ]
-    },
-    "Start5": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start6",
-          "Text": "Unfortunately, Dr. Tyree's sanitorium has proven to be a cure that's worse than the disease. The Doctor is experimenting on the patients, using some sort of serum to make their dreams worse, not better.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/scientist.png"
-          }
-        }
-      ]
-    },
-    "Start6": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start7",
-          "Text": "Using stolen equipment and his own ingenuity, Sax has fashioned a weapon and engineered his escape. He aims to free his fellow veterans and expose Tyree's crimes to the world.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/hunter.png"
-          }
-        }
-      ]
-    },                
-    "Start7": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start8",
-          "Text": "Sax is determined to find the formula for the drug Tyree is injecting his patients with. Once he secures that, he can escape out the front door.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/scientist.png"
-          }
-        }
-      ]
-    },
-    "Start8": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start9",
-          "Text": "Some of Sax's fellow patients might be of assistance. Sax can move next to them to try and help them escape, but not all of them will be friendly...",
-          "Image":
-          {
+          "Text": "Some of the patients are still themselves. Some are not, though they wear the same faces, and I cannot tell which until I am close enough to touch them. God help me, I must try.",
+          "Image": {
             "Path": "ui/dialog/Lvl03/patient_still.png"
           }
         }
       ]
     },
-    "Start9": 
-    {
+    "Start5": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "And anyone or anything that bars his way will get the same treatment Sax gave the Hun during the war.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/hunter.png"
+          "Next": "Start6",
+          "Text": "End a move within three paces of a patient to free them. The first will join you. After that a patient may join you, or may be one of the Infected and join the Denizens. No more than three will join you.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/intruders2.png"
+          }
+        }
+      ]
+    },
+    "Start6": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start7",
+          "Text": "Only one of Tyree's four vials holds the formula, and it is marked for you. Come within three paces of it to take it. Whoever carries it has Hand Antidote, which passes it to a friend beside them, in place of their own gear.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/intruders2.png"
+          }
+        }
+      ]
+    },
+    "Start7": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "Taking the formula sounds the alarm, and Tyree can sound it sooner from within four paces of you. Then orderlies come in at the start of each of your turns. Carry the formula out the front door to win. If its carrier dies, or all of you do, you lose.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/intruders2.png"
           }
         }
       ]

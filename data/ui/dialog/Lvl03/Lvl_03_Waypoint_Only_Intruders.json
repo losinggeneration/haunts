@@ -1,17 +1,13 @@
 {
   "Size": "medium",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "The escapees have stolen Dr. Tyree's formula.  The character carrying the formula must now escape the sanitorium.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl03/intruders2a.png"
+          "Text": "I have the formula. Now whoever carries it must reach the front door alive. If they fall, Tyree will have it back, and all of this will have been for nothing.",
+          "Image": {
+            "Path": "ui/dialog/Lvl03/hunter.png"
           }
         }
       ]
