@@ -42,7 +42,7 @@ func (gs *gameScript) syncEnd() {
 func startGameScript(gp *GamePanel, path string, player *Player, data map[string]string, game_key mrgnet.GameKey) {
 	// Clear out the panel, now the script can do whatever it wants
 	player.Script_path = path
-	gp.AnchorBox = gui.MakeAnchorBox(gui.Dims{1024, 768})
+	gp.AnchorBox = gui.MakeAnchorBox(gui.Dims{Dx: 1024, Dy: 768})
 	base.Log().Printf("startGameScript")
 	if path != "" && !filepath.IsAbs(path) {
 		path = filepath.Join(base.GetDataDir(), "scripts", filepath.FromSlash(path))
@@ -468,7 +468,7 @@ func selectHouse(gp *GamePanel) lua.LuaGoFunction {
 			base.Error().Printf("Error selecting map: %v", err)
 			return 0
 		}
-		gp.AnchorBox.AddChild(selector, gui.Anchor{0.5, 0.5, 0.5, 0.5})
+		gp.AnchorBox.AddChild(selector, gui.Anchor{Wx: 0.5, Wy: 0.5, Bx: 0.5, By: 0.5})
 		gp.script.syncEnd()
 
 		name := <-output
@@ -582,8 +582,8 @@ func loadGameStateRaw(gp *GamePanel, L *lua.State, state string) {
 	if viewer != nil {
 		gp.game.viewer.SetState(hv_state)
 	}
-	gp.AnchorBox.AddChild(gp.game.viewer, gui.Anchor{0.5, 0.5, 0.5, 0.5})
-	gp.AnchorBox.AddChild(MakeOverlay(gp.game), gui.Anchor{0.5, 0.5, 0.5, 0.5})
+	gp.AnchorBox.AddChild(gp.game.viewer, gui.Anchor{Wx: 0.5, Wy: 0.5, Bx: 0.5, By: 0.5})
+	gp.AnchorBox.AddChild(MakeOverlay(gp.game), gui.Anchor{Wx: 0.5, Wy: 0.5, Bx: 0.5, By: 0.5})
 }
 
 func loadGameState(gp *GamePanel) lua.LuaGoFunction {
@@ -728,7 +728,7 @@ func chooserFromFile(gp *GamePanel) lua.LuaGoFunction {
 			base.Error().Printf("Error making chooser: %v", err)
 			return 0
 		}
-		gp.AnchorBox.AddChild(chooser, gui.Anchor{0.5, 0.5, 0.5, 0.5})
+		gp.AnchorBox.AddChild(chooser, gui.Anchor{Wx: 0.5, Wy: 0.5, Bx: 0.5, By: 0.5})
 		gp.script.syncEnd()
 
 		res := <-done
@@ -763,9 +763,9 @@ func loadHouse(gp *GamePanel) lua.LuaGoFunction {
 		gp.game.script = gp.script
 		base.Log().Printf("script = %p", gp.game.script)
 
-		gp.AnchorBox = gui.MakeAnchorBox(gui.Dims{1024, 768})
-		gp.AnchorBox.AddChild(gp.game.viewer, gui.Anchor{0.5, 0.5, 0.5, 0.5})
-		gp.AnchorBox.AddChild(MakeOverlay(gp.game), gui.Anchor{0.5, 0.5, 0.5, 0.5})
+		gp.AnchorBox = gui.MakeAnchorBox(gui.Dims{Dx: 1024, Dy: 768})
+		gp.AnchorBox.AddChild(gp.game.viewer, gui.Anchor{Wx: 0.5, Wy: 0.5, Bx: 0.5, By: 0.5})
+		gp.AnchorBox.AddChild(MakeOverlay(gp.game), gui.Anchor{Wx: 0.5, Wy: 0.5, Bx: 0.5, By: 0.5})
 
 		base.Log().Printf("Done making stuff")
 		return 0
@@ -796,13 +796,13 @@ func showMainBar(gp *GamePanel, player *Player) lua.LuaGoFunction {
 				LuaDoError(L, err.Error())
 				return 0
 			}
-			gp.AnchorBox.AddChild(gp.main_bar, gui.Anchor{0.5, 0, 0.5, 0})
+			gp.AnchorBox.AddChild(gp.main_bar, gui.Anchor{Wx: 0.5, Wy: 0, Bx: 0.5, By: 0})
 			system, err := MakeSystemMenu(gp, player)
 			if err != nil {
 				LuaDoError(L, err.Error())
 				return 0
 			}
-			gp.AnchorBox.AddChild(system, gui.Anchor{1, 1, 1, 1})
+			gp.AnchorBox.AddChild(system, gui.Anchor{Wx: 1, Wy: 1, Bx: 1, By: 1})
 		}
 		return 0
 	}
@@ -958,7 +958,7 @@ func placeEntities(gp *GamePanel) lua.LuaGoFunction {
 			base.Error().Printf("Unable to make entity placer: %v", err)
 			return 0
 		}
-		gp.AnchorBox.AddChild(ep, gui.Anchor{0, 0, 0, 0})
+		gp.AnchorBox.AddChild(ep, gui.Anchor{Wx: 0, Wy: 0, Bx: 0, By: 0})
 		for i, kid := range gp.AnchorBox.GetChildren() {
 			base.Log().Printf("Kid[%d] = %s", i, kid.String())
 		}
@@ -1053,7 +1053,7 @@ func dialogBox(gp *GamePanel) lua.LuaGoFunction {
 			base.Error().Printf("Error making dialog: %v", err)
 			return 0
 		}
-		gp.AnchorBox.AddChild(box, gui.Anchor{0.5, 0.5, 0.5, 0.5})
+		gp.AnchorBox.AddChild(box, gui.Anchor{Wx: 0.5, Wy: 0.5, Bx: 0.5, By: 0.5})
 		gp.script.syncEnd()
 
 		var choices []string
@@ -1171,7 +1171,7 @@ func pickFromN(gp *GamePanel) lua.LuaGoFunction {
 		}
 		chooser = hui.MakeRosterChooser(options, selector, on_complete, nil)
 		gp.script.syncStart()
-		gp.AddChild(chooser, gui.Anchor{0.5, 0.5, 0.5, 0.5})
+		gp.AddChild(chooser, gui.Anchor{Wx: 0.5, Wy: 0.5, Bx: 0.5, By: 0.5})
 		gp.script.syncEnd()
 		<-done
 		return 1

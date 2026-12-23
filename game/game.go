@@ -31,7 +31,7 @@ type GamePanel struct {
 
 func MakeGamePanel(script string, p *Player, data map[string]string, game_key mrgnet.GameKey) *GamePanel {
 	var gp GamePanel
-	gp.AnchorBox = gui.MakeAnchorBox(gui.Dims{1024, 768})
+	gp.AnchorBox = gui.MakeAnchorBox(gui.Dims{Dx: 1024, Dy: 768})
 	if p == nil {
 		p = &Player{}
 	}

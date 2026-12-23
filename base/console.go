@@ -35,7 +35,7 @@ func MakeConsole() *Console {
 	var c Console
 	c.BasicZone.Ex = true
 	c.BasicZone.Ey = true
-	c.BasicZone.Request_dims = gui.Dims{1000, 1000}
+	c.BasicZone.Request_dims = gui.Dims{Dx: 1000, Dy: 1000}
 	c.input = bufio.NewReader(log_console)
 	c.dict = GetDictionary(12)
 	return &c

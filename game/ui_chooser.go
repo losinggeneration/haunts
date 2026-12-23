@@ -301,8 +301,8 @@ func InsertMapChooser(ui gui.WidgetParent, only map[string]bool, chosen func(str
 		ch.selector = SelectInRange(ch.min, ch.max)
 	}
 	ch.info_region = gui.Region{
-		gui.Point{ch.layout.Info.X, ch.layout.Info.Y},
-		gui.Dims{ch.layout.Info.Dx, ch.layout.Info.Dy},
+		Point: gui.Point{X: ch.layout.Info.X, Y: ch.layout.Info.Y},
+		Dims:  gui.Dims{Dx: ch.layout.Info.Dx, Dy: ch.layout.Info.Dy},
 	}
 	ui.AddChild(&ch)
 	return nil
@@ -360,8 +360,8 @@ func MakeChooser(opts []Option) (*Chooser, <-chan []string, error) {
 		ch.selector = SelectInRange(ch.min, ch.max)
 	}
 	ch.info_region = gui.Region{
-		gui.Point{ch.layout.Info.X, ch.layout.Info.Y},
-		gui.Dims{ch.layout.Info.Dx, ch.layout.Info.Dy},
+		Point: gui.Point{X: ch.layout.Info.X, Y: ch.layout.Info.Y},
+		Dims:  gui.Dims{Dx: ch.layout.Info.Dx, Dy: ch.layout.Info.Dy},
 	}
 	return &ch, done, nil
 }
@@ -409,7 +409,7 @@ func doApproach(cur, target float64, dt int64) float64 {
 }
 
 func (c *Chooser) Requested() gui.Dims {
-	return gui.Dims{1024, 768}
+	return gui.Dims{Dx: 1024, Dy: 768}
 }
 
 func (c *Chooser) Expandable() (bool, bool) {

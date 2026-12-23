@@ -165,8 +165,8 @@ func editMode() {
 				}
 			}
 			chooser = gui.MakeFileChooser(filepath.Join(datadir, fmt.Sprintf("%ss", editor_name)), callback, gui.MakeFileFilter(fmt.Sprintf(".%s", editor_name)))
-			anchor = gui.MakeAnchorBox(gui.Dims{wdx, wdy})
-			anchor.AddChild(chooser, gui.Anchor{0.5, 0.5, 0.5, 0.5})
+			anchor = gui.MakeAnchorBox(gui.Dims{Dx: wdx, Dy: wdy})
+			anchor.AddChild(chooser, gui.Anchor{Wx: 0.5, Wy: 0.5, Bx: 0.5, By: 0.5})
 			ui.AddChild(anchor)
 			ui.TakeFocus(chooser)
 		}
@@ -194,7 +194,7 @@ type lowerLeftTable struct {
 }
 
 func (llt *lowerLeftTable) AddChild(w gui.Widget) {
-	llt.AnchorBox.AddChild(w, gui.Anchor{0, 0, 0, 0})
+	llt.AnchorBox.AddChild(w, gui.Anchor{Wx: 0, Wy: 0, Bx: 0, By: 0})
 }
 
 // revision returns the git commit that the binary was built from.
@@ -246,7 +246,7 @@ func main() {
 	base.InitShaders()
 	runtime.GOMAXPROCS(8)
 	var err error
-	ui, err = gui.Make(gin.In(), gui.Dims{wdx, wdy}, filepath.Join(datadir, "fonts", "skia.ttf"))
+	ui, err = gui.Make(gin.In(), gui.Dims{Dx: wdx, Dy: wdy}, filepath.Join(datadir, "fonts", "skia.ttf"))
 	if err != nil {
 		panic(err.Error())
 	}
@@ -276,7 +276,7 @@ func main() {
 	game.Restart = func() {
 		base.Log().Printf("Restarting...")
 		ui.RemoveChild(game_box)
-		game_box = &lowerLeftTable{gui.MakeAnchorBox(gui.Dims{1024, 768})}
+		game_box = &lowerLeftTable{gui.MakeAnchorBox(gui.Dims{Dx: 1024, Dy: 768})}
 		err = game.InsertStartMenu(game_box)
 		if err != nil {
 			panic(err)

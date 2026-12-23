@@ -226,7 +226,7 @@ func (sm *OnlineMenu) showError(what string, err error) {
 }
 
 func (sm *OnlineMenu) Requested() gui.Dims {
-	return gui.Dims{1024, 768}
+	return gui.Dims{Dx: 1024, Dy: 768}
 }
 
 func (sm *OnlineMenu) Expandable() (bool, bool) {
@@ -367,7 +367,7 @@ func (sm *OnlineMenu) Think(g *gui.Gui, t int64) {
 		}
 
 		sm.hover_game = nil
-		if (gui.Point{sm.mx, sm.my}.Inside(glb.Scroll.Region())) {
+		if (gui.Point{X: sm.mx, Y: sm.my}.Inside(glb.Scroll.Region())) {
 			for i := range glb.games {
 				game := &glb.games[i]
 				var region gui.Region
@@ -375,7 +375,7 @@ func (sm *OnlineMenu) Think(g *gui.Gui, t int64) {
 				region.Y = game.join.(*Button).bounds.y
 				region.Dx = glb.Scroll.Dx
 				region.Dy = int(base.GetDictionary(sm.layout.Text.Size).MaxHeight())
-				if (gui.Point{sm.mx, sm.my}.Inside(region)) {
+				if (gui.Point{X: sm.mx, Y: sm.my}.Inside(region)) {
 					sm.hover_game = game
 				}
 				game.join.Think(sm.region.X, sm.region.Y, sm.mx, sm.my, dt)
@@ -415,7 +415,7 @@ func (sm *OnlineMenu) Respond(g *gui.Gui, group gui.EventGroup) bool {
 			}
 		}
 		for _, glb := range []*gameListBox{&sm.layout.Active, &sm.layout.Unstarted} {
-			inside := gui.Point{sm.mx, sm.my}.Inside(glb.Scroll.Region())
+			inside := gui.Point{X: sm.mx, Y: sm.my}.Inside(glb.Scroll.Region())
 			if cursor == nil || inside {
 				for _, game := range glb.games {
 					if game.join.handleClick(sm.mx, sm.my, nil) {
@@ -436,7 +436,7 @@ func (sm *OnlineMenu) Respond(g *gui.Gui, group gui.EventGroup) bool {
 		}
 	}
 	for _, glb := range []*gameListBox{&sm.layout.Active, &sm.layout.Unstarted} {
-		inside := gui.Point{sm.mx, sm.my}.Inside(glb.Scroll.Region())
+		inside := gui.Point{X: sm.mx, Y: sm.my}.Inside(glb.Scroll.Region())
 		if cursor == nil || inside {
 			for _, game := range glb.games {
 				if game.join.Respond(group, nil) {

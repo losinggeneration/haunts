@@ -68,7 +68,7 @@ func InsertCreditsMenu(ui gui.WidgetParent) error {
 }
 
 func (cm *CreditsMenu) Requested() gui.Dims {
-	return gui.Dims{1024, 768}
+	return gui.Dims{Dx: 1024, Dy: 768}
 }
 
 func (cm *CreditsMenu) Expandable() (bool, bool) {

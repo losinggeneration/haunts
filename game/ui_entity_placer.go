@@ -143,7 +143,7 @@ func MakeEntityPlacer(game *Game, roster_names []string, roster_costs []int, min
 
 func (ep *EntityPlacer) Requested() gui.Dims {
 	data := ep.layout.Texture.Data()
-	return gui.Dims{data.Dx(), data.Dy()}
+	return gui.Dims{Dx: data.Dx(), Dy: data.Dy()}
 }
 
 func (ep *EntityPlacer) Expandable() (bool, bool) {

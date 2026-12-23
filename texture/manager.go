@@ -286,7 +286,7 @@ func handleLoadRequest(req loadRequest) {
 		canvas = ga
 	} else {
 		pix = make([]byte, 4*req.data.dx*req.data.dy)
-		canvas = &image.RGBA{pix, 4 * req.data.dx, im.Bounds()}
+		canvas = &image.RGBA{Pix: pix, Stride: 4 * req.data.dx, Rect: im.Bounds()}
 	}
 	draw.Draw(canvas, im.Bounds(), im, image.Point{}, draw.Src)
 	load_mutex.Lock()

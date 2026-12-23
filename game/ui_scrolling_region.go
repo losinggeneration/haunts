@@ -35,5 +35,5 @@ func (sr *ScrollingRegion) Think(dt int64) {
 }
 
 func (sr *ScrollingRegion) Region() gui.Region {
-	return gui.Region{gui.Point{sr.X, sr.Y}, gui.Dims{sr.Dx, sr.Dy}}
+	return gui.Region{Point: gui.Point{X: sr.X, Y: sr.Y}, Dims: gui.Dims{Dx: sr.Dx, Dy: sr.Dy}}
 }

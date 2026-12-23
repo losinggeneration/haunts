@@ -98,7 +98,7 @@ func (ui *UiSelectMap) String() string {
 }
 
 func (ui *UiSelectMap) Requested() gui.Dims {
-	return gui.Dims{1024, 768}
+	return gui.Dims{Dx: 1024, Dy: 768}
 }
 
 func (ui *UiSelectMap) Expandable() (bool, bool) {

@@ -81,7 +81,7 @@ func (s *sheet) compose(pixer chan<- []byte) {
 		}
 	}
 	rect := image.Rect(0, 0, s.dx, s.dy)
-	canvas := &image.RGBA{make([]byte, 4*s.dx*s.dy), 4 * s.dx, rect}
+	canvas := &image.RGBA{Pix: make([]byte, 4*s.dx*s.dy), Stride: 4 * s.dx, Rect: rect}
 	for fid, rect := range s.rects {
 		name := s.anim.Node(fid.node).Line(0) + ".png"
 		file, err := os.Open(filepath.Join(s.path, fmt.Sprintf("%d", fid.facing), name))

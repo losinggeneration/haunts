@@ -138,8 +138,8 @@ func MakeRosterChooser(options []Option, selector Selector, on_complete func(map
 		return nil
 	}
 	rc.Request_dims = gui.Dims{
-		rc.layout.Down.Data().Dx() + rc.layout.Option.Dx,
-		rc.layout.Num_options*rc.layout.Option.Dy + 2*int(base.GetDictionary(15).MaxHeight()),
+		Dx: rc.layout.Down.Data().Dx() + rc.layout.Option.Dx,
+		Dy: rc.layout.Num_options*rc.layout.Option.Dy + 2*int(base.GetDictionary(15).MaxHeight()),
 	}
 	rc.selected = make(map[int]bool)
 	rc.selector = selector
@@ -186,7 +186,7 @@ func (rc *RosterChooser) Respond(ui *gui.Gui, group gui.EventGroup) bool {
 	}
 	if found, event := group.FindEvent(gin.MouseLButton); found && event.Type == gin.Press {
 		x, y := event.Key.Cursor().Point()
-		gp := gui.Point{x, y}
+		gp := gui.Point{X: x, Y: y}
 		if gp.Inside(rc.render.down) {
 			rc.focus += rc.layout.Num_options
 			return true
@@ -261,8 +261,8 @@ func (rc *RosterChooser) Draw(r gui.Region) {
 		y := r.Y + r.Dy - rc.layout.Option.Dy + int(float64(rc.layout.Option.Dy)*rc.focus_pos)
 		for i := range rc.options {
 			rc.render.options[i] = gui.Region{
-				gui.Point{x, y},
-				gui.Dims{rc.layout.Option.Dx, rc.layout.Option.Dy},
+				Point: gui.Point{X: x, Y: y},
+				Dims:  gui.Dims{Dx: rc.layout.Option.Dx, Dy: rc.layout.Option.Dy},
 			}
 			hovered := rc.mouse.Inside(rc.render.options[i])
 			selected := rc.selected[i]
@@ -282,12 +282,12 @@ func (rc *RosterChooser) Draw(r gui.Region) {
 		x2 := float64(x + (2*r.Dx)/3)
 
 		rc.render.done = gui.Region{
-			gui.Point{x, r.Y},
-			gui.Dims{r.Dx / 2, int(d.MaxHeight() * 2)},
+			Point: gui.Point{X: x, Y: r.Y},
+			Dims:  gui.Dims{Dx: r.Dx / 2, Dy: int(d.MaxHeight() * 2)},
 		}
 		rc.render.undo = gui.Region{
-			gui.Point{x + r.Dx/2, r.Y},
-			gui.Dims{r.Dx / 2, int(d.MaxHeight() * 2)},
+			Point: gui.Point{X: x + r.Dx/2, Y: r.Y},
+			Dims:  gui.Dims{Dx: r.Dx / 2, Dy: int(d.MaxHeight() * 2)},
 		}
 
 		if rc.mouse.Inside(rc.render.done) {
