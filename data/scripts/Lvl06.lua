@@ -1,3 +1,6 @@
+-- After this round the Golem goes to whichever side has drawn it nearer,
+-- or if neither has, to the next side to draw it.
+Dawn = 30
 
 --****TUTORIAL SECTION****--
 function IsStoryMode()
@@ -223,11 +226,11 @@ function OnAction(intruders, round, exec)
         PushGolem(exec.Ent.Side.Intruder)
         --If the golem reaches the doors on either side, the opposing side wins.
         Script.SetAp(exec.Ent, 0)
-        if store.ScoreCounter >= 20 then
+        if store.ScoreCounter >= 20 or (store.SuddenDeath and store.ScoreCounter > 10) then
           Script.Sleep(2)
           GameOver("ui/dialog/Lvl06/Lvl_06_Victory_Intruders.json")
         end
-        if store.ScoreCounter <= 0 then
+        if store.ScoreCounter <= 0 or (store.SuddenDeath and store.ScoreCounter < 10) then
           Script.Sleep(2)
           GameOver("ui/dialog/Lvl06/Lvl_06_Victory_Denizens.json")
         end
@@ -250,6 +253,19 @@ function OnAction(intruders, round, exec)
 end
 
 function RoundEnd(intruders, round)
+  -- After the Intruders' turn both sides have had as many turns.
+  if intruders and round >= Dawn and not store.bChoiceMode then
+    if store.ScoreCounter > 10 then
+      GameOver("ui/dialog/Lvl06/Lvl_06_Victory_Intruders.json")
+      return
+    end
+    if store.ScoreCounter < 10 then
+      GameOver("ui/dialog/Lvl06/Lvl_06_Victory_Denizens.json")
+      return
+    end
+    store.SuddenDeath = true
+  end
+
   if Net.Active() then
     Net.UpdateExecs(Script.SaveGameState(), store.execs)
     Script.ShowMainBar(false)
@@ -470,7 +486,8 @@ end
 
 function ZeroMasterAp()
   for _, ent in pairs(Script.GetAllEnts()) do
-    if ent.Name ~= "Prof. Keith Evans" and ent.Name ~= "Sir Wilhem" then
+    -- The Golem has no stats.
+    if ent.HpCur and ent.Name ~= "Prof. Keith Evans" and ent.Name ~= "Sir Wilhem" then
       Script.SetAp(ent, 0)
     end  
   end

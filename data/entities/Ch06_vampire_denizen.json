@@ -1,5 +1,6 @@
 {
   "Name": "Subject Orlac",
+  "Ai_path": "ais/ch06/golem.lua",
   "Dx": 1,
   "Dy": 1,
   "Sprite_path" : "entities/vamp_fem",

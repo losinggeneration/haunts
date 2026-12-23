@@ -5,9 +5,6 @@
   "Texture"   : {
     "Path": "actions/icons/summon_shade.png"
   },
-  "Sounds"   : {
-    "summon": "Haunts//SFX/Denizens/Cultists/Cult Leader/Summon"
-  },
   "Ap"       : 15,
   "Range"    : 3,
   "Ent_name" : "Serum Fiend",

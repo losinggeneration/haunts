@@ -1,5 +1,6 @@
 {
   "Name": "Professor Keith Evans",
+  "Ai_path": "ais/ch06/golem.lua",
   "Dx": 1,
   "Dy": 1,
   "Sprite_path" : "entities/collector",
@@ -12,7 +13,7 @@
     "Aetheric Flintlocks",
     "Talismanic Aura",
     "Brandish Idol",
-    "Codex"
+    "Pistol"
   ],
   "Walking_speed": 0.5,
   "ExplorerEnt": 

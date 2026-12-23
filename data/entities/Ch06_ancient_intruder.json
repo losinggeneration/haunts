@@ -1,5 +1,6 @@
 {
   "Name": "Codename: Ancient",
+  "Ai_path": "ais/ch06/golem.lua",
   "Dx": 1,
   "Dy": 1,
   "Sprite_path" : "entities/ancient",
@@ -16,10 +17,12 @@
     "Hypnotic Ritual",
     "Raise Corpse"
   ],
-  "HauntEnt": {
-    "Cost":    15,
-    "Minions": 25,
-    "Level":   "Master"
+  "ExplorerEnt": {
+    "Gear_names": [
+      "Pick Me Ups",
+      "Experimental Battery",
+      "Spectral Goggles v2"
+    ]
   },
   "Base": {
     "Ap_max": 10,

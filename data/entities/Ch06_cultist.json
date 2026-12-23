@@ -1,5 +1,6 @@
 {
   "Name": "Cultist for Bohn",
+  "Ai_path": "ais/ch06/golem.lua",
   "Dx": 1,
   "Dy": 1,
   "Sprite_path" : "entities/robed_cultist",
@@ -26,6 +27,5 @@
   "Sounds": {
     "step": "Haunts/SFX/Intruders/Footsteps"
   },
-  "Dissolve": true,
-  "ai_path": "ais/wraith_new.lua"
+  "Dissolve": true
 }
