@@ -113,6 +113,11 @@ func (s Inst) modifiedBase(kind Kind) Base {
 	return b
 }
 
+// Base returns the stats before any conditions change them.
+func (s Inst) Base() Base {
+	return s.inst.Base
+}
+
 func (s Inst) HpCur() int {
 	return s.inst.Dynamic.Hp
 }

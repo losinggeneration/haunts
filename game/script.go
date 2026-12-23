@@ -129,6 +129,7 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 		"UpdateExecs":         func() { gp.script.L.PushGoClosure(updateExecsFunc(gp)) },
 		"Wait":                func() { gp.script.L.PushGoClosure(netWaitFunc(gp)) },
 		"LatestStateAndExecs": func() { gp.script.L.PushGoClosure(netLatestStateAndExecsFunc(gp)) },
+		"CheckTurn":           func() { gp.script.L.PushGoClosure(netCheckTurnFunc(gp)) },
 	})
 	gp.script.L.SetMetaTable(-2)
 	gp.script.L.SetGlobal("Net")
@@ -364,6 +365,7 @@ func (gs *gameScript) OnRound(g *Game) {
 
 			// The script uses random numbers as well, but not when this gets
 			// replayed. So a replay needs to know where we were.
+			g.nextActionRand()
 			rng, err := g.Rand.MarshalBinary()
 			if err != nil {
 				base.Error().Printf("Unable to encode the random number generator: %v", err)
@@ -631,7 +633,12 @@ func doExec(gp *GamePanel) lua.LuaGoFunction {
 		L.GetTable(-2)
 		rng := L.ToString(-1)
 		L.Pop(1)
-		if rng != "" { // older games don't have it
+		if gp.game.net.key != "" {
+			// What the other player sent can't be trusted.
+			gp.script.syncStart()
+			gp.game.nextActionRand()
+			gp.script.syncEnd()
+		} else if rng != "" { // older games don't have it
 			state, err := base64.StdEncoding.DecodeString(rng)
 			if err == nil {
 				gp.script.syncStart()
@@ -1715,6 +1722,16 @@ func endGameFunc(gp *GamePanel) lua.LuaGoFunction {
 		if !LuaCheckParamsOk(L, "EndGame") {
 			return 0
 		}
+		if key := gp.game.net.key; key != "" {
+			// So that leaving it now doesn't count as giving up.
+			var net_id mrgnet.NetId
+			fmt.Sscanf(base.GetStoreVal("netid"), "%d", &net_id)
+			var resp mrgnet.UpdateGameResponse
+			err := mrgnet.DoAction("update", mrgnet.UpdateGameRequest{Id: net_id, Game_key: key, Over: true}, &resp)
+			if err != nil {
+				base.Error().Printf("Unable to tell the server that the game is over: %v", err)
+			}
+		}
 		gp.script.syncStart()
 		defer gp.script.syncEnd()
 		gp.game.Ents = nil
@@ -1777,6 +1794,8 @@ func updateStateFunc(gp *GamePanel) lua.LuaGoFunction {
 			base.Error().Printf("Error updating game state: %v", err)
 			return 0
 		}
+		gp.game.net.seed = resp.Seed
+		gp.game.net.actions = 0
 		base.Log().Printf("UpdateState: Turn = %d, Side = %d", gp.game.Turn, gp.game.Side)
 		return 0
 	}
@@ -1818,6 +1837,8 @@ func updateExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 	}
 }
 
+// netWaitFunc waits for the other player's turn, and returns false if they
+// gave up instead.
 func netWaitFunc(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
 		if !LuaCheckParamsOk(L, "Wait") {
@@ -1840,6 +1861,10 @@ func netWaitFunc(gp *GamePanel) lua.LuaGoFunction {
 			// keep trying even if the server can't be reached.
 			if err := mrgnet.DoAction("status", req, &resp); err != nil {
 				base.Error().Printf("Unable to check for the other player's turn: %v", err)
+			} else if resp.Game.Winner != 0 {
+				base.Log().Printf("The other player gave up")
+				L.PushBoolean(false)
+				return 1
 			} else if len(resp.Game.Before) == expect && len(resp.Game.Execs) == expect {
 				base.Log().Printf("Found the expected %d states", expect)
 				break
@@ -1848,7 +1873,8 @@ func netWaitFunc(gp *GamePanel) lua.LuaGoFunction {
 			}
 			time.Sleep(time.Second * 5)
 		}
-		return 0
+		L.PushBoolean(true)
+		return 1
 	}
 }
 
@@ -1877,13 +1903,55 @@ func netLatestStateAndExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 			return 0
 		}
 		last := len(g.Execs) - 1
-		L.PushString(string(g.Before[last]))
-		buf := bytes.NewBuffer(g.Execs[last])
 		gp.script.syncStart()
-		LuaDecodeValue(buf, L, gp.game)
-		gp.script.syncEnd()
+		defer gp.script.syncEnd()
+		if last < len(g.Seeds) {
+			gp.game.net.seed = g.Seeds[last]
+		} else {
+			base.Error().Printf("The server didn't pick the dice for turn %d", last)
+		}
+		gp.game.net.actions = 0
+
+		// This is called at the end of our turn, before anything happens to the
+		// state that we sent.
+		before, err := peekState(string(g.Before[last]))
+		if err != nil {
+			gp.game.net.problems = []string{fmt.Sprintf("can't read the start of the turn: %v", err)}
+			before = &gameDataGobbable{}
+		} else {
+			gp.game.net.problems = checkTurnStart(gp.game.Ents, before)
+		}
+
+		L.PushString(string(g.Before[last]))
+		LuaDecodeValue(bytes.NewBuffer(g.Execs[last]), L, execEnts(gp.game, before, string(g.After[last])))
 		L.PushString(string(g.After[last]))
 		return 3
+	}
+}
+
+// netCheckTurnFunc compares how the replay of the other player's turn ended
+// with the state that they sent, and returns whether the whole turn checked
+// out.
+func netCheckTurnFunc(gp *GamePanel) lua.LuaGoFunction {
+	return func(L *lua.State) int {
+		if !LuaCheckParamsOk(L, "CheckTurn", LuaString) {
+			return 0
+		}
+		gp.script.syncStart()
+		defer gp.script.syncEnd()
+		after, err := peekState(L.ToString(-1))
+		problems := gp.game.net.problems
+		gp.game.net.problems = nil
+		if err != nil {
+			problems = append(problems, fmt.Sprintf("can't read the end of the turn: %v", err))
+		} else {
+			problems = append(problems, checkTurnEnd(gp.game.Ents, after)...)
+		}
+		for _, problem := range problems {
+			base.Warn().Printf("The other player's turn doesn't check out: %s", problem)
+		}
+		L.PushBoolean(len(problems) == 0)
+		return 1
 	}
 }
 

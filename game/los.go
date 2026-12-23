@@ -135,6 +135,13 @@ type gameDataTransient struct {
 		key  mrgnet.GameKey
 		game *mrgnet.Game
 		side Side
+
+		// The seed for this turn's dice, and how many actions used them so far.
+		seed    uint64
+		actions uint64
+
+		// What didn't add up about the other player's last turn.
+		problems []string
 	}
 }
 

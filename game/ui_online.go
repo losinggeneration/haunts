@@ -222,7 +222,7 @@ func (sm *OnlineMenu) showError(what string, err error) {
 	if errors.Is(err, mrgnet.ErrNoConnection) {
 		err = mrgnet.ErrNoConnection // the rest is too long to show
 	}
-	sm.layout.Error.err = err.Error()
+	sm.layout.Error.err = "ERROR: " + err.Error()
 }
 
 func (sm *OnlineMenu) Requested() gui.Dims {
@@ -288,8 +288,13 @@ func (sm *OnlineMenu) Think(g *gui.Gui, t int64) {
 				game_key := list.Game_keys[j]
 				active := (glb == &sm.layout.Active)
 				in_joingame := false
+				won := list.Games[j].Winner == net_id
 				b.f = func(interface{}) {
 					if in_joingame {
+						return
+					}
+					if won {
+						sm.layout.Error.err = "The other player gave up, so you won that game."
 						return
 					}
 					in_joingame = true
@@ -336,6 +341,9 @@ func (sm *OnlineMenu) Think(g *gui.Gui, t int64) {
 				if active {
 					d := Button{}
 					d.Text.String = "Delete!"
+					if g := list.Games[j]; g.Intruders_name != "" && !g.Done() {
+						d.Text.String = "Give up!" // see the kill action
+					}
 					d.Text.Justification = "right"
 					d.Text.Size = sm.layout.Text.Size
 					d.f = func(interface{}) {
@@ -531,7 +539,7 @@ func (sm *OnlineMenu) Draw(region gui.Region) {
 		gl.Color4ub(255, 0, 0, 255)
 		l := sm.layout.Error
 		d := base.GetDictionary(l.Size)
-		d.RenderString(fmt.Sprintf("ERROR: %s", l.err), float64(l.X), float64(l.Y), 0, d.MaxHeight(), gui.Left)
+		d.RenderString(l.err, float64(l.X), float64(l.Y), 0, d.MaxHeight(), gui.Left)
 	}
 }
 
