@@ -1,0 +1,16 @@
+{
+  "Size": "medium",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "The Golem waits at the rift. Reach it this turn, or it draws from it.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/golem.png"
+          }
+        }
+      ]
+    }
+  }
+}

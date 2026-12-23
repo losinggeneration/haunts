@@ -1,0 +1,16 @@
+{
+  "Size": "medium",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Text": "The Golem draws from the rift, and shades come through. {left} more and it lives.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/golem.png"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "Size": "medium",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "The rift turns on the Golem. It has {hp} left.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/occultist3.png"
+          }
+        }
+      ]
+    }
+  }
+}

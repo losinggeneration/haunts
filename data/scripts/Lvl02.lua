@@ -1,3 +1,25 @@
+-- The Golem wakes beneath the Bosch Estate.
+--
+-- One rift is open at a time, and both sides have a waypoint on it.  If the
+-- Golem is still within RiftRange of it when its turn starts it draws from
+-- it, and shades come through around it.  After Draws of them the Denizens
+-- win.  An Intruder that gets within RiftRange first, or while the Golem
+-- waits there, turns the rift on the Golem instead, for Feedback damage.
+-- Either way that rift closes for good and another one opens.  The
+-- Intruders win when the Golem is destroyed, the Denizens if every Intruder
+-- dies.
+
+RiftRange = 3
+Draws = 3
+Feedback = 20
+Shades = 3
+MasterName = "Golem"
+ServitorEnts = {
+  {"Angry Shade", 1},
+  {"Lost Soul", 1},
+  {"Vengeful Wraith", 2},
+}
+
 function setLosModeToRoomsWithSpawnsMatching(side, pattern)
   sp = Script.GetSpawnPointsMatching(pattern)
   rooms = {}
@@ -14,6 +36,20 @@ function Side()
   return store.side
 end
 
+-- Rules only run for the player whose turn it is, so in pass and play this
+-- is whoever is at the keyboard.  Against the computer the player only hears
+-- about their own side.
+function Tell(side, dialog, args)
+  if Side() ~= "Humans" and Side() ~= side then
+    return
+  end
+  if args then
+    Script.DialogBox(dialog, args)
+  else
+    Script.DialogBox(dialog)
+  end
+end
+
 function OnStartup()
   if Net.Active() and CheckGameOver() then
     return
@@ -24,330 +60,291 @@ function OnStartup()
   end
   Script.SetMusicParam("tension_level", store.tension)
   if Net.Active() then
-    if Side() == "Denizens" then
-      Script.SetVisibility("denizens")
-    else
-      Script.SetVisibility("intruders")
-    end
+    Script.SetVisibility(string.lower(Side()))
   end
 end
 
 function Init(data)
   if Net.Active() then
-    -- The Init() function will only be run by the player starting the game who
-    -- is necessarily the Denizens player.
+    -- Only the player starting the game runs Init(), and they're the Denizens.
     side_choices = {"Denizens"}
   else
     side_choices = Script.ChooserFromFile("ui/start/versus/side.json")
   end
 
-  -- check data.map == "random" or something else
   Script.LoadHouse("Lvl_02_Basement_Lab")
   Script.PlayMusic("Haunts/Music/Adaptive/Bed 1")
-  Script.SetMusicParam("tension_level", 0.1)   
-  store.tension = 0.1
+  Tension(0.1)
 
   store.side = side_choices[1]
-  if Side() == "Humans" or Net.Active() then
+  if store.side == "Humans" or Net.Active() then
     Script.BindAi("denizen", "human")
     Script.BindAi("minions", "minions.lua")
     Script.BindAi("intruder", "human")
-  else
-    if Side() == "Denizens" then
-      Script.BindAi("denizen", "human")
-      Script.BindAi("minions", "minions.lua")
-      Script.BindAi("intruder", "intruders.lua")
-    end
-    if Side() == "Intruders" then
-      Script.BindAi("denizen", "denizens.lua")
-      Script.BindAi("minions", "minions.lua")
-      Script.BindAi("intruder", "human")
-    end
+  elseif store.side == "Denizens" then
+    Script.BindAi("denizen", "human")
+    Script.BindAi("minions", "minions.lua")
+    Script.BindAi("intruder", "intruders.lua")
+  elseif store.side == "Intruders" then
+    Script.BindAi("denizen", "denizens.lua")
+    Script.BindAi("minions", "minions.lua")
+    Script.BindAi("intruder", "human")
   end
 
-  store.DeathCounter = 0
-
-  relic_spawn = Script.GetSpawnPointsMatching("Relic_Spawn")
-  i = 1
-  store.RelicPositions = {}
-  for _, spawn in pairs(relic_spawn) do
-    store.RelicPositions[i] = spawn.Pos
-    i = i + 1
-    Script.SpawnEntityAtPosition("Rift", spawn.Pos)
+  store.Rifts = {}
+  for _, spawn in pairs(Script.GetSpawnPointsMatching("Relic_Spawn")) do
+    table.insert(store.Rifts, Script.SpawnEntityAtPosition("Rift", spawn.Pos))
   end
+  store.draws = 0
+  store.disruptions = 0
+  store.toldDraws = 0
+  store.toldDisruptions = 0
 
-
-  intruder_names = {"Collector", "Occultist", "Reporter"}
-  intruder_spawn = Script.GetSpawnPointsMatching("Intruders_Start")
-  for _, name in pairs(intruder_names) do
-    ent = Script.SpawnEntitySomewhereInSpawnPoints(name, intruder_spawn, false)
+  local intruder_spawn = Script.GetSpawnPointsMatching("Intruders_Start")
+  for _, name in pairs({"Collector", "Occultist", "Reporter"}) do
+    Script.SpawnEntitySomewhereInSpawnPoints(name, intruder_spawn, false)
   end
-  Script.SaveStore()  
 
   store.execs = {}
-  Script.DialogBox("ui/dialog/Lvl02/Lvl_02_Opening_Denizens.json")
+  Tell("Denizens", "ui/dialog/Lvl02/Lvl_02_Opening_Denizens.json")
   Script.FocusPos(Script.GetSpawnPointsMatching("Master_Start")[1].Pos)
-
   Script.SetVisibility("denizens")
-  spawn = Script.GetSpawnPointsMatching("Master_.*")
-  Script.SpawnEntitySomewhereInSpawnPoints("Golem", spawn, false)
-  store.MasterName = "Golem"
-  ServitorEnts = 
-  {
-    {"Angry Shade", 1},
-    {"Lost Soul", 1},
-    {"Vengeful Wraith", 2},
-  }  
-
+  Script.SpawnEntitySomewhereInSpawnPoints(MasterName, Script.GetSpawnPointsMatching("Master_.*"), false)
+  BindAis()
   setLosModeToRoomsWithSpawnsMatching("denizens", "Servitors_.*")
-  placed = Script.PlaceEntities("Servitors_.*", ServitorEnts, 0, 8)
-  MoveWaypoint()
-  store.execs = {}  
+  Script.PlaceEntities("Servitors_.*", ServitorEnts, 0, 8)
+  OpenRift()
+  store.execs = {}
 end
 
+-- When the computer plays the Golem or the Intruders they make for the
+-- rift.  The servitors have ais of their own.
+function BindAis()
+  for _, ent in pairs(Script.GetAllEnts()) do
+    if ent.Name == MasterName then
+      Script.BindAi(ent, "ch02/golem.lua")
+    elseif ent.Side.Intruder then
+      Script.BindAi(ent, "ch02/rift.lua")
+    end
+  end
+end
+
+function Tension(t)
+  store.tension = t
+  Script.SetMusicParam("tension_level", t)
+end
 
 function RoundStart(intruders, round)
+  turn_started = false
   if store.execs == nil then
     store.execs = {}
   end
-
-  if Net.Active() then
-    if Side() == "Denizens" then
-      Script.SetVisibility("denizens")
-      denizensOnRound()
-    else
-      Script.SetVisibility("intruders")
-      intrudersOnRound()
-    end
-  end  
+  side = {Intruder = intruders, Denizen = not intruders, Npc = false, Object = false}
 
   Script.SetLosMode("intruders", "entities")
   Script.SetLosMode("denizens", "entities")
 
-  store.game = nil
-  store.game = Script.SaveGameState()
-  side = {Intruder = intruders, Denizen = not intruders, Npc = false, Object = false}
+  if CheckWin() then
+    return
+  end
+
+  -- Online the other side's RoundEnd doesn't run here, so get this turn ready
+  -- now.
+  if Net.Active() then
+    if Side() == "Denizens" then
+      denizensOnRound()
+    else
+      intrudersOnRound()
+    end
+  end
+
+  -- The Golem waited out the Intruders' turn at the rift.
+  if not intruders and AtRift(MasterEnt()) and (not Net.Active() or Side() == "Denizens") then
+    Draw(MasterEnt())
+    if store.victory then
+      return
+    end
+  end
+
   SelectCharAtTurnStart(side)
   if Side() == "Humans" then
-    if intruders then
-      Script.SetVisibility("intruders")
-    else
-      Script.SetVisibility("denizens")
-    end
+    Script.SetVisibility(intruders and "intruders" or "denizens")
     Script.ShowMainBar(true)
   else
     Script.ShowMainBar(intruders == (Side() == "Intruders"))
   end
+  SendTurnStart()
+end
 
-  store.game = nil
+-- The turn as it starts, which is what the other player replays it from.
+-- Online it goes to the server.
+function SendTurnStart()
+  -- What happened before this is part of the state.
+  store.execs = {}
+  store.game = nil  --otherwise every state contains all of the ones before it.
+  store.game = Script.SaveGameState()
   if Net.Active() then
-    store.game = Script.SaveGameState()
-    print("Update State Round/Intruders: ", round, intruders)
-    -- What the other player replays is what happens from here on.
-    store.execs = {}
     Net.UpdateState(store.game)
-  else
-    store.game = Script.SaveGameState()
-  end  
+  end
+  turn_started = true
 end
 
-function GetDistanceBetweenEnts(ent1, ent2)
-  v1 = ent1.Pos.X - ent2.Pos.X
-  if v1 < 0 then
-    v1 = 0-v1
+function SelectCharAtTurnStart(side)
+  local ent = GetEntityWithMostAP(side)
+  if ent then
+    Script.SelectEnt(ent)
   end
-  v2 = ent1.Pos.Y - ent2.Pos.Y
-  if v2 < 0 then
-    v2 = 0-v2
-  end
-  return v1 + v2
 end
 
-function GetDistanceBetweenPoints(pos1, pos2)
-  v1 = pos1.X - pos2.X
-  if v1 < 0 then
-    v1 = 0-v1
+function GetEntityWithMostAP(side)
+  entToSelect = nil
+  for _, ent in pairs(Script.GetAllEnts()) do
+    if (ent.Side.Intruder and side.Intruder) or (ent.Side.Denizen and side.Denizen) then
+      if not entToSelect or entToSelect.ApCur < ent.ApCur then
+        entToSelect = ent
+      end
+    end
   end
-  v2 = pos1.Y - pos2.Y
-  if v2 < 0 then
-    v2 = 0-v2
-  end
-  return v1 + v2
+  return entToSelect
 end
-
 
 function OnMove(ent, path)
-
   return table.getn(path)
 end
 
---The intruders win if anything at all kills the master, that includes the rifts.
-function CheckMasterDead()
-  master = MasterEnt()
-  if not master or master.HpCur <= 0 then
-    Script.Sleep(2)
-    GameOver("ui/dialog/Lvl02/Lvl_02_Victory_Intruders.json")
-  end
-end
-
 function OnAction(intruders, round, exec)
-
   if store.execs == nil then
     store.execs = {}
   end
   store.execs[table.getn(store.execs) + 1] = exec
+  if store.victory or not exec.Ent then
+    return
+  end
 
-  CheckMasterDead()
+  local ent = exec.Ent
+  if ent.Side.Intruder and AtRift(ent) then
+    Disrupt()
+  end
 
-  if  exec.Ent.Side.Intruder and GetDistanceBetweenPoints(exec.Ent.Pos, store.ActivePos) <= 3 and not store.bHarmedGolem then
-    --The intruders got to the relic before the master.  They win.
-    store.bHarmedGolem = true
-    --Script.SetHp(MasterEnt(), MasterEnt().HpCur - 5)
-    Script.SetMusicParam("tension_level", 0.6)
-    Script.DialogBox("ui/dialog/Lvl02/Lvl_02_Intruder_Reaches_Rift.json")
-    StoreDamage(25, MasterEnt())
-    CheckMasterDead()
-  end 
-
-  if exec.Ent.Name == store.MasterName and GetDistanceBetweenPoints(exec.Ent.Pos, store.ActivePos) <= 3 then
-    store.bHarmedGolem = false --reset this so the intruders can race to the next rift.
-    MoveWaypoint()
-    Script.SetMusicParam("tension_level", 0.3)
-    Script.DialogBox("ui/dialog/Lvl02/Lvl_02_Golem_Reaches_Rift.json")
-    SpawnMinions(exec.Ent)
-  end 
-
-  if not AnyIntrudersAlive() then
-    --game over, the denizens win.
-    Script.Sleep(2)
-    GameOver("ui/dialog/Lvl02/Lvl_02_Victory_Denizens.json")
+  if CheckWin() then
+    return
   end
 
   --after any action, if this ent's Ap is 0, we can select the next ent for them
-  if exec.Ent.ApCur == 0 then
-    nextEnt = GetEntityWithMostAP(exec.Ent.Side)
-    if nextEnt.ApCur > 0 then
+  if ent.ApCur == 0 then
+    local nextEnt = GetEntityWithMostAP(ent.Side)
+    if nextEnt and nextEnt.ApCur > 0 then
       if exec.Action.Type ~= "Move" then
         Script.Sleep(2)
       end
       Script.SelectEnt(nextEnt)
     end
-  end   
-end
-
-function MoveWaypoint()
-  if not store.bWPSetupDone then
-    store.bWPSetupDone = true
-    store.ActivePos = {}
-    store.ActivePos.X = 0
-    store.ActivePos.Y = 0
-  end
-  bNewPointFound = false
-  while not bNewPointFound do
-    indexToUse = Script.Rand(table.getn(store.RelicPositions))  
-    if store.RelicPositions[indexToUse].X ~= store.ActivePos.X or store.RelicPositions[indexToUse].Y ~= store.ActivePos.Y then
-      bNewPointFound = true
-    end
-  end
-  StoreWaypoint("Relic", "denizens", store.RelicPositions[indexToUse], 3, false) 
-  StoreWaypoint("RelicInt", "intruders", store.RelicPositions[indexToUse], 3, false) 
-  store.ActivePos = store.RelicPositions[indexToUse]
-end
-
-function SpawnMinions(mstrEnt)
-  i = 1
-  while i <= 6 do
-    --Summon a new minion
-    omgCounter = 1
-    nRandomNumberOfAwesomenoess = Script.Rand(200)
-    nRandomCounter = 1
-    for _, PossibleSpawn in pairs(Script.GetLos(mstrEnt)) do
-      if nRandomCounter == nRandomNumberOfAwesomenoess then
-        ent = StoreSpawn("Angry Shade", PossibleSpawn) 
-        if ent and ent.HpCur > 0 then  --we succeeded at spawning a dude
-          Script.SetAp(ent, 0)
-          i = i + 1
-          break
-        end
-      else
-        nRandomCounter = nRandomCounter + 1
-      end
-    end
-    omgCounter = omgCounter + 1
-    if omgCounter >= 50 then
-      break
-    end
   end
 end
 
-function RoundEnd(intruders, round)
-  if Net.Active() then
-    Net.UpdateExecs(Script.SaveGameState(), store.execs)
-    Script.ShowMainBar(false)
-    Net.Wait()
-    -- cur = Script.SaveGameState()
-    state, execs, after = Net.LatestStateAndExecs()
-    replaying = true
-    DoPlayback(state, execs, intruders)
-    replaying = false
-    -- The replay only shows the turn, what it did to the store isn't in the
-    -- execs.  The turn ends the way it ended for the other player.
-    Script.LoadGameState(after)
-    if CheckGameOver() then
-      return
-    end
-    Script.ShowMainBar(true)
+function AtRift(ent)
+  return store.Rift and ent and ent.Pos and ent.HpCur > 0 and Distance(ent.Pos, store.Rift.Pos) <= RiftRange
+end
+
+-- The Golem draws from the open rift, and shades come through around it.
+function Draw(golem)
+  store.draws = store.draws + 1
+  if store.draws >= Draws then
+    Script.Sleep(2)
+    GameOver("ui/dialog/Lvl02/Lvl_02_Victory_Denizens.json")
     return
   end
-
-  bSkipOtherChecks = false  --Resets this every round
-
-  if Side() == "Humans" then
-    Script.ShowMainBar(false)
-    Script.SetLosMode("intruders", "blind")
-    Script.SetLosMode("denizens", "blind")
-    if intruders then
-      Script.SetVisibility("denizens")
-    else
-      Script.SetVisibility("intruders")
+  Tension(0.3 + 0.2 * store.draws)
+  local near = {}
+  for _, p in pairs(Script.GetLos(golem)) do
+    if Distance(p, golem.Pos) <= 4 then
+      table.insert(near, p)
     end
+  end
+  local n = 0
+  while n < Shades and table.getn(near) > 0 do
+    local p = table.remove(near, Script.Rand(table.getn(near)))
+    local shade = StoreSpawn("Angry Shade", p)
+    if shade then
+      Script.SetAp(shade, 0)
+      n = n + 1
+    end
+  end
+  Tell("Denizens", "ui/dialog/Lvl02/Lvl_02_Golem_Reaches_Rift_Denizens.json", {left = Draws - store.draws})
+  OpenRift()
+end
 
-    if intruders then
-      Script.DialogBox("ui/dialog/Lvl02/pass_to_denizens.json")
-    else
-      if not store.bIntruderIntroDone then
-        store.bIntruderIntroDone = true
-        Script.DialogBox("ui/dialog/Lvl02/pass_to_intruders.json")
-        Script.DialogBox("ui/dialog/Lvl02/Lvl_02_Opening_Intruders.json")
-        Script.SetMusicParam("tension_level", 0.2)
-        store.tension = 0.2
-        bSkipOtherChecks = true
-      end
+-- An Intruder turns the open rift on the Golem.
+function Disrupt()
+  store.disruptions = store.disruptions + 1
+  StoreDamage(Feedback, MasterEnt())
+  if CheckWin() then
+    return
+  end
+  Tension(0.6)
+  Tell("Intruders", "ui/dialog/Lvl02/Lvl_02_Intruder_Reaches_Rift_Intruders.json", {hp = MasterEnt().HpCur})
+  OpenRift()
+end
 
-      if not bSkipOtherChecks then  --if we haven't showed any of the other start messages, use the generic pass.
-        Script.DialogBox("ui/dialog/Lvl02/pass_to_intruders.json")
+-- Closes the open rift and opens one of the rest.  Once they're all closed
+-- it's a fight.
+function OpenRift()
+  if store.Rift then
+    StoreRemove(store.Rift)
+    for i, rift in pairs(store.Rifts) do
+      if rift.id == store.Rift.id then
+        table.remove(store.Rifts, i)
+        break
       end
     end
-
-    Script.SetLosMode("intruders", "entities")
-    Script.SetLosMode("denizens", "entities")
-    DoPlayback(store.game, store.execs, intruders)
   end
-
-  if intruders then
-    denizensOnRound()
-  else
-    intrudersOnRound()
+  local n = table.getn(store.Rifts)
+  if n == 0 then
+    store.Rift = nil
+    StoreWaypoint("Rift", "", "", "", true)
+    StoreWaypoint("RiftInt", "", "", "", true)
+    return
   end
-  store.execs = {}
+  store.Rift = store.Rifts[Script.Rand(n)]
+  StoreWaypoint("Rift", "denizens", store.Rift.Pos, RiftRange, false)
+  StoreWaypoint("RiftInt", "intruders", store.Rift.Pos, RiftRange, false)
+end
+
+-- The Intruders win when the Golem is destroyed, the Denizens when every
+-- Intruder is dead.
+function CheckWin()
+  if store.victory then
+    return true
+  end
+  local golem = MasterEnt()
+  if not golem or golem.HpCur <= 0 then
+    Script.Sleep(2)
+    GameOver("ui/dialog/Lvl02/Lvl_02_Victory_Intruders.json")
+    return true
+  end
+  for _, ent in pairs(Script.GetAllEnts()) do
+    if ent.Side.Intruder and ent.HpCur > 0 then
+      return false
+    end
+  end
+  Script.Sleep(2)
+  GameOver("ui/dialog/Lvl02/Lvl_02_Victory_Denizens.json")
+  return true
 end
 
 -- Shows who won and ends the game.  Online this turn gets sent right away,
 -- since it won't end the normal way, and the other player finds out who won
 -- when they replay it.  If this is that replay there's nothing to send.
 function GameOver(dialog)
+  -- One action can end the game more than one way, only the first counts.
+  if store.victory then
+    return
+  end
   store.victory = dialog
   if Net.Active() and not replaying then
+    if not turn_started then
+      SendTurnStart()
+    end
     Net.UpdateExecs(Script.SaveGameState(), store.execs)
   end
   Script.DialogBox(dialog)
@@ -364,8 +361,13 @@ function CheckGameOver()
   return false
 end
 
+-- Shows the other side's turn: from the state it started in, do what they did.
 function DoPlayback(state, execs, intruders)
+  -- This also loads the store from the start of the turn, but what changed
+  -- since then has to stay.
+  local kept_store = store
   Script.LoadGameState(state)
+  store = kept_store
 
   --focus the camera on somebody on each team.
   side2 = {Intruder = not intruders, Denizen = intruders, Npc = false, Object = false}  --reversed because it's still one side's turn when we're replaying their actions for the other side.
@@ -375,154 +377,146 @@ function DoPlayback(state, execs, intruders)
   end
 
   for _, exec in pairs(execs) do
-    bDone = false
     if exec.script_spawn then
       doSpawn(exec)
-      bDone = true
-    end
-    if exec.script_despawn then
-      deSpawn(exec)
-      bDone = true
-    end  
-    if exec.script_waypoint then
-      doWaypoint(exec)
-      bDone = true
-    end  
-    if exec.script_damage then
+    elseif exec.script_remove then
+      doRemove(exec)
+    elseif exec.script_damage then
       doDamage(exec)
-      bDone = true
-    end                 
-    if not bDone then
+    elseif exec.script_waypoint then
+      doWaypoint(exec)
+    else
       Script.DoExec(exec)
-
-      --will be used at turn start to try to reselect the last thing they acted with.
-      if exec.Ent and exec.Ent.Side == "intruders" then
-        store.LastIntruderEnt = exec.Ent
-      end 
-      if exec.Ent and exec.Ent.Side == "denizens" then
-        store.LastDenizenEnt = exec.Ent
-      end 
     end
   end
+  BindAis()
 end
 
+function RoundEnd(intruders, round)
+  if Net.Active() then
+    Net.UpdateExecs(Script.SaveGameState(), store.execs)
+    Script.ShowMainBar(false)
+    Net.Wait()
+    local state, execs, after = Net.LatestStateAndExecs()
+    replaying = true
+    DoPlayback(state, execs, intruders)
+    replaying = false
+    -- The replay only shows the turn, the turn ends the way it ended for the
+    -- other player.
+    Script.LoadGameState(after)
+    if CheckGameOver() then
+      return
+    end
+    Script.ShowMainBar(true)
+    return
+  end
+
+  if Side() == "Humans" then
+    Script.ShowMainBar(false)
+    Script.SetLosMode("intruders", "blind")
+    Script.SetLosMode("denizens", "blind")
+    if intruders then
+      Script.SetVisibility("denizens")
+      Script.DialogBox("ui/dialog/Lvl02/pass_to_denizens.json")
+    else
+      Script.SetVisibility("intruders")
+      Script.DialogBox("ui/dialog/Lvl02/pass_to_intruders.json")
+    end
+    Script.SetLosMode("intruders", "entities")
+    Script.SetLosMode("denizens", "entities")
+    DoPlayback(store.game, store.execs, intruders)
+  end
+
+  if intruders then
+    denizensOnRound()
+  else
+    intrudersOnRound()
+  end
+  store.execs = {}
+end
+
+-- What the Intruders hear at the start of their turn.
 function intrudersOnRound()
   if not store.bIntruderIntroDone then
     store.bIntruderIntroDone = true
-    Script.DialogBox("ui/dialog/Lvl02/Lvl_02_Opening_Intruders.json")
-    Script.SetMusicParam("tension_level", 0.2)
-    store.tension = 0.2
+    Tell("Intruders", "ui/dialog/Lvl02/Lvl_02_Opening_Intruders.json")
+    Tension(0.2)
+  end
+  if store.draws > store.toldDraws then
+    store.toldDraws = store.draws
+    Tell("Intruders", "ui/dialog/Lvl02/Lvl_02_Golem_Reaches_Rift_Intruders.json", {left = Draws - store.draws})
+  end
+  if AtRift(MasterEnt()) then
+    Tell("Intruders", "ui/dialog/Lvl02/Lvl_02_Golem_At_Rift_Intruders.json")
   end
 end
 
+-- And the Denizens at the start of theirs.
 function denizensOnRound()
-  
+  if store.disruptions > store.toldDisruptions then
+    store.toldDisruptions = store.disruptions
+    local golem = MasterEnt()
+    if golem then
+      Tell("Denizens", "ui/dialog/Lvl02/Lvl_02_Intruder_Reaches_Rift_Denizens.json", {hp = golem.HpCur})
+    end
+  end
 end
 
 function MasterEnt()
   for _, ent in pairs(Script.GetAllEnts()) do
-    if ent.Name == store.MasterName then
+    if ent.Name == MasterName then
       return ent
     end
   end
 end
 
-function AnyIntrudersAlive()
-  for _, ent in pairs(Script.GetAllEnts()) do
-    if ent.Side.Intruder and ent.HpCur > 0 then
-      return true
-    end
-  end
-  return false  
+function Distance(a, b)
+  return math.abs(a.X - b.X) + math.abs(a.Y - b.Y)
 end
 
-function pointIsInSpawn(pos, sp)
-  return pos.X >= sp.Pos.X and pos.X < sp.Pos.X + sp.Dims.Dx and pos.Y >= sp.Pos.Y and pos.Y < sp.Pos.Y + sp.Dims.Dy
+-- Everything the rules do to the house goes in the turn's execs too, so the
+-- other player sees it happen when they replay it.
+function StoreSpawn(name, pos)
+  local exec = {script_spawn=true, name=name, pos=pos}
+  store.execs[table.getn(store.execs) + 1] = exec
+  return doSpawn(exec)
 end
 
-function StoreSpawn(name, spawnPos)
-  spawn_exec = {script_spawn=true, name=name, pos=spawnPos}
-  store.execs[table.getn(store.execs) + 1] = spawn_exec
-  return doSpawn(spawn_exec)
+function doSpawn(exec)
+  return Script.SpawnEntityAtPosition(exec.name, exec.pos)
 end
 
-function doSpawn(spawnExec)
-  return Script.SpawnEntityAtPosition(spawnExec.name, spawnExec.pos)
+function StoreRemove(ent)
+  local exec = {script_remove=true, entity=ent}
+  store.execs[table.getn(store.execs) + 1] = exec
+  doRemove(exec)
 end
 
-function StoreDespawn(ent)
-  despawn_exec = {script_despawn=true, entity=ent}
-  store.execs[table.getn(store.execs) + 1] = despawn_exec
-end
-
-function deSpawn(despawnExec)
-  -- DeadBodyDump = Script.GetSpawnPointsMatching("Dead_People")
-  -- DeadBodyDump[1].Pos.X = DeadBodyDump[1].Pos.X + store.DeathCounter
-  -- store.DeathCounter = store.DeathCounter + 1
-  -- Script.SetPosition(despawnExec.entity, DeadBodyDump[1].Pos)
-end
-
-function SelectCharAtTurnStart(side)
-  bDone = false
-  if store.LastIntruderEnt then
-    if side.Intruder then
-      Script.SelectEnt(store.LastIntruderEnt)
-      bDone = true
-    end
-  end  
-  if store.LastDenizenEnt and not bDone then
-    if side.Denizen then    
-      Script.SelectEnt(store.LastDenizenEnt)
-      bDone = true
-    end  
-  end   
-
-  if not bDone then
-    --select the dood with the most AP
-    ent = GetEntityWithMostAP(side)
-    if ent then
-      Script.SelectEnt(ent)
-    end
-  end  
-end
-
-function GetEntityWithMostAP(side)
-  entToSelect = nil
-  for _, ent in pairs(Script.GetAllEnts()) do
-    if (ent.Side.Intruder and side.Intruder) or (ent.Side.Denizen and side.Denizen) then   
-      if entToSelect then    
-        if entToSelect.ApCur < ent.ApCur then      
-          entToSelect = ent
-        end 
-      else
-        --first pass.  select this one.
-        entToSelect = ent
-      end
-    end
-  end
-  return entToSelect
-end
-
-function StoreWaypoint(wpname, wpside, wppos, wpradius, wpremove)
-  waypoint_exec = {script_waypoint=true, name=wpname, side=wpside, pos=wppos, radius=wpradius, remove=wpremove}
-  store.execs[table.getn(store.execs) + 1] = waypoint_exec
-  doWaypoint(waypoint_exec)
-end
-
-function doWaypoint(waypointExec)
-  if waypointExec.remove then
-    return Script.RemoveWaypoint(waypointExec.name)
-  else
-    return Script.SetWaypoint(waypointExec.name, waypointExec.side, waypointExec.pos, waypointExec.radius)
+function doRemove(exec)
+  if exec.entity then
+    Script.RemoveEnt(exec.entity)
   end
 end
 
-function StoreDamage(amnt, ent)
-  damage_exec = {script_damage=true, amount=amnt, entity=ent, hpcur=ent.HpCur}
-  store.execs[table.getn(store.execs) + 1] = damage_exec
-  doDamage(damage_exec)
+function StoreDamage(amount, ent)
+  local exec = {script_damage=true, entity=ent, hp=ent.HpCur - amount}
+  store.execs[table.getn(store.execs) + 1] = exec
+  doDamage(exec)
 end
 
-function doDamage(damageExec)
-  Script.SetHp(damageExec.entity, damageExec.hpcur - damageExec.amount)
+function doDamage(exec)
+  Script.SetHp(exec.entity, exec.hp)
+end
+
+function StoreWaypoint(name, side, pos, radius, remove)
+  local exec = {script_waypoint=true, name=name, side=side, pos=pos, radius=radius, remove=remove}
+  store.execs[table.getn(store.execs) + 1] = exec
+  doWaypoint(exec)
+end
+
+function doWaypoint(exec)
+  if exec.remove then
+    return Script.RemoveWaypoint(exec.name)
+  end
+  return Script.SetWaypoint(exec.name, exec.side, exec.pos, exec.radius)
 end

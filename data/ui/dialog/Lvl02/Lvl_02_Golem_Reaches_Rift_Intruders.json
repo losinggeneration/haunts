@@ -1,0 +1,16 @@
+{
+  "Size": "medium",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "The Golem drew from a rift. {left} more and it lives.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/golem.png"
+          }
+        }
+      ]
+    }
+  }
+}
