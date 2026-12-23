@@ -72,10 +72,6 @@ function Init(data)
     end
   end
 
-  --spawn an initial beacon
-  print("SCRIPT: ", "Beacon")
-  Script.SpawnEntitySomewhereInSpawnPoints("Beacon", Script.GetSpawnPointsMatching("Beacon_Start"), false)
-
   --set these modular variables.
   store.MasterName = nil
   store.IntrudersPlacedBeaconLastTurn = false
@@ -122,6 +118,45 @@ function denizensSetup()
   -- match anything with the prefix "Servitor_".
   setLosModeToRoomsWithSpawnsMatching("denizens", "Servitors_Start")
   placed = Script.PlaceEntities("Servitors_Start", ServitorEnts, 0, 7)
+  BindServitors()
+end
+
+-- The servitors' own ais, for when the computer or a bot plays them.
+function BindServitors()
+  for _, ent in pairs(Script.GetAllEnts()) do
+    if ent.Name == "Umbral Fury" then
+      Script.BindAi(ent, "ch04/darkling.lua")
+    elseif ent.Name == "Escaped Experiment" then
+      Script.BindAi(ent, "ch04/bogeyman.lua")
+    end
+  end
+end
+
+-- Striking at the light drains Orlac, and she flees to her lair to recover.
+function Retreat(ent, is_playback)
+  local lair = Script.GetSpawnPointsMatching("Master_Start")[1]
+  local taken = {}
+  for _, e in pairs(Script.GetAllEnts()) do
+    if e.Name ~= store.MasterName then
+      taken[e.Pos.X .. "," .. e.Pos.Y] = true
+    end
+  end
+  for x = lair.Pos.X, lair.Pos.X + lair.Dims.Dx - 1 do
+    for y = lair.Pos.Y, lair.Pos.Y + lair.Dims.Dy - 1 do
+      if not taken[x .. "," .. y] then
+        Script.SetPosition(ent, {X = x, Y = y})
+        Script.SetAp(ent, 0)
+        if (is_playback or Side() == "Intruders") and not store.bToldIntrudersRetreat then
+          store.bToldIntrudersRetreat = true
+          Script.DialogBox("ui/dialog/Lvl04/Lvl_04_Vampire_Teleport_Intruders.json")
+        elseif not is_playback and Side() ~= "Intruders" and not store.bToldDenizensRetreat then
+          store.bToldDenizensRetreat = true
+          Script.DialogBox("ui/dialog/Lvl04/Lvl_04_Vampire_Teleport_Denizens.json")
+        end
+        return
+      end
+    end
+  end
 end
 
 function RoundStart(intruders, round)
@@ -186,6 +221,9 @@ function RoundStart(intruders, round)
     -- What the other player replays is what happens from here on.
     store.execs = {}
     Net.UpdateState(store.game)
+    if store.bAllCleansed then
+      GameOver("ui/dialog/Lvl04/Lvl_04_Victory_Intruders.json")
+    end
   else
     store.game = Script.SaveGameState()
   end
@@ -240,22 +278,35 @@ function BeaconCanSeeEnt(ent, lit)
   return BeaconCanSeePoint(ent.Pos, lit)
 end
 
--- Cells any beacon can see, built once per check; scanning every beacon's los
--- for every denizen ran past the Lua execution limit.
+-- Cells any beacon can see.  Beacons never move, so this is only rebuilt when
+-- one is placed or destroyed; rebuilding it for every action in a replayed
+-- turn ran past the Lua execution limit.
+litCache = {}
 function LitCells()
-  local lit = {}
-  for _, beaconEnt in pairs(Script.GetAllEnts()) do
-    if beaconEnt.Name == "Beacon" then
-      for _, p in pairs(Script.GetLos(beaconEnt)) do
-        lit[p.X .. "," .. p.Y] = true
-      end
+  local beacons = {}
+  for _, ent in pairs(Script.GetAllEnts()) do
+    if ent.Name == "Beacon" then
+      table.insert(beacons, ent)
     end
   end
-  return lit
+  local key = ""
+  for _, b in pairs(beacons) do
+    key = key .. b.Pos.X * 1000 + b.Pos.Y .. ","
+  end
+  if litCache.key ~= key then
+    local lit = {}
+    for _, b in pairs(beacons) do
+      for _, p in pairs(Script.GetLos(b)) do
+        lit[p.X * 1000 + p.Y] = true
+      end
+    end
+    litCache = {key = key, cells = lit}
+  end
+  return litCache.cells
 end
 
 function BeaconCanSeePoint(pos, lit)
-  return (lit or LitCells())[pos.X .. "," .. pos.Y] == true
+  return (lit or LitCells())[pos.X * 1000 + pos.Y] == true
 end
 
 function checkExec(exec, is_playback)
@@ -277,18 +328,12 @@ function checkExec(exec, is_playback)
   --   doGear(gear_exec)
   -- end
 
-  --The big check: Have the intruders won.
   if exec.Action.Name == "Place Beacon" then
     if (store.Room1 or store.Room2 or store.Room3 or store.Room4 or store.Room5) and not store.bTalkedAboutBeaconInFirstRoom then
       store.bTalkedAboutBeaconInFirstRoom = true
       Script.SetMusicParam("tension_level", 0.4)  
       Script.DialogBox("ui/dialog/Lvl04/Lvl_04_First_Beacon_Intruders.json")
     end    
-    if store.Room1 and store.Room2 and store.Room3 and store.Room4 and store.Room5 then
-      --Intruders win
-      Script.Sleep(2)
-      GameOver("ui/dialog/Lvl04/Lvl_04_Victory_Intruders.json")
-    end 
   end
 
   --deni's win when the intruder carrying the beacons is dead.
@@ -298,6 +343,13 @@ function checkExec(exec, is_playback)
   end 
 
 
+  -- Only biting the Intruders themselves drains her, not biting their beacons
+  -- or leeching from afar.
+  local struck = exec.Action.Name == "Bite" and exec.Target and exec.Target.Name ~= "Beacon"
+  if exec.Ent.Name == store.MasterName and struck then
+    Retreat(exec.Ent, is_playback)
+  end
+
   --if a denizen other than the master ended up in an illuminated area, taking an action sets their ap to 0
   if exec.Ent.Side.Denizen and not (exec.Ent.Name == store.MasterName) then
     --need to see if this ent moved into an illuminated space
@@ -305,7 +357,7 @@ function checkExec(exec, is_playback)
     --yup. Need to give them the illuminated status and reduce their ap to at most 3.
       StoreCondition("Illuminated", exec.Ent, true)
       doCondition(condition_exec)
-      Script.SetAp(exec.Ent, 0)
+      Script.SetAp(exec.Ent, math.min(exec.Ent.ApCur, 3))
     else
     --nope.  remove illuminated from them
       StoreCondition("Illuminated", exec.Ent, false)
@@ -335,54 +387,62 @@ function OnAction(intruders, round, exec)
   checkExec(exec, false)
 end
 
+-- A chamber counts while a beacon lights it, and for good once it's cleansed.
 function SetActivatedRooms()
-  store.Room1 = false
-  store.Room2 = false
-  store.Room3 = false
-  store.Room4 = false
-  store.Room5 = false
-
-  StoreWaypoint("Room1", "intruders", (Script.GetSpawnPointsMatching("Room1_mid")[1].Pos), 5, false)
-  StoreWaypoint("Room2", "intruders", (Script.GetSpawnPointsMatching("Room2_mid")[1].Pos), 5, false)
-  StoreWaypoint("Room3", "intruders", (Script.GetSpawnPointsMatching("Room3_mid")[1].Pos), 5, false)
-  StoreWaypoint("Room4", "intruders", (Script.GetSpawnPointsMatching("Room4_mid")[1].Pos), 5, false)
-  StoreWaypoint("Room5", "intruders", (Script.GetSpawnPointsMatching("Room5_mid")[1].Pos), 5, false)
-
+  if not store.Cleansed then
+    store.Cleansed = {}
+  end
+  local lit = {}
   store.BeaconCount = 0
-  store.nBeaconedRooms = 0  --need 2 counters b/c they can put > 1 beacon per room
-
-  for _, beaconEnt in pairs(Script.GetAllEnts()) do
-    if beaconEnt.Name == "Beacon" then
-      --Bacon ent!!!
+  for _, ent in pairs(Script.GetAllEnts()) do
+    if ent.Name == "Beacon" then
       store.BeaconCount = store.BeaconCount + 1
-      if pointIsInSpawns(beaconEnt.Pos, "Room1") and not store.Room1 then
-        store.Room1 = true
-        StoreWaypoint("Room1", "", "", "", true)
-        store.nBeaconedRooms = store.nBeaconedRooms + 1
+      for i = 1, 5 do
+        if pointIsInSpawns(ent.Pos, "Room" .. i) then
+          lit[i] = ent.Pos
+        end
       end
-      if pointIsInSpawns(beaconEnt.Pos, "Room2") and not store.Room2 then
-        store.Room2 = true
-        StoreWaypoint("Room2", "", "", "", true)
-        store.nBeaconedRooms = store.nBeaconedRooms + 1
-      end      
-      if pointIsInSpawns(beaconEnt.Pos, "Room3") and not store.Room3 then
-        store.Room3 = true
-        StoreWaypoint("Room3", "", "", "", true)
-        store.nBeaconedRooms = store.nBeaconedRooms + 1
-      end
-      if pointIsInSpawns(beaconEnt.Pos, "Room4") and not store.Room4 then
-        store.Room4 = true
-        StoreWaypoint("Room4", "", "", "", true)
-        store.nBeaconedRooms = store.nBeaconedRooms + 1
-      end
-      if pointIsInSpawns(beaconEnt.Pos, "Room5") and not store.Room5 then
-        store.Room5 = true
-        StoreWaypoint("Room5", "", "", "", true)
-        store.nBeaconedRooms = store.nBeaconedRooms + 1
-      end   
     end
   end
-end 
+
+  store.nBeaconedRooms = 0
+  for i = 1, 5 do
+    local name = "Room" .. i
+    StoreWaypoint(name, "intruders", Script.GetSpawnPointsMatching(name .. "_mid")[1].Pos, 5, false)
+    store[name] = store.Cleansed[i] or lit[i] ~= nil
+    if store[name] then
+      store.nBeaconedRooms = store.nBeaconedRooms + 1
+      StoreWaypoint(name, "", "", "", true)
+    end
+    -- The Denizens can see a beacon blazing in a chamber it hasn't cleansed yet.
+    local light = "Light" .. i
+    StoreWaypoint(light, "denizens", lit[i] or Script.GetSpawnPointsMatching(name .. "_mid")[1].Pos, 1, false)
+    if store.Cleansed[i] or not lit[i] then
+      StoreWaypoint(light, "", "", "", true)
+    end
+  end
+end
+
+-- At the start of the Intruders' turn: a chamber lit through two of the
+-- Denizens' turns in a row is cleansed.  Returns true once all five are.
+function CleanseRooms()
+  if not store.LitTurns then
+    store.LitTurns = {}
+  end
+  local all = true
+  for i = 1, 5 do
+    if not store.Cleansed[i] then
+      if store["Room" .. i] then
+        store.LitTurns[i] = (store.LitTurns[i] or 0) + 1
+        store.Cleansed[i] = store.LitTurns[i] >= 2
+      else
+        store.LitTurns[i] = 0
+      end
+    end
+    all = all and store.Cleansed[i]
+  end
+  return all
+end
 
 function IlluminateDenizens()
   local lit = LitCells()
@@ -424,7 +484,10 @@ function CheckGameOver()
 end
 
 function DoPlayback(state, execs, intruders)
+  --this also loads the store from the start of the turn, but we need to keep what changed since then.
+  local kept_store = store
   Script.LoadGameState(state)
+  store = kept_store
 
   --focus the camera on somebody on each team.
   side2 = {Intruder = not intruders, Denizen = intruders, Npc = false, Object = false}  --reversed because it's still one side's turn when we're replaying their actions for the other side.
@@ -499,6 +562,7 @@ function denizensOnRound()
     Script.SetVisibility("denizens")
     setLosModeToRoomsWithSpawnsMatching("denizens", "Servitors_Start")
     placed = Script.PlaceEntities("Servitors_Start", ServitorEnts, 0, value)
+    BindServitors()
     Script.SetLosMode("denizens", "entities")    
   end
 
@@ -507,6 +571,16 @@ end
 
 function intrudersOnRound()
   SetActivatedRooms()
+  if CleanseRooms() then
+    store.bAllCleansed = true
+    -- Online the turn has to have started before it can end the game; see
+    -- RoundStart.
+    if not Net.Active() then
+      Script.Sleep(2)
+      GameOver("ui/dialog/Lvl04/Lvl_04_Victory_Intruders.json")
+    end
+    return
+  end
   store.IntrudersPlacedBeaconLastTurn = false
 
   if not store.InitialPassToIntrudersDone then
@@ -653,7 +727,7 @@ end
 
 function ValueForReinforce()
   --The denizens get to reinforce after each waypoint goes down.
-  --They get 7 - (value of units on the board) + (1 for each beacon)
+  --They get 7 - (value of units on the board) + (1 for each chamber lit)
 
   nTotalValueOnBoard = 0
   for _, ent in pairs(Script.GetAllEnts()) do
@@ -663,7 +737,7 @@ function ValueForReinforce()
       end 
     end
   end
-  nAmountToReturn = (7 - nTotalValueOnBoard) + store.BeaconCount
+  nAmountToReturn = (7 - nTotalValueOnBoard) + store.nBeaconedRooms
   if nAmountToReturn <= 0 then
     nAmountToReturn = 0
   end
@@ -686,7 +760,7 @@ end
 
 function AnyIntrudersAlive()
   for _, ent in pairs(Script.GetAllEnts()) do
-    if ent.Side.Intruder and ent.HpCur > 0 then
+    if ent.Side.Intruder and ent.Name ~= "Beacon" and ent.HpCur > 0 then
       return true
     end
   end
