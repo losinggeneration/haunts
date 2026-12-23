@@ -3,10 +3,10 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "It is the Intruders' turn.  The intruders will win if they place beacons in {rooms} more rooms.",
-          "Image":{
+          "Text": "It is the Intruders' turn. Chambers cleansed: {cleansed} of 5. Lit, but not yet cleansed: {lit}.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/intruders2.png"
           }
         }

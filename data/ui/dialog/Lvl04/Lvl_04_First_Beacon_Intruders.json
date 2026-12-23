@@ -1,18 +1,14 @@
 {
   "Size": "medium",
-  "Pages": 
-  {
-    "Start": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "That's one chamber illuminated. The intruders need to bring the light to another four.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl04/intruders2.png"
-          }   
+          "Text": "The first beacon is lit, and the dark draws back from it like a hand from a flame. If it burns through two of their turns, the chamber is cleansed for good.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/reporter.png"
+          }
         }
       ]
     }

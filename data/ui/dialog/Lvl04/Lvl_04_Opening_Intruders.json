@@ -1,140 +1,100 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "The Tyree Sanitorium closed in 1919, the property seized by the federal government. But no policeman or official ever dared venture into the sealed catacombs beneath the cursed house.",
-          "Image":
-          {
+          "Text": "October, 1922. Tyree Sanitorium has stood empty three years, its doors chained by the government. Of the men sent down into the catacombs beneath it, not one has come back. I am Tracy Latona. I speak with the dead for my living, and I have come to speak with these.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/1922c.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
+    "Start2": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "Peter Chelios, noted philanthropist and antiquarian is determine to reclaim the structure and turn it into a museum. But he knows that he has to clear out whatever's in the catacombs first.",
-          "Image":
-          {
+          "Text": "Peter Chelios bought the house for a song, and means to make a museum of it. He is a kind man, and a rich one, and he has already spent two parties of brave men in its cellars. He says that we shall be the last. I did not ask him what he meant.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/collector.png"
-          }       
-        }   
-     ] 
+          }
+        }
+      ]
     },
-    "Start3": 
-    {
+    "Start3": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start4",
-          "Text": "The last two teams he sent in didn't come back, but he learned enough from their tragic deaths to discern that the creature down there is severely allergic to light.",
-          "Image":
-          {
+          "Text": "From the little the searchers found of those men, he learned one thing: what dwells below cannot abide the light. So he has given us his Luciferic beacons, brass lamps that burn with a sunlight of their own, for the dark down there drinks every common flame.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/collector.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+    "Start4": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start5",
-          "Text": "Each member of this final team carries Luciferic Beacons, which create pools of magical sunlight. These will weaken the creatures of darkness, making them vulnerable.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/sigil_dialog.png"
+          "Text": "Claire Murray goes first, as she always does. She has written two books on the occult and read a great many more, yet she has never trusted a thing she could not touch. I keep my pistol loaded with silver, and I keep close behind her.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/bounty-hunter.png"
           }
         }
       ]
     },
-    "Start5": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+    "Start5": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start6",
-          "Text": "If the team can place beacons in five different chambers of the catacombs, they will cleanse the evil and destroy the supernatural darkness.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/sigil_dialog.png"
+          "Text": "The dark below is unnatural; you see no more than three paces through it. Place Beacon costs 6 AP and sets a beacon beside you. A beacon lights every cell it can see. The five chambers of the catacombs are marked for you.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/intruders2.png"
           }
         }
       ]
     },
-    "Start6": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+    "Start6": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start7",
-          "Text": "No doubt the denizens will grow enraged with each new beacon, calling in reinforcements.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl04/vampire_right.png"
+          "Text": "A chamber is cleansed once a beacon has lit it through two of the Denizens' turns, and it stays clean even if the beacon is lost. Cleanse all five chambers to win. If all three Intruders are killed, the Denizens win.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/intruders2.png"
           }
         }
       ]
-    },                
-    "Start7": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+    },
+    "Start7": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start8",
-          "Text": "And the beacons are fragile, easily destroyed if left unguarded.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/sigil_dialog.png"
+          "Text": "Beacons are frail, and the Denizens see each one burning in a chamber not yet cleansed. Guard them. A servitor that acts in their light is left with no more than 3 AP. Each beacon you set calls up more servitors, and more for every chamber lit.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/intruders2.png"
           }
         }
       ]
     },
-    "Start8": 
-    {
+    "Start8": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start9",
-          "Text": "Claire Murray is an action academic, a paranormal investigator who prefers to get up close and personal in the field.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/detective_dialog.png"
-          }
-        }
-      ]
-    },
-   "Start9": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Text": "Tracy Latona is a medium with psychic assistance abilities for her friends and silver bullets in her pistol for things that go bump in the night.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/cordelia_dialog.png"
+          "Text": "Their mistress is the Duchess Orlac. Your blood is full of the beacons' light, and it sickens her: each time she bites one of you, she flees to her lair to recover. If she is killed, she rises again in her lair. She cannot be destroyed, only outlasted.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/vampire_left.png"
           }
         }
       ]
     }
-   }
+  }
 }

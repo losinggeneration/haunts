@@ -3,10 +3,10 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Sections": [
         {
-          "Text": "It is the Denizens' turn.  The intruders will win if they place beacons in {rooms} more rooms.",
-          "Image":{
+          "Text": "It is the Denizens' turn. Chambers cleansed: {cleansed} of 5. Lit, but not yet cleansed: {lit}.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/denizens.png"
           }
         }

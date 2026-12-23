@@ -1,18 +1,14 @@
 {
   "Size": "medium",
-  "Pages": 
-  {
-    "Start": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Text": "The intruders have placed a beacon in one of the umbral chambers.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl04/denizens.png"
-          }   
+          "Text": "There is a light in my house. If it still burns after this turn and the next, the chamber is lost to us for good. Put it out.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/vampire_right.png"
+          }
         }
       ]
     }

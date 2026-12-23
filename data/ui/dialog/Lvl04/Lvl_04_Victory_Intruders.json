@@ -1,62 +1,49 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "The darkness beneath Tyree Sanitorium is banished, the vampiric denizens destroyed.",
-          "Image":
-          {
+          "Text": "When the fifth chamber was cleansed, the dark went out of the catacombs like a held breath let go. The walls were only stone, and the stone was only wet, and somewhere far off a woman screamed once, and then no more.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/1922c.png"
-          }   
+          }
         }
       ]
     },
-   "Start2": 
-    {
+    "Start2": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "The Duchess Orlac might have dissolved in the light, or might have slipped away in the shadows, but her lair is cleansed.",
-          "Image":
-          {
+          "Text": "Whether the Duchess burned in that light or slipped away through some crack in the earth, I cannot say. I listened for her afterwards, as I listen for all the dead. She did not answer. That is not the same thing as gone.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/vampire_left.png"
-          }       
-        }   
-     ] 
+          }
+        }
+      ]
     },
-    "Start3": 
-    {
+    "Start3": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start4",
-          "Text": "Plans for the Museum of Occult Antiquities can now proceed, transfroming what was once a house of horror into an institute of learning.",
-          "Image":
-          {
+          "Text": "Mr. Chelios came down the next morning with a lantern and a notebook. He means to call the place the Museum of Occult Antiquities, and to put the doctor's things on display. He asked me what I thought. I told him to leave the lamps lit.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/collector.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+    "Start4": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "The next phase of the house's storied existence is about to begin, may it be a beacon of wisdom to all who visit it, lured in by promises of the once-dark secrets now laid bare in the light.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl04/1922c.png"
+          "Text": "Claire has begun her third book. I have not slept a whole night since. When I close my eyes I see the dark of those tunnels, and in it two red eyes, patient as the grave, waiting for the lamps to fail.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/bounty-hunter.png"
           }
         }
       ]

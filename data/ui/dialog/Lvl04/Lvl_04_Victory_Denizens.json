@@ -1,61 +1,48 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "The darkness beneath Tyree Sanitorium returns, the intruding light banished to the surface.",
-          "Image":
-          {
+          "Text": "Their lamps guttered one by one, and the dark came back into my house as the tide comes into a drowned cave. The last of them died calling for light. I gave them none.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/1922c.png"
-          }   
+          }
         }
       ]
     },
-   "Start2": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "The Duchess Orlac luxuriates in the shadows, salving her wounded pride with the life-blood of her enemies.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl04/vampire_left.png"
-          }       
-        }   
-     ] 
+          "Text": "I fed well that night, and slept better. Yet in the stillness after, a thought came to me unbidden, and I have not been able to put it down.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/vampire_right.png"
+          }
+        }
+      ]
     },
-    "Start3": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start4",
-          "Text": "The wearisome invaders did give her an idea though - that perhaps she has remained cut off from the surface world long enough.",
-          "Image":
-          {
+          "Text": "The rich man upstairs will send more. There are always more of them, and they will keep coming, with brighter lamps and sharper silver, until one day they do not fail. Unless I go up to meet them first.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/collector.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
+    "Start4": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "Perhaps it is high time for the darkness to seep up above, and start snuffing out the lights of the accursed living world.",
-          "Image":
-          {
+          "Text": "I have hidden in the dark long enough. Above me lies a whole sleeping world, full of little lights. Let them go out, one by one, as these did tonight.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/1922c.png"
           }
         }

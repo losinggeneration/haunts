@@ -1,18 +1,14 @@
 {
-  "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+  "Size": "medium",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "That vampire's a crafty lass.  After attacking, she vanished.  I'll bet that will happen every time she attacks.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl04/intruders2.png"
-          }   
+          "Text": "Her teeth found one of us, and then she was simply gone, as a flame is gone when it is pinched. Our blood burns her. She has fled to her lair, and she will flee again each time she bites.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/reporter.png"
+          }
         }
       ]
     }

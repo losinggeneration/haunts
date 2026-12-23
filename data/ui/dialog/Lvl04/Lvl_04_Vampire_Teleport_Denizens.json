@@ -1,18 +1,14 @@
 {
-  "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+  "Size": "medium",
+  "Pages": {
+    "Start": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Text": "Our master inflicted damage and has retreated to the safety of her lair.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl04/denizens.png"
-          }   
+          "Text": "Their blood is full of light, and it burns. I have fled to my lair to recover, and must do so each time I bite one of them.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/vampire_right.png"
+          }
         }
       ]
     }

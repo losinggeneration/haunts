@@ -444,6 +444,18 @@ function CleanseRooms()
   return all
 end
 
+-- For the pass dialogs: chambers cleansed, and chambers lit but not yet
+-- cleansed.
+function RoomCounts()
+  local cleansed = 0
+  for i = 1, 5 do
+    if store.Cleansed[i] then
+      cleansed = cleansed + 1
+    end
+  end
+  return {cleansed = cleansed, lit = store.nBeaconedRooms - cleansed}
+end
+
 function IlluminateDenizens()
   local lit = LitCells()
   for _, deniEnt in pairs(Script.GetAllEnts()) do
@@ -550,7 +562,7 @@ end
 
 function denizensOnRound()
   SetActivatedRooms()
-  Script.DialogBox("ui/dialog/Lvl04/pass_to_denizens.json", {rooms=(5-store.nBeaconedRooms)})
+  Script.DialogBox("ui/dialog/Lvl04/pass_to_denizens.json", RoomCounts())
 
   if store.bTalkedAboutBeaconInFirstRoom and not store.bToldDenisAboutFirstBeacon then
     store.bToldDenisAboutFirstBeacon = true
@@ -587,7 +599,7 @@ function intrudersOnRound()
     store.InitialPassToIntrudersDone = true
     Script.DialogBox("ui/dialog/Lvl04/pass_to_intruders_initial.json")        
   else
-    Script.DialogBox("ui/dialog/Lvl04/pass_to_intruders.json", {rooms=(5-store.nBeaconedRooms)})
+    Script.DialogBox("ui/dialog/Lvl04/pass_to_intruders.json", RoomCounts())
   end
 
   if not store.bDoneIntruderIntro then

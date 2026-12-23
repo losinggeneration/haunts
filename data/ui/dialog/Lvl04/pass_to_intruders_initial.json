@@ -1,12 +1,12 @@
 {
-  "Size": "large",
+  "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsCenterImage",
-      "Sections":[
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "",
-          "Image":{
+          "Text": "It is the Intruders' turn. The servitors are in place, and the catacombs are dark.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/intruders2.png"
           }
         }

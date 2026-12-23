@@ -1,152 +1,109 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "The Tyree Sanitorium closed in 1919, the property seized by the federal government. But no policeman or official ever dared venture into the sealed catacombs beneath the cursed house.",
-          "Image":
-          {
+          "Text": "For three hundred years I kept to the dark places of the Old World. Then, from across an ocean, I felt it: a wound in the night, a well of shadow so deep it called to me as blood calls. I followed it here, to the house they named Tyree Sanitorium.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/1922c.png"
-          }   
+          }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "There, in the ancient tunnels Bosch excavated, Dr. Tyree hid away his most dangerous failed experiments - things out of darkness even he could not control.",
-          "Image":
-          {
+          "Text": "The doctor who kept this house was a clever, frightened little man. His failures he could not bring himself to kill. He buried them instead in the catacombs that Bosch had dug before him, and walled them in, and went upstairs to dine.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/scientist.png"
-          }       
-        }   
-     ] 
+          }
+        }
+      ]
     },
-    "Start3": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start4",
-          "Text": "The Duchess Orlac, who has existed in the shadows for centuries in the Old World sensed this umbral anomaly from an ocean away drawing her to the Tyree Manse's evil.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl04/vampire_left.png"
+          "Text": "They were mine within the hour. Now the doctor is gone and the doors are chained by men who fear what lies beneath. I am the Duchess Orlac, and in all my long unlife I have never been so strong, nor so content.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/vampire_right.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start4": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start5",
-          "Text": "The catacombs have become her new home, and the shadowy monsters her new servants. Unlife away from the poisonous light of day has never been grander, her powers never greater.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl04/vampire_left.png"
-          }
-        }
-      ]
-    },
-    "Start5": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start6",
-          "Text": "But humans are drawn to the darkness as well and, unfortunately, they always bring light with them. These intruders have brought a particularly powerful luminesence with them.",
-          "Image":
-          {
+          "Text": "But the living cannot leave a dark place be. Twice a rich man upstairs has sent his hirelings down to me, and twice I have fed. Now he sends a third party, and these have brought lamps that burn like the sun itself.",
+          "Image": {
             "Path": "ui/dialog/Lvl04/collector.png"
           }
         }
       ]
     },
-    "Start6": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start5": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start6",
+          "Text": "The Intruders carry beacons, and each lights every cell it can see. A chamber is cleansed once a beacon has lit it through two of your turns, and is lost to you for good. If all five are cleansed, you lose. Kill all three Intruders to win.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/denizens.png"
+          }
+        }
+      ]
+    },
+    "Start6": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start7",
-          "Text": "Their beacons are as bright as the sun, making The Duchess and her minions vulnerable. Should they illuminate enough of the catacombs, they will destroy the darkness and banish Orlac.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/sigil_dialog.png"
+          "Text": "A beacon dies at a single blow, and you can see each one burning in a chamber not yet cleansed. A servitor that acts in a beacon's light is left with no more than 3 AP. Orlac's power is her own, and the light does not slow her.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/denizens.png"
           }
         }
       ]
-    },                
-    "Start7": 
-    {
+    },
+    "Start7": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start8",
-          "Text": "Every beacon lit makes The Duchess summon more dark minions to try and snuff the light out. The beacons are fragile, but deadly, and must be stopped.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/vampire_fem_dialog.png"
+          "Text": "After each turn in which the Intruders set a beacon, your servitors are restored to seven points' worth, plus one for every chamber lit. Umbral Furies cost 1 and are made of darkness; set them against the beacons.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/denizens-a.png"
           }
         }
       ]
     },
-    "Start8": 
-    {
+    "Start8": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start9",
-          "Text": "Merely stiking the luciferous intruders once drains Orlac, sending her to her lair to recover.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/vampire_fem_dialog.png"
+          "Text": "Escaped Experiments cost 2. They are what remains of the doctor's work, and they would rather tear at living flesh than at lamps.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/eidolon.png"
           }
         }
       ]
     },
-  "Start9": 
-    {
+    "Start9": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start10",
-          "Text": "The Darklings are creatures of pure darkness, and focus on attacking the beacons.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/shade_dialog.png"
-          }
-        }
-      ]
-    },
-  "Start10": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Text": "The bogeymen are monstrous remains of Tyree's experiments, now under Orlac's control. They prefer to feast on the intruders.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/eidolon_dialog.png"
+          "Text": "Their blood is thick with light, and it sickens me. Each time I bite one of them I must flee to my lair to recover. Should they slay me, I rise again in my lair. I cannot be destroyed, only kept from my feast.",
+          "Image": {
+            "Path": "ui/dialog/Lvl04/vampire_right.png"
           }
         }
       ]
