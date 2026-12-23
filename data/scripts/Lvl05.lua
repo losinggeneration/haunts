@@ -60,22 +60,16 @@ function Init(data)
   end
 
   store.ActivatedObjectives = {}
-  --ok lissen.  We're gonna spawn a lotta buncha op points.
-  store.Objectives = Script.GetSpawnPointsMatching("Artifact")
-  i = 1
-  while i <= 10 do
-    nRandomNumberOfAwesomenoess = Script.Rand(25)
-    nRandomCounter = 1
-    for _, obj in pairs(store.Objectives) do
-      if nRandomCounter == nRandomNumberOfAwesomenoess then
-        Script.SetWaypoint("Objective" .. i, "denizens", store.Objectives[i].Pos, 1)
-        i = i + 1
-        break
-      else
-        nRandomCounter = nRandomCounter + 1
-      end
-    end
-  end   
+  -- Ten of the museum's artifacts, picked at random, are the ones Ses-kalla
+  -- is after.
+  store.ObjectivePos = {}
+  local spawns = Script.GetSpawnPointsMatching("Artifact")
+  for i = 1, math.min(10, table.getn(spawns)) do
+    local j = Script.Rand(table.getn(spawns))
+    store.ObjectivePos[i] = spawns[j].Pos
+    Script.SetWaypoint("Objective" .. i, "denizens", spawns[j].Pos, 1)
+    table.remove(spawns, j)
+  end
 
   store.ObjectivesAcquired = 1
   store.bSummoning = false
@@ -90,6 +84,9 @@ function intrudersSetup()
 
   for _, name in pairs(intruder_names) do
     ent = Script.SpawnEntitySomewhereInSpawnPoints(name, intruder_spawn, false)
+    if ent then
+      Script.BindAi(ent, "ch05/security.lua")
+    end
   end
 
   -- Choose entry point here.
@@ -107,7 +104,10 @@ function denizensSetup()
   i = 1
   for _, name in pairs(denizen_names) do
     ent = Script.SpawnEntitySomewhereInSpawnPoints(name, denizen_spawn, false)
-    if tonumber(choice[1]) == i then
+    if ent then
+      Script.BindAi(ent, "ch05/patron.lua")
+    end
+    if ent and tonumber(choice[1]) == i then
       store.MasterName = ent.Name
     end
     i = i + 1
@@ -161,6 +161,11 @@ function RoundStart(intruders, round)
 
   if not intruders and not store.bSummoning then
     Script.SetAp(GetMasterEnt(), 30)
+    -- Where everyone starts the turn, to see who moved too far.
+    store.TurnStart = {}
+    for _, ent in pairs(Patrons()) do
+      store.TurnStart[ent.Name] = {X = ent.Pos.X, Y = ent.Pos.Y}
+    end
   end
 
   if store.bSummoning and not intruders then
@@ -265,31 +270,24 @@ function StartSummon()
   store.MasterName = "Ancient One"
   Script.SelectEnt(GetMasterEnt())
 
-  i = 1
-  while i <= store.ObjectivesAcquired do
-    --Summon a new minion
-    omgCounter = 1
-    nRandomNumberOfAwesomenoess = Script.Rand(200)
-    nRandomCounter = 1
-    for _, PossibleSpawn in pairs(Script.GetLos(GetMasterEnt())) do
-      if nRandomCounter == nRandomNumberOfAwesomenoess then
-        ent = StoreSpawn("Corpse", PossibleSpawn) 
-        if ent and ent.HpCur > 0 then  --we succeeded at spawning a dude
-          Script.SetAp(ent, 0)
-          i = i + 1
-          break
-        end
-      else
-        nRandomCounter = nRandomCounter + 1
-      end
+  -- A tomb guardian for each artifact, somewhere he can see close by.
+  local spots = {}
+  for _, pos in pairs(Script.GetLos(GetMasterEnt())) do
+    if GetDistanceBetweenPoints(pos, posToUse) <= 6 then
+      table.insert(spots, pos)
     end
-    omgCounter = omgCounter + 1
-    if omgCounter >= 50 then
-      break
+  end
+  local raised, tries = 0, 0
+  while raised < store.ObjectivesAcquired and tries < 100 and table.getn(spots) > 0 do
+    tries = tries + 1
+    ent = StoreSpawn("Corpse", spots[Script.Rand(table.getn(spots))])
+    if ent and ent.HpCur > 0 then
+      Script.SetAp(ent, 0)
+      raised = raised + 1
     end
   end
 
-  store.nTurnsRemaining = 11 - store.ObjectivesAcquired 
+  store.nTurnsRemaining = math.max(2, 8 - store.ObjectivesAcquired)
 
   --deactivate all the remaining waypoints
   for i = 1, 10, 1 do
@@ -323,6 +321,7 @@ function OnAction(intruders, round, exec)
     if IndexTriggered then
       store.ActivatedObjectives[IndexTriggered] = true
       StoreWaypoint("Objective" .. IndexTriggered, "", "", "", true)
+      SuspectNear(store.ObjectivePos[IndexTriggered])
       store.ObjectivesAcquired = store.ObjectivesAcquired + 1
       store.bDenizenMasterFoundObLastTurn = true
       Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Artifact_Found_Denizens.json")
@@ -338,6 +337,11 @@ function OnAction(intruders, round, exec)
       --the intruders attacked a decoy.  The attacking intruder is removed from the game
       Script.DialogBox("ui/dialog/Lvl05/Lvl_05_Attacked_Wrong_Entity_Intruders.json")
       StoreDespawn(exec.Ent)
+      -- At least everyone knows that one's innocent now.
+      if store.Suspects then
+        store.Suspects[exec.Target.Name] = nil
+        ApplySuspects()
+      end
     end
 
     --if the intruders attack the denizen master, the summon starts immediately
@@ -380,22 +384,75 @@ function OnAction(intruders, round, exec)
   end  
 end
  
+-- The index of the artifact ent is close enough to steal, or false.
 function IsNextToActiveWaypoint(ent)
-  i = 1
-  for _, obj in pairs(store.Objectives) do
-    if i <= 10 then
-      --is this objective already activated
-      if not store.ActivatedObjectives[i] then
-        if GetDistanceBetweenPoints(ent.Pos, obj.Pos) <= 2 then
-          --They finded an artifact!
-          return i  --Need the index to know which one to activate
-        end
-      end
+  for i, pos in pairs(store.ObjectivePos) do
+    if not store.ActivatedObjectives[i] and GetDistanceBetweenPoints(ent.Pos, pos) <= 2 then
+      return i
     end
-    i = i + 1
   end
-
   return false
+end
+
+-- Security watches for the two things the Intruders' briefing tells them
+-- to: the patrons near an artifact when it went missing, and one who crossed
+-- more of the museum in a turn than a patron can.  store.Suspects is
+-- who that still points to.  They wear the Suspicious condition so both
+-- players can see it, or Prime Suspect once there's only one.
+SuspectRadius = 6
+
+function Patrons()
+  local list = {}
+  if store.bSummoning then
+    return list
+  end
+  for _, ent in pairs(Script.GetAllEnts()) do
+    if ent.Side.Denizen and ent.HpCur and ent.HpCur > 0 then
+      table.insert(list, ent)
+    end
+  end
+  return list
+end
+
+function ApplySuspects()
+  local n = 0
+  for _ in pairs(store.Suspects or {}) do
+    n = n + 1
+  end
+  for _, ent in pairs(Patrons()) do
+    local suspect = store.Suspects ~= nil and store.Suspects[ent.Name] == true
+    SetCondition(ent, "Suspicious", suspect and n > 1)
+    SetCondition(ent, "Prime Suspect", suspect and n == 1)
+  end
+end
+
+function SetCondition(ent, name, on)
+  if (ent.Conditions[name] == true) ~= on then
+    Script.SetCondition(ent, name, on)
+  end
+end
+
+-- An artifact at pos was just stolen.
+function SuspectNear(pos)
+  local suspects = {}
+  for _, ent in pairs(Patrons()) do
+    if GetDistanceBetweenPoints(ent.Pos, pos) <= SuspectRadius then
+      suspects[ent.Name] = true
+    end
+  end
+  store.Suspects = suspects
+  ApplySuspects()
+end
+
+-- A patron has 8 ap and a step costs 1, diagonals too.
+function SuspectFast()
+  for _, ent in pairs(Patrons()) do
+    local p = (store.TurnStart or {})[ent.Name]
+    if p and math.max(math.abs(ent.Pos.X - p.X), math.abs(ent.Pos.Y - p.Y)) > 8 then
+      store.Suspects = {[ent.Name] = true}
+    end
+  end
+  ApplySuspects()
 end
 
 function RoundEnd(intruders, round)
@@ -403,6 +460,10 @@ function RoundEnd(intruders, round)
   if intruders and store.bSummoning and store.nTurnsRemaining <= 0 then
     GameOver("ui/dialog/Lvl05/Lvl_05_Victory_Denizens.json")
     return
+  end
+
+  if not intruders and round > 1 then
+    SuspectFast()
   end
 
   if Net.Active() then
@@ -457,6 +518,8 @@ function RoundEnd(intruders, round)
 
   if humans then
     DoPlayback(store.game, store.execs, intruders)
+    -- The replay started from before anyone was suspected.
+    ApplySuspects()
   end
   store.execs = {}
   if not intruders then 

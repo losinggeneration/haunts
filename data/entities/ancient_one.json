@@ -22,7 +22,7 @@
   },
   "Base": {
     "Ap_max": 10,
-    "Hp_max": 18,
+    "Hp_max": 40,
     "Corpus": 10,
     "Ego": 10,
     "Sight": 30
