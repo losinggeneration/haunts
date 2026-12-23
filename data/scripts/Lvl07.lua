@@ -69,8 +69,9 @@ function Init(data)
     Script.SetWaypoint("Waypoint" .. i , "intruders", spawn.Pos, 1)
     store.ActiveWaypoints[i] = i
     i = i + 1
-    if i > 18 then 
-      i = 1
+    -- There are more spawns than figures.
+    if i > 18 then
+      break
     end
   end
   store.WaypointCount = i
@@ -86,6 +87,7 @@ function intrudersSetup()
 
   for _, name in pairs(intruder_names) do
     ent = Script.SpawnEntitySomewhereInSpawnPoints(name, intruder_spawn, false)
+    Script.BindAi(ent, "ch07/searcher.lua")
   end
 
   Script.SaveStore()
@@ -105,11 +107,11 @@ function denizensSetup()
   }  
 
   setLosModeToRoomsWithSpawnsMatching("denizens", "Wax_Denizen_1")
-  placed = Script.PlaceEntities("Wax_Denizen_1", ServitorEnts, 0,3)
+  placed = Script.PlaceEntities("Wax_Denizen_1", ServitorEnts, 0,2)
   setLosModeToRoomsWithSpawnsMatching("denizens", "Wax_Denizen_2")
-  placed = Script.PlaceEntities("Wax_Denizen_2", ServitorEnts, 0,3)
+  placed = Script.PlaceEntities("Wax_Denizen_2", ServitorEnts, 0,2)
   setLosModeToRoomsWithSpawnsMatching("denizens", "Wax_Denizen_3")
-  placed = Script.PlaceEntities("Wax_Denizen_3", ServitorEnts, 0,4)
+  placed = Script.PlaceEntities("Wax_Denizen_3", ServitorEnts, 0,2)
 
   SaveDeniPositions()
   --put wax dudes in the rest of the deni spawnpoints
@@ -231,11 +233,7 @@ function OnAction(intruders, round, exec)
 
   --a mimic attacking will prevent it from switching back to wax.  Nothing
   --gets replayed against the computer or online, so it's marked now.
-  if exec.Ent and exec.Ent.Name == "Mimic" then
-    if exec.Action.Type == "Basic Attack" then
-      Script.SetCondition(exec.Ent, "Revealed", true)
-    end
-  end
+  RevealIfAttacked(exec)
 
   --if the intruders got near a wax intruder, check and see if this is real intruder.
   if intruders and not store.bVictimFound then
@@ -263,7 +261,10 @@ function OnAction(intruders, round, exec)
           --replace the wax intruder with the real one.
           pos = ent.Pos
           StoreDespawn(ent)
-          StoreSpawn("Collector", pos)
+          ent = StoreSpawn("Collector", pos)
+          if ent then
+            Script.BindAi(ent, "ch07/searcher.lua")
+          end
         end
       end
     end
@@ -271,17 +272,17 @@ function OnAction(intruders, round, exec)
 
   --The big check: Have the intruders won.
   if store.bVictimFound then
-    if intruders then
+    if intruders and exec.Ent and exec.Ent.Name == "Collector" then
       if GetDistanceBetweenPoints(exec.Ent.Pos, store.EscapePoint) <= 3 then
-        --The intruders got to the exit.  Game over.
+        --Bozeman got out.  Game over.
         Script.Sleep(2)
         GameOver("ui/dialog/Lvl07/Lvl_07_Victory_Intruders.json")
       end
     end
   end  
 
-  --deni's win when all intruders dead.
-  if not AnyIntrudersAlive() then
+  --deni's win when all intruders are dead, or Bozeman is once he's found.
+  if not AnyIntrudersAlive() or (store.bVictimFound and not CollectorAlive()) then
     Script.Sleep(2)
     GameOver("ui/dialog/Lvl07/Lvl_07_Victory_Denizens.json")
   end 
@@ -319,6 +320,11 @@ function RoundEnd(intruders, round)
     Script.LoadGameState(after)
     if CheckGameOver() then
       return
+    end
+    -- Back to mimics before the Denizens' turn starts, a mimic spawned
+    -- during RoundStart misses having its ai woken up.
+    if not intruders and round > 1 then
+      SwapDenizens(true)
     end
     Script.ShowMainBar(true)
     return
@@ -446,12 +452,7 @@ function DoPlayback(state, execs, intruders)
     if not bDone then
       Script.DoExec(exec)
 
-      --a mimic attacking will prevent it from switching back to wax.
-      if exec.Ent and exec.Ent.Name == "Mimic" then
-        if exec.Action.Type == "Basic Attack" then
-          Script.SetCondition(exec.Ent, "Revealed", true)
-        end
-      end
+      RevealIfAttacked(exec)
 
       --will be used at turn start to try to reselect the last thing they acted with.
       if exec.Ent and exec.Ent.Side == "intruders" then
@@ -540,6 +541,25 @@ function GetDistanceBetweenPoints(pos1, pos2)
     v2 = 0-v2
   end
   return v1 + v2
+end
+
+-- A mimic that attacks an Intruder can't turn back into wax.  Laughing with
+-- the other mimics is a Basic Attack too, but that doesn't give it away.
+function RevealIfAttacked(exec)
+  if exec.Ent and exec.Ent.Name == "Mimic" and exec.Action.Type == "Basic Attack" then
+    if exec.Target and exec.Target.Side.Intruder then
+      Script.SetCondition(exec.Ent, "Revealed", true)
+    end
+  end
+end
+
+function CollectorAlive()
+  for _, ent in pairs(Script.GetAllEnts()) do
+    if ent.Name == "Collector" and ent.HpCur and ent.HpCur > 0 then
+      return true
+    end
+  end
+  return false
 end
 
 function AnyIntrudersAlive()
@@ -637,8 +657,10 @@ function SwapDenizens(bToEnts)
   if bToEnts then  --move wax into storage.  Spawn mimics
     store.DeathCounter = 0
     for _, pos in pairs(store.DeniPositions) do 
-      if GetEntAtPos(pos).Name ~= "Mimic" then   
-        StoreDespawn(GetEntAtPos(pos))
+      -- Nothing is there if a revealed mimic died and is gone.
+      local ent = GetEntAtPos(pos)
+      if ent and ent.Name ~= "Mimic" then
+        StoreDespawn(ent)
         StoreSpawn("Mimic", pos)
       else
         store.DeathCounter = store.DeathCounter + 1
