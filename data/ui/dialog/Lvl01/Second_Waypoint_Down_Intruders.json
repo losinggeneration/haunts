@@ -3,39 +3,14 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
-          "Next": "Start2",
-          "Text": "The intruders have the orb of spirits. Now they need only the ectoplasmic prism.",
-		  "Image":{
-            "Path": "ui/dialog/Lvl01/orb.png"
+          "Text": "The orb is ours. It is cold in the hand, and something in it moves. Last the prism, in a mirror; it is marked for us. Bosch is emptying every grave he keeps.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/prism.png"
           }
         }
       ]
-    },
-    "Start2": {
-      "Format": "NoOptionsRightImage",
-      "Sections":[
-        {
-          "Text": "Combine the three objects, and Bosch and all his ghosts will be dispatched back to the netherworld.",
-		  "Image":{
-            "Path": "ui/dialog/Lvl01/prism.png"
-          }       
-        }   
-     ] 
     }
   }
 }
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	

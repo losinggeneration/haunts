@@ -1,76 +1,48 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "Bosch manor's master is finally at rest, along with the spirits he'd enslaved",
-          "Image":
-          {
+          "Text": "When I set the orb in the prism's light and read the last rite from his notes, every spirit in the house went out like a candle. Bosch, or what was left of him, came at me on the stair.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/1892c.png"
           }
         }
       ]
     },
-    "Start2": 
-    {
+    "Start2": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "Although the Tyree's paid a terrible price, the day is there's, along with the monstrous old man's many secrets.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl01/occultist3.png"
-          }       
-        }   
-     ] 
-    },
-    "Start3": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "Bosch foresaw his own demise, and had already begun preparations for his immoratality. In the basement below he'd started to construct an artificial body, something wholly unnatural and terrifying.",
-          "Image":
-          {
+          "Text": "There I finished him. I tell it plainly because I have never been able to tell it any other way. He was old and frail, and he died hating me, and he did not rise again.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/master.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
+    "Start3": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start5",
-          "Text": "But the Tyrees did not come to this house seeking such dark secrets. Today they have rid the world of evil, and that should be enough.",
-          "Image":
-          {
+          "Next": "Start4",
+          "Text": "Cordelia wept on the road home. Sax talked of nothing but the prism. I said nothing. There had been a door to the cellars that his wards still held after he was dead, and I had left it shut.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/occultist3.png"
           }
         }
       ]
     },
-    "Start5": 
-    {
+    "Start4": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "That should be enough. It really should. But sometimes its hard to resist the temptations of buried secrets, no matter how terrible they might be.",
-          "Image":
-          {
+          "Text": "I tell myself that what lies below is nothing. I tell myself I will never go back.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/1892c.png"
           }
         }

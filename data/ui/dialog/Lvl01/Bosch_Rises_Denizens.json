@@ -2,40 +2,15 @@
   "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Next": "Start2",
-          "Text": "Even death cannot put Bosch's savagery to rest.",
-		  "Image":{
-            "Path": "ui/dialog/Lvl01/master.png"
+          "Text": "They have killed me. I find it does not matter. I rose from my body lighter than I was, and the dead of this house still answer me. Let them kill me as often as they like.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/bosch_ghost_still.png"
           }
         }
       ]
-    },
-    "Start2": {
-      "Format": "NoOptionsLeftImage",
-      "Sections":[
-        {
-          "Text": "His ghost rises up to take his place, more powerful than the frail living form the Tyrees slew.",
-		  "Image":{
-            "Path": "ui/dialog/Lvl01/bosch_ghost_still.png"
-          }       
-        }   
-     ] 
     }
   }
 }
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	

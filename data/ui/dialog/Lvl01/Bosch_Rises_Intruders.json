@@ -1,41 +1,16 @@
-  {
+{
   "Size": "medium",
   "Pages": {
     "Start": {
       "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Sections": [
         {
-          "Next": "Start2",
-          "Text": "Simply killing him will not stop Bosch in his own domain.",
-		  "Image":{
-            "Path": "ui/dialog/Lvl01/master.png"
+          "Text": "We struck Bosch down, and he rose out of his body before it had stopped falling. He will rise as often as we kill him. Only his work can end him.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/bosch_ghost_still.png"
           }
         }
       ]
-    },
-    "Start2": {
-      "Format": "NoOptionsLeftImage",
-      "Sections":[
-        {
-          "Text": "His enraged spirit persists, now more powerful than the frail human form it has abandoned.",
-		  "Image":{
-            "Path": "ui/dialog/Lvl01/bosch_ghost_still.png"
-          }       
-        }   
-     ] 
     }
   }
 }
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	

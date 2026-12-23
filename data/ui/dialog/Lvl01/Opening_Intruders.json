@@ -1,157 +1,100 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "Bosch Manor, April 30, 1895",
-          "Image":
-          {
+          "Text": "Bosch Manor, the thirtieth of April, 1895. Walpurgis Night. The house stood new upon its crag, and not one window showed a light, and yet I knew as we climbed the road that he was watching us come.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/1892c.png"
           }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "The famed and feared occultist, Cornelius Bosch has finally completed his new home, a remote haven where he can carry out his necromantic research away from the watchful eyes of civil society.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl01/1892c.png"
-          }       
-        }   
-     ] 
+          "Text": "Cornelius Bosch. Three times I wrote to him, and three times he refused me. I know now what he guarded: a way to cheat death, and the dead of his own house bound to keep it for him.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/master.png"
+          }
+        }
+      ]
     },
-    "Start3": 
-    {
+    "Start3": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start4",
-          "Text": "Elias Tyree, one of the world's foremost authorities on dark cults and witchcraft, has taken up the burden of stopping the mad Bosch and recovering his research before it falls into the wrong hands.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl01/occultist3.png"
+          "Text": "His work is in three parts: the notes of his rites, an orb that holds spirits as a jar holds wine, and a prism of ectoplasm. Take all three, and his dead have no master and he has no future. So I told myself.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/book.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+    "Start4": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start5",
-          "Text": "Bosch has enslaved the souls of his victims, giving him a ghostly household guard that kills at his command.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl01/master.png"
+          "Text": "I am no fighter, but I know the words. Dire Curse strikes a spirit from across a room, Abjuration burns a crowd of them, and Exorcise reaches farther and harder still, at greater cost. I carry enough to bind two wounds.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/occultist_still.png"
           }
         }
       ]
     },
-    "Start5": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+    "Start5": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start6",
-          "Text": "But if Tyree and his companions can recover the three parts of Bosch's research, his book of rituals, his orb of spirits, and his ectoplasmic prism, they can end Bosch's evil forever.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl01/occultist3.png"
+          "Text": "My sister Cordelia came, though I begged her not to. She has a pistol and a hard boot. She can cloud a spirit's mind, so that it strikes weakly and wounds easily, and her Psychic Shroud hardens one of us beside her.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/teen_still.png"
           }
         }
       ]
     },
-    "Start6": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+    "Start6": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start7",
-          "Text": "With each part seized, Bosch's resistance will stiffen, and he'll no doubt release more of his enslaved spirits to wreak his revenge.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl01/master.png"
+          "Text": "Alphonso Sax builds engines no sane man would. They work only close: his Disruptor at a touch, his Paramagnetic Pulse on everything a few paces off, three times only. His EMR Inhibitor leaves a crowd of the dead feeble.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/hunter_still.png"
           }
         }
       ]
     },
-    "Start7": 
-    {
+    "Start7": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start8",
-          "Text": "Tyree himself can use incantations to smite the foul spirits from afar.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/occultist_dialog.png"
+          "Text": "Bosch's notes are on a table, his orb in a chest and his prism in a mirror. Each is hidden in one of several places, and the one you seek is marked for you. Come within three paces of it to take it, and the next is marked.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/intruders.png"
           }
         }
       ]
     },
-    "Start8": 
-    {
+    "Start8": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start9",
-          "Text": "His sister, Cordelia, is handy with a pistol or up close, and has psychic defenses to aid all the Tyrees.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/teen_dialog.png"
+          "Text": "Take all three to win. Each part you take brings more of the dead against you. If Bosch dies he rises as a ghost, and the ghost rises each time it is destroyed. If every one of you dies, you lose.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/intruders.png"
           }
         }
       ]
-    },
-    "Start9": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start10",
-          "Text": "Alphonso Sax, the infamous inventor of dangerous and some say infernal devices, needs to get close to use his spirit-disrupting weapons.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/hunter_dialog.png"
-          }
-        }
-      ]
-    },
-    "Start10": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Text": "Even killing Bosch himself might not stop the evil man - his enraged ghost will no doubt return. Only recovering all three pieces will end him and ensure the Tyree name is remembered forever.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl01/master.png"
-          }
-        }
-      ]
-    }                           
+    }
   }
 }
-  
-  

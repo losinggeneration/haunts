@@ -3,39 +3,14 @@
   "Pages": {
     "Start": {
       "Format": "NoOptionsRightImage",
-      "Sections":[
+      "Sections": [
         {
-          "Next": "Start2",
-          "Text": "The Tyrees have stolen Bosch's ritual notes! They mean to undo all his great work.",
-		  "Image":{
+          "Text": "Tyree has my notes. Let him read them; he will not live to understand them. The orb is in its chest, and I call up more of the dead to keep it.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/book.png"
           }
         }
       ]
-    },
-    "Start2": {
-      "Format": "NoOptionsRightImage",
-      "Sections":[
-        {
-          "Text": "Bosch calls up more angry spirits to his aid. Damn the risks, the Tyrees must be stopped!",
-		  "Image":{
-            "Path": "ui/dialog/Lvl01/master.png"
-          }       
-        }   
-     ] 
     }
   }
 }
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	

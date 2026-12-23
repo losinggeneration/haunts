@@ -1,153 +1,112 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "Bosch Manor, April 30, 1895",
-    		  "Image":
-          {
+          "Text": "Bosch Manor, the thirtieth of April, 1895. My house is finished at last, far from the scolds and the envious, and on this of all nights the fool Tyree has come to my door.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/1892c.png"
           }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "Cornelius Bosch has finally completed his new home, a remote haven where he can carry out his research in private, away from ignorant society scolds and envious rivals.",
-    		  "Image":
-          {
-            "Path": "ui/dialog/Lvl01/1892c.png"
-          }       
-        }   
-     ] 
-    },
-	  "Start3": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "Decades spent plundering the darkest corners of existence have left Bosch close to death, even as he is on the threshold of unlocking the secrets of immortality.",
-		      "Image":
-          {
+          "Text": "Forty years I have spent in the dark places of the world, and they have spent me. My body fails. But I have learned to keep the dead, and soon I shall learn to keep myself.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/master.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start5",
-          "Text": "The restless spirits of the dead already serve at his beck and call, but Bosch seeks something greater than a ghostly eternity.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl01/Tyree_Ghost.png"
-          }
-        }
-      ]
-    },
-    "Start5": 
-    {
+    "Start3": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start6",
-          "Text": "Unfortunately, his work has not gone unnoticed by the covetous Tyrees, petty dillettente dabblers in the occult who think their money can win them any prize.",
-          "Image":
-          {
+          "Next": "Start4",
+          "Text": "Tyree wrote to me three times, begging. Three times I refused him. Now he comes as a thief, with his sister and the tinkerer Sax, for my notes, my orb and my prism. Without them my dead go free.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/occultist3.png"
           }
         }
       ]
     },
-    "Start6": 
-    {
+    "Start4": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
+        {
+          "Next": "Start5",
+          "Text": "I am frail. Poltergeist Blast strikes from across a room, Arc of Decay rots all that stands near me, and Visions of Despair drain the strength from a man's limbs.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/bosch_still.png"
+          }
+        }
+      ]
+    },
+    "Start5": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start6",
+          "Text": "If my body fails I rise from it as a ghost, harder to kill but easier to wound. The ghost rises again each time it is destroyed. Let them kill me. It will not save them.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/bosch_ghost_still.png"
+          }
+        }
+      ]
+    },
+    "Start6": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start7",
-          "Text": "Bosch has refused Tyree thrice in the past. Now the fiend is at his door, hoping to steal the secrets of Bosch's undying labors.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl01/master.png"
+          "Text": "Place your servitors. Angry Shades are the men who died building this house. They cost 1 and must touch to wound.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/shade.png"
           }
         }
       ]
     },
-    "Start7": 
-    {
+    "Start7": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start8",
-          "Text": "Bosch call up the spirits of the dead to defend his secrets from the Tyrees!",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl01/master.png"
+          "Text": "Lost Souls cost 1. They strike from afar, but a single blow undoes them, and they cannot open doors. A shade or I must lead the way.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/shade_still.png"
           }
         }
       ]
     },
-    "Start8": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start8": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start9",
-          "Text": "The angry shades of the workers who died building Bosch Manor serve on in death, bringing agony to anything they touch.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/shade_dialog.png"
+          "Text": "My notes are on a table, my orb in a chest and my prism in a mirror. Each is hidden in one of several places, and the one they seek is marked for you. If an Intruder comes within three paces of it, it is taken.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/denizens.png"
           }
         }
       ]
     },
-    "Start9": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start9": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Text": "Lost Souls from the beyond crackle with deadly ectoplasmic energy that can strike at the Tyrees from a distance. They cannot open doors, and so need a shade or Bosch to lead the way.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/orb_dialog.png"
+          "Text": "Each part they take brings you more servitors at the start of your next turn. If they take all three, you lose. Kill every Intruder to win.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/denizens.png"
           }
         }
       ]
-    }                                                      
+    }
   }
 }
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	

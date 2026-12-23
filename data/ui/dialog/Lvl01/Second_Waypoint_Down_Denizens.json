@@ -2,40 +2,15 @@
   "Size": "medium",
   "Pages": {
     "Start": {
-      "Format": "NoOptionsLeftImage",
-      "Sections":[
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Next": "Start2",
-          "Text": "The Tyrees have taken Bosch's orb of spirits. They no doubt want its power for their own foul ends.",
-		  "Image":{
+          "Text": "The orb is gone from its chest. Only my prism remains, and if he takes it my dead go free. I empty every grave I have.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/orb.png"
           }
         }
       ]
-    },
-    "Start2": {
-      "Format": "NoOptionsLeftImage",
-      "Sections":[
-        {
-          "Text": "Bosch releases every last spirit he has tamed, unleashing death on the Tyrees before it's too late.",
-		  "Image":{
-            "Path": "ui/dialog/Lvl01/master.png"
-          }       
-        }   
-     ] 
     }
   }
 }
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	

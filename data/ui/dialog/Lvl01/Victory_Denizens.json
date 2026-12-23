@@ -1,76 +1,48 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "A deathly quiet descends on Bosch Manor, as the last of the Intruders slips into the afterlife.",
-          "Image":
-          {
+          "Text": "The last of them is still. My house is quiet again, as I built it to be, and the dead go back to their places in the walls.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/1892c.png"
           }
         }
       ]
     },
-    "Start2": 
-    {
+    "Start2": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "Cornelius Bosch has survived, if not exactly in the same state in which he used to live. But his important work continues.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl01/master.png"
-          }       
-        }   
-     ] 
-    },
-    "Start3": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "The great work can continue, and even as his old body expires, Bosch has already begun work on a new one - an artificial form more powerful than any living being.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl01/master.png"
-          }
-        }
-      ]
-    },
-    "Start4": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start5",
-          "Text": "And Tyree, that wretched man, his soul now serves as fodder for the master's experiments.",
-          "Image":
-          {
+          "Text": "Tyree I have kept. His soul is in the orb with the others, and it will serve me as it would not in life. He wanted my secrets. Now he shall have them, forever.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/Tyree_Ghost.png"
           }
         }
       ]
     },
-    "Start5": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Text": "The history of this house has only begun. And the name Bosch will be tied to it for eternity.",
-          "Image":
-          {
+          "Next": "Start4",
+          "Text": "My body will not last the year, so in the cellars below I have begun another: river clay and grave dirt, shaped by my own hands, a body that will not fail.",
+          "Image": {
+            "Path": "ui/dialog/Lvl01/master.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
+        {
+          "Text": "The history of this house has only begun, and my name will be bound to it for all time.",
+          "Image": {
             "Path": "ui/dialog/Lvl01/1892c.png"
           }
         }
@@ -78,16 +50,3 @@
     }
   }
 }
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
