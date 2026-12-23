@@ -126,14 +126,18 @@ type UpdateGameRequest struct {
 	Intruders bool
 
 	// Set either Before at the start of a turn, Execs and After at the end of one,
-	// or Script when creating the game.
+	// Script when creating the game, or Over when it ended.
 	Before []byte
 	Execs  []byte
 	After  []byte
 	Script []byte
+	Over   bool
 }
 
-type UpdateGameResponse struct{}
+type UpdateGameResponse struct {
+	// The seed for the dice of the turn that Before started.
+	Seed uint64
+}
 
 type JoinGameRequest struct {
 	Id       NetId
@@ -152,6 +156,8 @@ type StatusResponse struct {
 	Game *Game
 }
 
+// Kills a game. If both players are in it and it isn't over then whoever kills it
+// gives up, and the other player wins.
 type KillRequest struct {
 	Id       NetId
 	Game_key GameKey
@@ -178,7 +184,23 @@ type Game struct {
 	After  [][]byte
 	Script []byte
 
-	// If this is non-zero then the game is over and the winner is the player
-	// whose NetId matches this value
+	// The seed for the dice of each turn. The server picks it when the turn starts,
+	// so that the player can't choose their own luck.
+	Seeds []uint64
+
+	// Over is set when the game was won by playing it. Who won is in the last turn.
+	Over bool
+
+	// If a player gave up then this is the other one, who won. Users only see their
+	// own id here, it's -1 if the other player won.
 	Winner NetId
+
+	// The player who killed the game after it was over, and doesn't see it anymore.
+	// It's gone once both have.
+	Left NetId
+}
+
+// Done says whether the game can't be played anymore.
+func (g *Game) Done() bool {
+	return g.Over || g.Winner != 0
 }

@@ -2,6 +2,7 @@ package mrgnet
 
 import (
 	"crypto/rand"
+	"encoding/binary"
 	"encoding/gob"
 	"errors"
 	"io/fs"
@@ -209,6 +210,14 @@ func (s *Server) update(req UpdateGameRequest) (UpdateGameResponse, error) {
 		return UpdateGameResponse{}, s.save()
 	}
 
+	if req.Over {
+		game.Over = true
+		return UpdateGameResponse{}, s.save()
+	}
+	if game.Winner != 0 {
+		return UpdateGameResponse{}, errors.New("this game is over, a player gave up")
+	}
+
 	if req.Intruders != (game.Intruders_id == req.Id) {
 		return UpdateGameResponse{}, errors.New("that's the other player's turn")
 	}
@@ -224,6 +233,13 @@ func (s *Server) update(req UpdateGameRequest) (UpdateGameResponse, error) {
 	switch {
 	case req.Before != nil:
 		game.Before = append(game.Before[:turn], req.Before)
+		// Starting a turn again gets the same dice.
+		for len(game.Seeds) <= turn {
+			var b [8]byte
+			rand.Read(b[:])
+			game.Seeds = append(game.Seeds, binary.LittleEndian.Uint64(b[:]))
+		}
+		return UpdateGameResponse{Seed: game.Seeds[turn]}, s.save()
 	case req.Execs != nil && req.After != nil:
 		if turn >= len(game.Before) {
 			return UpdateGameResponse{}, errors.New("that turn hasn't started")
@@ -237,10 +253,23 @@ func (s *Server) update(req UpdateGameRequest) (UpdateGameResponse, error) {
 }
 
 func (s *Server) kill(req KillRequest) (KillResponse, error) {
-	if _, err := s.game(req.Game_key, req.Id); err != nil {
+	game, err := s.game(req.Game_key, req.Id)
+	if err != nil {
 		return KillResponse{}, err
 	}
-	delete(s.data.Games, req.Game_key)
+	switch {
+	case game.Intruders_id == 0 || game.Left != 0:
+		delete(s.data.Games, req.Game_key)
+	case game.Done():
+		game.Left = req.Id
+	default:
+		// Giving up. The other player has to find out, so it isn't gone yet.
+		game.Left = req.Id
+		game.Winner = game.Denizens_id
+		if req.Id == game.Denizens_id {
+			game.Winner = game.Intruders_id
+		}
+	}
 	return KillResponse{}, s.save()
 }
 
@@ -259,7 +288,7 @@ func (s *Server) game(key GameKey, id NetId) (*Game, error) {
 }
 
 func (g *Game) has(id NetId) bool {
-	return id != 0 && (g.Denizens_id == id || g.Intruders_id == id)
+	return id != 0 && id != g.Left && (g.Denizens_id == id || g.Intruders_id == id)
 }
 
 // view returns a copy of game that is fit to be sent to the user.
@@ -275,6 +304,10 @@ func (s *Server) view(game *Game, id NetId, sizes_only bool) *Game {
 	if game.Intruders_id != id {
 		v.Intruders_id = 0
 	}
+	if game.Winner != 0 && game.Winner != id {
+		v.Winner = -1
+	}
+	v.Left = 0
 	if sizes_only {
 		v.Before = make([][]byte, len(game.Before))
 		v.Execs = make([][]byte, len(game.Execs))

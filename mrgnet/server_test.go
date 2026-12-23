@@ -136,8 +136,94 @@ func TestPlayAGame(t *testing.T) {
 		t.Errorf("wrong sizes: %+v", game)
 	}
 
+	do[KillResponse](t, "kill", KillRequest{Id: denizens, Game_key: key})
+	fails(t, "status", StatusRequest{Id: denizens, Game_key: key}, "aren't in")
+	game = do[StatusResponse](t, "status", StatusRequest{Id: intruders, Game_key: key}).Game
+	if game.Winner != intruders {
+		t.Errorf("the winner is %d after the Denizens gave up, want %d", game.Winner, intruders)
+	}
 	do[KillResponse](t, "kill", KillRequest{Id: intruders, Game_key: key})
-	fails(t, "status", StatusRequest{Id: denizens, Game_key: key}, "doesn't exist")
+	fails(t, "status", StatusRequest{Id: intruders, Game_key: key}, "doesn't exist")
+}
+
+func TestKill(t *testing.T) {
+	startServer(t)
+	status := func(key GameKey, id NetId) *Game {
+		t.Helper()
+		return do[StatusResponse](t, "status", StatusRequest{Id: id, Game_key: key}).Game
+	}
+	started := func() GameKey {
+		key := newGame(t)
+		takeTurn(t, key, 0)
+		do[JoinGameResponse](t, "join", JoinGameRequest{Id: intruders, Game_key: key})
+		return key
+	}
+
+	t.Run("nobody joined", func(t *testing.T) {
+		key := newGame(t)
+		do[KillResponse](t, "kill", KillRequest{Id: denizens, Game_key: key})
+		fails(t, "status", StatusRequest{Id: denizens, Game_key: key}, "doesn't exist")
+	})
+
+	t.Run("giving up", func(t *testing.T) {
+		key := started()
+		do[KillResponse](t, "kill", KillRequest{Id: intruders, Game_key: key})
+		if got := status(key, denizens).Winner; got != denizens {
+			t.Errorf("the Denizens see %d as the winner, want their own id", got)
+		}
+		if got := len(do[ListGamesResponse](t, "list", ListGamesRequest{Id: intruders}).Games); got != 0 {
+			t.Errorf("the player who gave up still sees %d games", got)
+		}
+		fails(t, "update", UpdateGameRequest{Id: denizens, Game_key: key, Round: 1, Before: []byte("x")}, "gave up")
+	})
+
+	t.Run("the other player's id stays hidden", func(t *testing.T) {
+		key := started()
+		do[KillResponse](t, "kill", KillRequest{Id: intruders, Game_key: key})
+		if got := status(key, denizens); got.Intruders_id != 0 || got.Left != 0 {
+			t.Errorf("the Denizens can see the Intruders' id: %+v", got)
+		}
+	})
+
+	t.Run("after it was won", func(t *testing.T) {
+		key := started()
+		do[UpdateGameResponse](t, "update", UpdateGameRequest{Id: intruders, Game_key: key, Over: true})
+		do[KillResponse](t, "kill", KillRequest{Id: intruders, Game_key: key})
+		if got := status(key, denizens); got.Winner != 0 || !got.Over {
+			t.Errorf("killing a game that's over changed who won: %+v", got)
+		}
+		do[KillResponse](t, "kill", KillRequest{Id: denizens, Game_key: key})
+		fails(t, "status", StatusRequest{Id: denizens, Game_key: key}, "doesn't exist")
+	})
+
+	t.Run("the loser sees who won", func(t *testing.T) {
+		key := started()
+		do[KillResponse](t, "kill", KillRequest{Id: denizens, Game_key: key})
+		list := do[ListGamesResponse](t, "list", ListGamesRequest{Id: intruders}).Games
+		if len(list) != 1 || list[0].Winner != intruders {
+			t.Errorf("the winner's list is %+v", list)
+		}
+	})
+}
+
+func TestSeeds(t *testing.T) {
+	startServer(t)
+	key := newGame(t)
+	begin := UpdateGameRequest{Id: denizens, Game_key: key, Before: []byte("b")}
+	first := do[UpdateGameResponse](t, "update", begin).Seed
+	if again := do[UpdateGameResponse](t, "update", begin).Seed; again != first {
+		t.Errorf("starting the turn again changed the seed from %d to %d", first, again)
+	}
+	takeTurn(t, key, 0)
+	do[JoinGameResponse](t, "join", JoinGameRequest{Id: intruders, Game_key: key})
+	next := do[UpdateGameResponse](t, "update", UpdateGameRequest{Id: intruders, Game_key: key, Intruders: true, Before: []byte("b")}).Seed
+	if next == first {
+		t.Errorf("both turns got seed %d", next)
+	}
+	game := do[StatusResponse](t, "status", StatusRequest{Id: denizens, Game_key: key}).Game
+	if len(game.Seeds) != 2 || game.Seeds[0] != first || game.Seeds[1] != next {
+		t.Errorf("the game has seeds %v, want [%d %d]", game.Seeds, first, next)
+	}
 }
 
 func TestJoinFailures(t *testing.T) {
