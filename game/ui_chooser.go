@@ -219,6 +219,19 @@ type Chooser struct {
 	finished bool
 }
 
+// makeChooserFromOptionBasicsFile makes a chooser from a json list of
+// OptionBasic, for scripts that ask the player to pick something.
+func makeChooserFromOptionBasicsFile(path string) (*Chooser, <-chan []string, error) {
+	var bops []OptionBasic
+	err := base.LoadAndProcessObject(path, "json", &bops)
+	if err != nil {
+		return nil, nil, err
+	}
+	var opts []Option
+	algorithm.Map(bops, &opts, func(ob OptionBasic) Option { return &ob })
+	return MakeChooser(opts)
+}
+
 // InsertMapChooser offers the levels whose script is in only, or every level
 // if only is nil.
 func InsertMapChooser(ui gui.WidgetParent, only map[string]bool, chosen func(string), resert func(ui gui.WidgetParent) error) error {

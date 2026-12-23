@@ -815,7 +815,10 @@ func (s *Sprite) GetSpriteState() SpriteState {
 }
 
 func (s *Sprite) SetSpriteState(state SpriteState) error {
-	if len(s.waiters) != 0 {
+	s.waiter_mutex.Lock()
+	waiting := len(s.waiters) != 0
+	s.waiter_mutex.Unlock()
+	if waiting {
 		return errors.New("Can't SetSpriteState while there are pending waiters.")
 	}
 	if s.thinks == 0 {

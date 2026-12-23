@@ -95,7 +95,6 @@ func TestDataNamesExist(t *testing.T) {
 
 func TestDataPathsExist(t *testing.T) {
 	missing := map[string]bool{
-		"ais/basic.xgml":                true,
 		"textures/computer_texture.png": true,
 	}
 	path := regexp.MustCompile(`"(?:Path|Sprite_path|[Aa]i_path)"\s*:\s*"([^"]+)"`)
@@ -207,15 +206,10 @@ func TestDataNoDuplicateKeys(t *testing.T) {
 }
 
 func TestDataScriptsParse(t *testing.T) {
-	// Nothing uses these.
-	broken := map[string]bool{"cultist.lua": true, "Shrieker_ch05.lua": true}
 	L := lua.NewState()
 	defer L.Close()
 	for _, dir := range []string{"ais", "scripts"} {
 		for _, file := range dataFiles(t, dir, ".lua") {
-			if broken[filepath.Base(file)] {
-				continue
-			}
 			data, err := os.ReadFile(file)
 			if err != nil {
 				t.Fatal(err)

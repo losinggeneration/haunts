@@ -597,8 +597,8 @@ func (m *MainBar) Draw(region gui.Region) {
 		}
 
 		// Gear
-		if m.ent.ExplorerEnt != nil && m.ent.ExplorerEnt.Gear != nil {
-			gear := m.ent.ExplorerEnt.Gear
+		if m.ent.Gear != nil {
+			gear := m.ent.Gear
 			layout := m.layout.Gear
 			icon := gear.Small_icon.Data()
 			icon.RenderNatural(int(layout.X), int(layout.Y))

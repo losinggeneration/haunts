@@ -307,8 +307,6 @@ func (ei *entityDef) Side() Side {
 	default:
 		return SideNpc
 	}
-
-	return SideNone
 }
 
 func (ei *entityDef) Dims() (int, int) {
@@ -334,9 +332,6 @@ type HauntEnt struct {
 }
 type ExplorerEnt struct {
 	Gear_names []string
-
-	// If the explorer has picked a piece of gear it will be listed here.
-	Gear *Gear
 }
 type ObjectEnt struct {
 	Goal ObjectGoal
@@ -408,6 +403,10 @@ type (
 		// Actions that this entity currently has available to it for use.  This
 		// may not be a bijection of Actions mentioned in entityDef.Action_names.
 		Actions []Action
+
+		// The gear an explorer is carrying, if any.  It's kept here rather than
+		// in ExplorerEnt, which every entity of the same kind shares.
+		Gear *Gear
 
 		// If this entity is currently executing an Action it will be stored here
 		// until the Action is complete.
@@ -664,22 +663,22 @@ func (e *Entity) SetGear(gear_name string) bool {
 		base.Error().Printf("Tried to set gear on a non-explorer entity.")
 		return false
 	}
-	if e.ExplorerEnt.Gear != nil && gear_name != "" {
+	if e.Gear != nil && gear_name != "" {
 		base.Error().Printf("Tried to set gear on an explorer that already had gear.")
 		return false
 	}
-	if e.ExplorerEnt.Gear == nil && gear_name == "" {
+	if e.Gear == nil && gear_name == "" {
 		base.Error().Printf("Tried to remove gear from an explorer with no gear.")
 		return false
 	}
 	if gear_name == "" {
 		algorithm.Choose(&e.Actions, func(a Action) bool {
-			return a.String() != e.ExplorerEnt.Gear.Action
+			return a.String() != e.Gear.Action
 		})
-		if e.ExplorerEnt.Gear.Condition != "" {
-			e.Stats.RemoveCondition(e.ExplorerEnt.Gear.Condition)
+		if e.Gear.Condition != "" {
+			e.Stats.RemoveCondition(e.Gear.Condition)
 		}
-		e.ExplorerEnt.Gear = nil
+		e.Gear = nil
 		return true
 	}
 	var g Gear
@@ -689,7 +688,7 @@ func (e *Entity) SetGear(gear_name string) bool {
 		base.Error().Printf("Tried to load gear '%s' that doesn't exist.", gear_name)
 		return false
 	}
-	e.ExplorerEnt.Gear = &g
+	e.Gear = &g
 	if g.Action != "" {
 		e.Actions = append(e.Actions, MakeAction(g.Action))
 	}

@@ -858,22 +858,6 @@ func (rv *RoomViewer) Draw(region gui.Region) {
 	rv.room.far_left.wall_alpha = 255
 	rv.room.far_right.wall_alpha = 255
 	rv.room.render(rv.mat, rv.left_wall_mat, rv.right_wall_mat, rv.zoom, 255, nil, nil, nil)
-	return
-
-	rv.cstack.Push(1, 1, 1, 1)
-	defer rv.cstack.Pop()
-	drawPrep()
-	drawWall(rv.room, rv.mat, rv.left_wall_mat, rv.right_wall_mat, rv.Temp.WallTexture, doorInfo{}, rv.cstack, nil, 1.0)
-	drawFloor(rv.room, rv.mat, rv.Temp.WallTexture, rv.cstack, nil, 1.0, nil)
-	rv.drawFloor()
-	if rv.edit_mode == editCells {
-		rv.cstack.Pop()
-		rv.cstack.Push(1, 1, 1, 0.1)
-	} else {
-		rv.cstack.Push(1, 1, 1, 1)
-		defer rv.cstack.Pop()
-	}
-	drawFurniture(0, 0, rv.mat, rv.zoom, rv.room.Furniture, rv.Temp.Furniture, nil, rv.cstack, nil, 1.0)
 }
 
 func (rv *RoomViewer) SetEventHandler(handler gin.EventHandler) {

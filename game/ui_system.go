@@ -81,7 +81,7 @@ func MakeSystemMenu(gp *GamePanel, player *Player) (gui.Widget, error) {
 }
 
 func (sm *SystemMenu) Requested() gui.Dims {
-	return gui.Dims{1024, 768}
+	return gui.Dims{Dx: 1024, Dy: 768}
 }
 
 func (sm *SystemMenu) Expandable() (bool, bool) {

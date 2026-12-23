@@ -704,15 +704,6 @@ function StoreDespawn(ent)
   store.execs[table.getn(store.execs) + 1] = despawn_exec
 end
 
-function deSpawn(despawnExec)
-  if despawnExec.entity.HpMax then  --can only kill things that have hp
-    Script.PlayAnimations(despawnExec.entity, {"defend", "killed"})
-    Script.SetHp(despawnExec.entity, 0)
-  end
-  --DeadBodyDump = Script.GetSpawnPointsMatching("Dead_People")
-  Script.SetPosition(despawnExec.entity, DeadBodyDump[1].Pos)
-end
-
 function GetDistanceBetweenEnts(ent1, ent2)
   v1 = ent1.Pos.X - ent2.Pos.X
   if v1 < 0 then

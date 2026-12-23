@@ -249,7 +249,6 @@ func RegisterAllObjectsInDir(registry_name, dir, suffix, format string) {
 		if err != nil {
 			Error().Printf("Error walking directory: %v", err)
 			panic(err)
-			return nil
 		}
 		if strings.HasPrefix(filename, ".") {
 			if info.IsDir() {

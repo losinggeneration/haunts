@@ -396,7 +396,7 @@ func (d *Dictionary) RenderString(s string, x, y, z, height float64, just Justif
 		gl.VertexPointer(2, gl.FLOAT, int32(size), nil)
 
 		gl.EnableClientState(gl.TEXTURE_COORD_ARRAY)
-		gl.TexCoordPointer(2, gl.FLOAT, int32(size), unsafe.Pointer(unsafe.Offsetof(strbuf.vs[0].u)))
+		gl.TexCoordPointer(2, gl.FLOAT, int32(size), gl.PtrOffset(int(unsafe.Offsetof(strbuf.vs[0].u))))
 
 		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, strbuf.ibuffer)
 		gl.DrawElements(gl.TRIANGLES, int32(len(strbuf.is)), gl.UNSIGNED_SHORT, nil)

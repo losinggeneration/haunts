@@ -183,8 +183,6 @@ func (a *AoeAttack) HandleInput(group gui.EventGroup, g *game.Game) (bool, game.
 			exec.SetBasicData(a.ent, a)
 			exec.X, exec.Y = a.tx, a.ty
 			return true, &exec
-		} else {
-			return true, nil
 		}
 		return true, nil
 	}

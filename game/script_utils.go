@@ -321,8 +321,8 @@ func LuaPushEntity(L *lua.State, _ent *Entity) {
 		},
 		"Gear": func() {
 			ent := _ent.Game().EntityById(id)
-			if ent.ExplorerEnt != nil && ent.ExplorerEnt.Gear != nil {
-				L.PushString(ent.ExplorerEnt.Gear.Name)
+			if ent.Gear != nil {
+				L.PushString(ent.Gear.Name)
 			} else {
 				L.PushNil()
 			}
@@ -761,19 +761,7 @@ func LuaNumParamsOk(L *lua.State, num_params int, name string) bool {
 
 func LuaStringifyParam(L *lua.State, index int) string {
 	if L.IsTable(index) {
-		str := "table <not implemented> {"
-		return str
-		first := true
-		L.PushNil()
-		for L.Next(index-1) != 0 {
-			if !first {
-				str += ", "
-			}
-			first = false
-			str += fmt.Sprintf("(%s) -> (%s)", LuaStringifyParam(L, -2), LuaStringifyParam(L, -1))
-			L.Pop(1)
-		}
-		return str + "}"
+		return "table"
 	}
 	if L.IsBoolean(index) {
 		if L.ToBoolean(index) {

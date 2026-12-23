@@ -80,7 +80,7 @@ func InsertStartMenu(ui gui.WidgetParent) error {
 }
 
 func (sm *StartMenu) Requested() gui.Dims {
-	return gui.Dims{1024, 768}
+	return gui.Dims{Dx: 1024, Dy: 768}
 }
 
 func (sm *StartMenu) Expandable() (bool, bool) {

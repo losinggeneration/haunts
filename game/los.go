@@ -269,6 +269,10 @@ func (g *Game) GobDecode(data []byte) error {
 	g.viewer.Edit_mode = true
 	for _, ent := range g.Ents {
 		base.GetObject("entities", ent)
+		// Gob only keeps the gear's name, so look up the rest again.
+		if ent.Gear != nil {
+			base.GetObject("gear", ent.Gear)
+		}
 	}
 
 	g.setup()
@@ -393,31 +397,6 @@ func (g *Game) OnBegin() {
 		if g.Ents[i].Stats != nil {
 			g.Ents[i].Stats.OnBegin()
 		}
-	}
-}
-
-// TODO: DEPRECATED
-func (g *Game) PlaceInitialExplorers(ents []*Entity) {
-}
-
-func (g *Game) checkWinConditions() {
-	return
-	// Check for explorer win conditions
-	explorer_win := false
-
-	if explorer_win {
-		base.Log().Printf("Explorers won - kaboom")
-	}
-
-	// Check for haunt win condition - all intruders dead
-	haunts_win := true
-	for i := range g.Ents {
-		if g.Ents[i].Side() == SideExplorers {
-			haunts_win = false
-		}
-	}
-	if haunts_win {
-		base.Log().Printf("Haunts won - kaboom")
 	}
 }
 
@@ -1108,7 +1087,6 @@ func (g *Game) Think(dt int64) {
 			}
 			base.Log().Printf("ScriptComm: Action complete")
 			g.comm.game_to_script <- nil
-			g.checkWinConditions()
 
 		case InProgress:
 		case CheckForInterrupts:

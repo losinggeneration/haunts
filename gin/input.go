@@ -268,7 +268,6 @@ func (event EventType) String() string {
 		return "adjust"
 	}
 	panic(fmt.Sprintf("%d is not a valid EventType", event))
-	return ""
 }
 
 // TODO: Consider making a Timestamp type (int64)
@@ -348,7 +347,6 @@ func (input *Input) GetCursor(name string) Cursor {
 	cursor, ok := input.cursors[name]
 	if !ok {
 		panic(fmt.Sprintf("No cursor registered with name == '%s'.", name))
-		return nil
 	}
 	return cursor
 }
@@ -357,7 +355,6 @@ func (input *Input) GetKey(id KeyId) Key {
 	key, ok := input.key_map[id]
 	if !ok {
 		panic(fmt.Sprintf("No key registered with id == %d.", id))
-		return nil
 	}
 	return key
 }
