@@ -5,7 +5,7 @@
       "Format": "NoOptionsRightImage",
       "Sections": [
         {
-          "Text": "The Golem draws from the rift, and shades come through. {left} more and it lives.",
+          "Text": "I put my hands into the rift and drink, and something on the far side drinks back. My clay is warm. The dead come through around me to serve. I need only {left} more.",
           "Image": {
             "Path": "ui/dialog/Lvl02/golem.png"
           }

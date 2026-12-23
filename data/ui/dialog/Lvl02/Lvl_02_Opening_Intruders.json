@@ -1,107 +1,100 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":[
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "The Bosch Estate, 1909. Trapped in the halls beneath the manse, Cornelius Bosch's final experiment lies in wait, locked behind mystic wards.",
-    		  "Image":
-          {
+          "Text": "The Bosch Estate, the thirtieth of April, 1909. Fourteen years ago tonight I killed Cornelius Bosch in the rooms above. I have not slept a whole night since, nor ever stopped wondering what he left beneath them.",
+          "Image": {
             "Path": "ui/dialog/Lvl02/1902c.png"
           }
         }
       ]
     },
-    "Start2": 
-    {
+    "Start2": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "Elias Tyree has taken a risk breaking Bosch's wards when he finally entered the cellars. Now arcane rifts are opening throught the lab.",
-		      "Image":
-          {
+          "Text": "Tonight I came down to learn. The cellars were sealed with wards of his making, and I broke them one by one. I asked myself what they were keeping out. I did not think to ask what they were keeping in.",
+          "Image": {
             "Path": "ui/dialog/Lvl02/occultist3.png"
-          }       
-        }   
-      ] 
+          }
+        }
+      ]
     },
-  	"Start3": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+    "Start3": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
           "Next": "Start4",
-          "Text": "The Thing Bosch was creating can use the energy from these rifts to summon more spirits to its aid.",
-		      "Image":
-          {
+          "Text": "His last work stood waiting in the dark: a man of clay, unfinished, with nothing in it. As the last ward broke the walls tore open in five places, and I saw the thing turn its head toward the light.",
+          "Image": {
             "Path": "ui/dialog/Lvl02/golem.png"
           }
         }
       ]
     },
-  	"Start4": 
-    {
+    "Start4": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start5",
-          "Text": "But if Tyree and his fellow intruders can reach a rift first, they can channel some of the energy into a powerful feedback burst, damaging The Thing.",
-  	      "Image":
-          {
-            "Path": "ui/dialog/stills/occultist_dialog.png"
+          "Text": "Shaun Westmacott came down with me. He has carried idols out of tombs on four continents, and his aetheric flintlocks will put down a spirit from across a room. He brandishes an idol, too, that the dead cannot abide.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/collector_still.png"
           }
         }
       ]
     },
-    "Start5": 
-    {
+    "Start5": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start6",
-          "Text": "Laurel Gale is a writer and investigator specializing in the supernatural. She can both aid her allies and disrupt her foes, while protecting herself at close range with a rune-inscribed cudgel.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/reporter_dialog.png"
+          "Text": "Laurel Gale came to write of it. She keeps a runescribed cudgel for anything that comes too close, and a broadcaster of her own design that scrambles what passes for thought in the dead.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/reporter_still.png"
           }
         }
       ]
     },
-    "Start6": 
-    {
+    "Start6": {
       "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "Shaun Westmacott has traveled the world collecting rare and dangerous antiquities, some of which he uses as weapons to keep the dark forces at bay.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/collector_dialog.png"
+          "Next": "Start7",
+          "Text": "One rift is open at a time, and it is marked for you. If the Golem is still within three paces of it when its turn begins, it draws from it, and three Angry Shades come through. If it draws from three, it lives, and you lose.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/intruders2.png"
+          }
+        }
+      ]
+    },
+    "Start7": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start8",
+          "Text": "Come within three paces of the open rift first, or while the Golem waits beside it, and you turn it on the Golem for 20 damage. Either way that rift closes for good and another opens. The Golem can bear 100. Destroy it to win.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/intruders2.png"
+          }
+        }
+      ]
+    },
+    "Start8": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "If every one of you dies, you lose.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/intruders2.png"
           }
         }
       ]
     }
   }
 }
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	

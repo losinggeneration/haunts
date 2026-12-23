@@ -1,138 +1,124 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "The Bosch Estate, 1909. Trapped in the halls beneath the manse, Cornelius Bosch's final experiment lies in wait, locked behind mystic wards.",
-    		  "Image":
-          {
-                "Path": "ui/dialog/Lvl02/1902c.png"
+          "Text": "The Bosch Estate, the thirtieth of April, 1909. I do not know these words. I know only that I have stood in the dark a long while, and that the dark was warm with his hands once, and then was not.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/1902c.png"
           }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "Bosch's killer, Elias Tyree, has come in search of the dead occultist's last secret: The Golem.",
-    		  "Image":
-          {
-            "Path": "ui/dialog/Lvl02/occultist3.png"
-          }       
-        }   
-     ] 
+          "Text": "He who made me was Cornelius Bosch. He shaped me of river clay and grave dirt, to be his body when his own failed him. But a man came and killed him, and left me standing here unfinished, with nothing in me.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/master.png"
+          }
+        }
+      ]
     },
-	  "Start3": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start4",
-          "Text": "Left unfinished by its creator, the Golem, needs otherworldly energy to unlock its true power. Until now, it has had no source for such energy.",
-		      "Image":
-          {
-            "Path": "ui/dialog/Lvl02/golem.png"
-          }
-        }
-      ]
-    },
-    "Start4": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start5",
-          "Text": "By breaking the wards Bosch left to hold the Golem in place, Tyree has destablized the carefully balanced wards Bosch left behind, opening up arcane rifts throughout the lab.",
-          "Image":
-          {
+          "Text": "Tonight that man has come back. Elias Tyree broke my master's wards to reach me, and as they broke the walls split open, and through the splits I feel it: life, other life, pouring in from somewhere far away.",
+          "Image": {
             "Path": "ui/dialog/Lvl02/occultist3.png"
           }
         }
       ]
-    },    
-  	"Start5": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    },
+    "Start4": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Next": "Start6",
-          "Text": "The Golem, powered by these rifts, can use the wild energies to summon spirits to its aid, but Tyree and his intruders get their first they can turn the energies against the Golem, causing agonizing damage.",
-    		  "Image":
-          {
+          "Next": "Start5",
+          "Text": "I will drink it. I will drink until I am whole, and then I will climb the stairs into the world my master meant me for. The dead of this house will keep the fool from me until then.",
+          "Image": {
             "Path": "ui/dialog/Lvl02/golem.png"
           }
         }
       ]
     },
-    "Start6": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start5": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start6",
+          "Text": "I am slow to wound and hard to break. I smash what stands beside me, and hurl stone at what does not. Energize gives my strength to one of the dead beside me, and mends it.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/golem_still.png"
+          }
+        }
+      ]
+    },
+    "Start6": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start7",
-          "Text": "The Angry Shades of Bosch's victims now serve the golem, they need to get close to use their chill touch on enemies.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/shade_dialog.png"
+          "Text": "Place your servitors. Angry Shades cost 1 and must touch to chill. Lost Souls cost 1 and strike from afar, but a single blow undoes them.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/shade.png"
           }
         }
       ]
     },
-    "Start7": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start7": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start8",
-          "Text": "Lost Soul Orbs are singularities of psychic agony, capable of deadly ranged attacks but very unstable, dissipating with a single enemy attack.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/orb_dialog.png"
+          "Text": "Vengeful Wraiths cost 2. They wound little, but their curses leave the Intruders weak, their grasp slows them, and their howl makes the dead around them fiercer.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/wraith.png"
           }
         }
       ]
     },
-    "Start8": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start8": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Text": "Vengeful Wraiths are the most powerful and hard to destroy spirits, with attacks that frighten and disable intruders but do little direct damage.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/wraith_dialog.png"
+          "Next": "Start9",
+          "Text": "One rift is open at a time, and it is marked for you. If the Golem is within three paces of it when your turn begins, it draws from it, and three Angry Shades come through. Draw from three and you win.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/denizens.png"
+          }
+        }
+      ]
+    },
+    "Start9": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start10",
+          "Text": "If an Intruder comes within three paces of the open rift first, or while the Golem waits beside it, the rift turns on the Golem for 20 damage. Either way that rift closes for good and another opens.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/denizens.png"
+          }
+        }
+      ]
+    },
+    "Start10": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Text": "Kill every Intruder to win. If the Golem is destroyed, you lose.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/denizens.png"
           }
         }
       ]
     }
   }
 }
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	

@@ -5,9 +5,9 @@
       "Format": "NoOptionsLeftImage",
       "Sections": [
         {
-          "Text": "The Golem drew from a rift. {left} more and it lives.",
+          "Text": "The thing has fed. I heard it from across the cellars, a sound like a kiln breathing, and the dead came through the rift around it. It needs only {left} more.",
           "Image": {
-            "Path": "ui/dialog/Lvl02/golem.png"
+            "Path": "ui/dialog/Lvl02/occultist3.png"
           }
         }
       ]

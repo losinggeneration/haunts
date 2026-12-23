@@ -1,91 +1,48 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "The walls of Bosch Manor tremble at the Golem's roar as power from beyond this world fills the construct with terrible power.",
-          "Image":
-          {
-                "Path": "ui/dialog/Lvl02/1902c.png"
+          "Text": "I am alive. The word has a taste now. I stood in the last rift and drank until my clay burned, and when I lifted my hand it was my own hand, and it closed when I told it to.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/1902c.png"
           }
         }
       ]
     },
-    "Start2": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
           "Next": "Start3",
-          "Text": "'Alive! Alive!', the unnatural thing cries out. 'Beware, I AM ALIVE!'",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl02/golem.png"
-          }       
-        }   
-     ] 
-    },
-    "Start3": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "Tyree and his comrades lie dead at the creatures clay feet, mute testament to the futility of standing in its way.",
-          "Image":
-          {
+          "Text": "Those who came for me are gone. Tyree I remember best. He killed my master and he woke me, so he is twice my maker, and I will find him wherever he has gone.",
+          "Image": {
             "Path": "ui/dialog/Lvl02/occultist3.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
+    "Start3": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start5",
-          "Text": "But this new, faux-life comes at a price. The source of this wondrous power now has a taste for life as well, and it wants to devour more of it.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl02/golem.png"
-          }
-        }
-      ]
-    },    
-    "Start5": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start6",
-          "Text": "And the Golem is just another rift in time and space, another doorway for its dark tendrils to reach into our world.",
-          "Image":
-          {
+          "Next": "Start4",
+          "Text": "But what I drank was not empty, and it is not quiet. Something on the far side drank back while I drank. It is in the clay with me now. It is hungry, and it is patient.",
+          "Image": {
             "Path": "ui/dialog/Lvl02/golem.png"
           }
         }
       ]
     },
-    "Start6": 
-    {
+    "Start4": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "Change is coming to Bosch Manor - the Tyree corpse, made animate and servile, and the Tyree fortune put to a new, darker purpose.",
-          "Image":
-          {
+          "Text": "Tonight I climb the stairs. The house above is dark and full of my master's things, and I will walk its halls as he meant me to, and the thing inside me will look out through my eyes.",
+          "Image": {
             "Path": "ui/dialog/Lvl02/1902c.png"
           }
         }
@@ -93,16 +50,3 @@
     }
   }
 }
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  

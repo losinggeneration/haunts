@@ -5,7 +5,7 @@
       "Format": "NoOptionsRightImage",
       "Sections": [
         {
-          "Text": "The Intruders turned a rift on the Golem. It has {hp} left.",
+          "Text": "They have turned a rift against me. It went through my clay like fire through straw, and now it is closed, and I will never drink from it. I can bear {hp} more.",
           "Image": {
             "Path": "ui/dialog/Lvl02/golem.png"
           }

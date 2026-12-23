@@ -1,91 +1,48 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "The walls of Bosch Manor tremble as the Golem crumbles and the intruders try to capture the raw power from beyond this world.",
-          "Image":
-          {
-                "Path": "ui/dialog/Lvl02/1902c.png"
-          }
-        }
-      ]
-    },
-    "Start2": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start3",
-          "Text": "The Golem is destroyed, but the secrets of its creation remain. The Tyrees can build another.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl02/golem.png"
-          }       
-        }   
-     ] 
-    },
-    "Start3": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "Elias Tyree nearly died, but the lure of Bosch's secrets and power from beyond sustained him and brought victory.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl02/occultist3.png"
-          }
-        }
-      ]
-    },
-    "Start4": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start5",
-          "Text": "But these secrets, this power, they come at a price. The forces beyond the rift have discovered Tyree, and the world he and all humanity inhabit.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl02/occultist3.png"
-          }
-        }
-      ]
-    },    
-    "Start5": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
-        {
-          "Next": "Start6",
-          "Text": "The Tyree family takes over the Bosch legacy, just as they've dreamed.",
-          "Image":
-          {
+          "Text": "The Golem came apart like a riverbank in flood. When we lit the lamps again there was nothing on the cellar floor but wet clay, and a smell of graves, and the rifts were only cracks in the plaster.",
+          "Image": {
             "Path": "ui/dialog/Lvl02/1902c.png"
           }
         }
       ]
     },
-    "Start6": 
-    {
-      "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+    "Start2": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
         {
-          "Text": "Change is coming to Bosch Manor - the spirits made servile, and the Tyree fortune put to a new, darker purpose.",
-          "Image":
-          {
+          "Next": "Start3",
+          "Text": "Laurel wants to write of it. I have asked her not to, and I think she will not. Shaun has already asked me what Bosch's notebooks are worth. I did not answer him. I had read them.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/reporter_still.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "Bosch did not make the Golem to serve him. He made it for a door, and what waits beyond the rifts has looked through it now. It knows this house. I fear it knows my name.",
+          "Image": {
+            "Path": "ui/dialog/Lvl02/master.png"
+          }
+        }
+      ]
+    },
+    "Start4": {
+      "Format": "NoOptionsCenterImage",
+      "Sections": [
+        {
+          "Text": "I have bought the estate from Bosch's heirs, to keep the cellars sealed. I mean to make a hospital of it, a place of rest for troubled men. I tell myself that is all I mean to do.",
+          "Image": {
             "Path": "ui/dialog/Lvl02/1902c.png"
           }
         }
@@ -93,17 +50,3 @@
     }
   }
 }
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-

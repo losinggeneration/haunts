@@ -5,7 +5,7 @@
       "Format": "NoOptionsLeftImage",
       "Sections": [
         {
-          "Text": "The Golem waits at the rift. Reach it this turn, or it draws from it.",
+          "Text": "The Golem stands at the open rift, waiting for its turn to drink. If none of us reaches the rift before then, we cannot stop it.",
           "Image": {
             "Path": "ui/dialog/Lvl02/golem.png"
           }
