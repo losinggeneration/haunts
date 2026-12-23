@@ -1,18 +1,38 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "Prof. Evans wins",
-          "Image":
-          {
+          "Next": "Start2",
+          "Text": "The Golem came to me at last, ten great strides across the cellar, and knelt. Bohn was still chanting in his circle of chalk when it rose, and turned its blind face toward him, and waited for my word.",
+          "Image": {
+            "Path": "ui/dialog/Lvl06/golem.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "I did not give it. I am not a monster, whatever London says. Sir Wilhelm took the night train to New York with his grimoires and his memoranda, and I am told he has written a very long letter about me to Mr. Churchill.",
+          "Image": {
+            "Path": "ui/dialog/Lvl06/occultist2.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsLeftImage",
+      "Sections": [
+        {
+          "Text": "The Department is delighted. The Golem sleeps in the cellar until it is wanted, and the four have stopped asking for their price. That is what troubles me. They have stopped asking, as though it had already been paid.",
+          "Image": {
             "Path": "ui/dialog/Lvl06/collector.png"
-          }   
+          }
         }
       ]
     }

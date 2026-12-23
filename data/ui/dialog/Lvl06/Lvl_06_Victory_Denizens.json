@@ -1,18 +1,38 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Text": "Sir Wilhelm Bohn wins",
-          "Image":
-          {
+          "Next": "Start2",
+          "Text": "At the tenth step the Golem stopped before me, and bowed its great head, and was still. The clay was warm to the touch, warm as a living thing. Somewhere above us Evans was shouting; and then he was not.",
+          "Image": {
+            "Path": "ui/dialog/Lvl06/golem.png"
+          }
+        }
+      ]
+    },
+    "Start2": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start3",
+          "Text": "We found him at dawn, sitting in the cellar among the broken seals, quite unharmed, and quite unable to say what he had promised them. He has gone home to Arkham to rest. I do not believe he will rest long.",
+          "Image": {
+            "Path": "ui/dialog/Lvl06/collector.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Text": "The Golem sails for Portsmouth in a crate marked AGRICULTURAL MACHINERY. I have assured the Admiralty that it obeys me alone. I have not told them that at night, when the ship is quiet, I hear it walking in its crate.",
+          "Image": {
             "Path": "ui/dialog/Lvl06/occultist2.png"
-          }   
+          }
         }
       ]
     }

@@ -1,152 +1,73 @@
 {
   "Size": "large",
-  "Pages": 
-  {
-    "Start": 
-    {
+  "Pages": {
+    "Start": {
       "Format": "NoOptionsCenterImage",
-      "Sections":
-      [
+      "Sections": [
         {
           "Next": "Start2",
-          "Text": "September 17, 1943. The Tyree Trust uses wartime research funding to try and develop an American countermeasure to combat German Thulekraft occult operatives.",
-          "Image":
-          {
+          "Text": "The Manse, the seventeenth of September, 1943. The Tyree Trust has let this house to the War Department, and the War Department has filled it with clever young men. I am Sir Wilhelm Bohn, lent by His Majesty's Government to keep them alive.",
+          "Image": {
             "Path": "ui/dialog/Lvl06/1942c.png"
-          }   
-        }
-      ]
-    },
-    "Start2": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start3",
-          "Text": "Sir Willhelm Bohn, on loan from Her Majesty's Government, is the undisputed genius of the operation and has done groundbreaking work in weaponizing spiritual assets.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl06/occultist2.png"
-          }       
-        }   
-     ] 
-    },
-    "Start3": 
-    {
-      "Format": "NoOptionsRightImage",
-      "Sections":
-      [
-        {
-          "Next": "Start4",
-          "Text": "Unfortunately, Professor Keith Evans doesn't agree with Bohn's assessment, and has spent his whole time complaining and undermining Bohn's authority.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl06/collector.png"
           }
         }
       ]
     },
-    "Start4": 
-    {
+    "Start2": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start5",
-          "Text": "Both agree on only one thing - their best hope for success lies in reactivating the recently-excavated Golem, created by Cornelius Bosch.",
-          "Image":
-          {
+          "Next": "Start3",
+          "Text": "Beneath the old museum the Trust keeps four things it could neither kill nor understand, sealed in lead and in prayer. We are to make weapons of them before the Thule Society makes weapons of something worse.",
+          "Image": {
+            "Path": "ui/dialog/stills/ancient_one_dialog.png"
+          }
+        }
+      ]
+    },
+    "Start3": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
+        {
+          "Next": "Start4",
+          "Text": "In the cellar stands the Golem of Cornelius Bosch, dug from the clay beneath the house. Feed it the essences of the spirits those four can summon and it will wake, and follow whoever fed it. A soldier that cannot die. The Department's lorries come for it at dawn.",
+          "Image": {
             "Path": "ui/dialog/Lvl06/golem.png"
           }
         }
       ]
     },
-    "Start5": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start6",
-          "Text": "In his haste, Prof. Evans has decided to make a deal with the more dangerous denizens that have lain sealed away beneath the museum for study.",
-          "Image":
-          {
-            "Path": "ui/dialog/Lvl06/occultist2.png"
-          }
-        }
-      ]
-    },
-    "Start6": 
-    {
+    "Start4": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start7",
-          "Text": "Sir Bohn would have been more cautious in engaging in negotiations with these four powerful and dangerous supernaturals, but the War Department listened to Evans.",
-          "Image":
-          {
+          "Next": "Start5",
+          "Text": "Professor Keith Evans of Miskatonic, the Department's darling, means to have it first. He has gone below to bargain with the sealed ones himself, as though they were tradesmen. I must reach them before he promises them something none of us can pay.",
+          "Image": {
             "Path": "ui/dialog/Lvl06/collector.png"
           }
         }
       ]
-    },                
-    "Start7": 
-    {
+    },
+    "Start5": {
       "Format": "NoOptionsRightImage",
-      "Sections":
-      [
+      "Sections": [
         {
-          "Next": "Start8",
-          "Text": "But he will be damned if he'll let that fool Evans handle the negotiations. Sir Bohn knows how to handle such matters properly.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/vampire_fem_dialog.png"
+          "Next": "Start6",
+          "Text": "Walk Sir Wilhelm beside one of the four sealed ones to win it over, one a turn. When a side has two, the rest join the other. Then each summons spirits as near the Golem as it can.",
+          "Image": {
+            "Path": "ui/dialog/Lvl06/denizens.png"
           }
         }
       ]
     },
-    "Start8": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
+    "Start6": {
+      "Format": "NoOptionsRightImage",
+      "Sections": [
         {
-          "Next": "Start9",
-          "Text": "Each supernatural entity can summon up lesser beings and use their occult essences to power the Golem.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/bosch_dialog.png"
-          }
-        }
-      ]
-    },
-   "Start9": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Next": "Start10",
-          "Text": "Evans will know doubt be pestering the entities as well, but Bohn's calculations say he only needs two supernaturals to agree to his terms.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/cult_leader_dialog.png"
-          }
-        }
-      ]
-    },
-   "Start10": 
-    {
-      "Format": "NoOptionsLeftImage",
-      "Sections":
-      [
-        {
-          "Text": "Of course knowing Evans, he will probably try to recruit two of his own allies so that he can steal all the credit for the Trust's research.",
-          "Image":
-          {
-            "Path": "ui/dialog/stills/ancient_one_dialog.png"
+          "Text": "A spirit that reaches the Golem draws it a step toward its master. Ten steps your way and it is yours. At dawn, after round 30, it goes to whoever has it nearer. The fallen rise again at their door, but lose a turn.",
+          "Image": {
+            "Path": "ui/dialog/Lvl06/denizens.png"
           }
         }
       ]
