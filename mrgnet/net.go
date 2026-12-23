@@ -126,7 +126,11 @@ type UpdateGameRequest struct {
 	Intruders bool
 
 	// Set either Before at the start of a turn, Execs and After at the end of one,
-	// Script when creating the game, or Over when it ended.
+	// or Script when creating the game.
+	//
+	// Over with Execs says that this turn ended the game. Over on its own says that
+	// the other player's last turn ended it here too, once that was replayed. The
+	// game is only over when both players say so.
 	Before []byte
 	Execs  []byte
 	After  []byte
@@ -191,12 +195,16 @@ type Game struct {
 	// Over is set when the game was won by playing it. Who won is in the last turn.
 	Over bool
 
+	// The player whose last turn ended the game, until the other one agrees. Users
+	// never see it, the player it is sees Over instead.
+	Ended_by NetId
+
 	// If a player gave up then this is the other one, who won. Users only see their
 	// own id here, it's -1 if the other player won.
 	Winner NetId
 
-	// The player who killed the game after it was over, and doesn't see it anymore.
-	// It's gone once both have.
+	// The player who killed the game after it was over, or after their turn ended
+	// it, and doesn't see it anymore. It's gone once both have.
 	Left NetId
 }
 

@@ -158,6 +158,16 @@ func TestKill(t *testing.T) {
 		do[JoinGameResponse](t, "join", JoinGameRequest{Id: intruders, Game_key: key})
 		return key
 	}
+	// The Intruders' first turn ends the game, as far as they're concerned.
+	ended := func(key GameKey) {
+		t.Helper()
+		req := UpdateGameRequest{Id: intruders, Game_key: key, Intruders: true}
+		begin, end := req, req
+		begin.Before = []byte("b")
+		end.Execs, end.After, end.Over = []byte("e"), []byte("a"), true
+		do[UpdateGameResponse](t, "update", begin)
+		do[UpdateGameResponse](t, "update", end)
+	}
 
 	t.Run("nobody joined", func(t *testing.T) {
 		key := newGame(t)
@@ -174,7 +184,6 @@ func TestKill(t *testing.T) {
 		if got := len(do[ListGamesResponse](t, "list", ListGamesRequest{Id: intruders}).Games); got != 0 {
 			t.Errorf("the player who gave up still sees %d games", got)
 		}
-		fails(t, "update", UpdateGameRequest{Id: denizens, Game_key: key, Round: 1, Before: []byte("x")}, "gave up")
 	})
 
 	t.Run("the other player's id stays hidden", func(t *testing.T) {
@@ -187,13 +196,42 @@ func TestKill(t *testing.T) {
 
 	t.Run("after it was won", func(t *testing.T) {
 		key := started()
-		do[UpdateGameResponse](t, "update", UpdateGameRequest{Id: intruders, Game_key: key, Over: true})
+		ended(key)
+		if !status(key, intruders).Over {
+			t.Errorf("the Intruders' turn ended the game, but it isn't over for them")
+		}
+		if status(key, denizens).Over {
+			t.Errorf("the game is over for the Denizens before they saw it end")
+		}
 		do[KillResponse](t, "kill", KillRequest{Id: intruders, Game_key: key})
+		if got := status(key, denizens); got.Winner != 0 {
+			t.Errorf("the Intruders left after their turn ended the game, and gave up: %+v", got)
+		}
+		do[UpdateGameResponse](t, "update", UpdateGameRequest{Id: denizens, Game_key: key, Over: true})
 		if got := status(key, denizens); got.Winner != 0 || !got.Over {
-			t.Errorf("killing a game that's over changed who won: %+v", got)
+			t.Errorf("the game isn't over once both players say so: %+v", got)
 		}
 		do[KillResponse](t, "kill", KillRequest{Id: denizens, Game_key: key})
 		fails(t, "status", StatusRequest{Id: denizens, Game_key: key}, "doesn't exist")
+	})
+
+	t.Run("saying it's over doesn't get out of giving up", func(t *testing.T) {
+		key := started()
+		fails(t, "update", UpdateGameRequest{Id: intruders, Game_key: key, Over: true}, "hasn't ended")
+		do[KillResponse](t, "kill", KillRequest{Id: intruders, Game_key: key})
+		if got := status(key, denizens).Winner; got != denizens {
+			t.Errorf("the Denizens see %d as the winner, want their own id", got)
+		}
+	})
+
+	t.Run("an end that the other player doesn't see", func(t *testing.T) {
+		key := started()
+		ended(key)
+		do[KillResponse](t, "kill", KillRequest{Id: intruders, Game_key: key})
+		takeTurn(t, key, 2)
+		if got := status(key, denizens).Winner; got != denizens {
+			t.Errorf("the Denizens played on and see %d as the winner, want their own id", got)
+		}
 	})
 
 	t.Run("the loser sees who won", func(t *testing.T) {

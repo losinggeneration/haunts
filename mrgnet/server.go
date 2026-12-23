@@ -210,12 +210,16 @@ func (s *Server) update(req UpdateGameRequest) (UpdateGameResponse, error) {
 		return UpdateGameResponse{}, s.save()
 	}
 
-	if req.Over {
-		game.Over = true
+	if req.Over && req.Execs == nil {
+		switch {
+		case game.Winner != 0 || game.Ended_by == req.Id:
+			// There's nothing to agree to.
+		case game.Ended_by == 0:
+			return UpdateGameResponse{}, errors.New("the other player's game hasn't ended")
+		default:
+			game.Over = true
+		}
 		return UpdateGameResponse{}, s.save()
-	}
-	if game.Winner != 0 {
-		return UpdateGameResponse{}, errors.New("this game is over, a player gave up")
 	}
 
 	if req.Intruders != (game.Intruders_id == req.Id) {
@@ -233,6 +237,13 @@ func (s *Server) update(req UpdateGameRequest) (UpdateGameResponse, error) {
 	switch {
 	case req.Before != nil:
 		game.Before = append(game.Before[:turn], req.Before)
+		if game.Ended_by != 0 && game.Ended_by != req.Id && !game.Over {
+			// The other player said that their turn ended the game, and it didn't.
+			if game.Left == game.Ended_by {
+				game.Winner = req.Id
+			}
+			game.Ended_by = 0
+		}
 		// Starting a turn again gets the same dice.
 		for len(game.Seeds) <= turn {
 			var b [8]byte
@@ -246,6 +257,9 @@ func (s *Server) update(req UpdateGameRequest) (UpdateGameResponse, error) {
 		}
 		game.Execs = append(game.Execs[:turn], req.Execs)
 		game.After = append(game.After[:turn], req.After)
+		if req.Over {
+			game.Ended_by = req.Id
+		}
 	default:
 		return UpdateGameResponse{}, errors.New("there is nothing to update")
 	}
@@ -260,7 +274,9 @@ func (s *Server) kill(req KillRequest) (KillResponse, error) {
 	switch {
 	case game.Intruders_id == 0 || game.Left != 0:
 		delete(s.data.Games, req.Game_key)
-	case game.Done():
+	case game.Done() || game.Ended_by == req.Id:
+		// If the other player doesn't agree that it's over then starting their next
+		// turn makes this giving up after all.
 		game.Left = req.Id
 	default:
 		// Giving up. The other player has to find out, so it isn't gone yet.
@@ -308,6 +324,8 @@ func (s *Server) view(game *Game, id NetId, sizes_only bool) *Game {
 		v.Winner = -1
 	}
 	v.Left = 0
+	v.Over = game.Over || game.Ended_by == id
+	v.Ended_by = 0
 	if sizes_only {
 		v.Before = make([][]byte, len(game.Before))
 		v.Execs = make([][]byte, len(game.Execs))
