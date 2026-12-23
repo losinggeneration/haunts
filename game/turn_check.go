@@ -53,12 +53,22 @@ func living(ents []*Entity) map[EntityId]*Entity {
 	return m
 }
 
+// turnStartRule is what a level does to an entity when its side's turn starts,
+// beyond what always happens: the most Ap it gives it, if that's more than
+// usual, and whether it can move it.
+type turnStartRule struct {
+	Ap    int
+	Moves bool
+}
+
 // checkTurnStart compares the state that the other player's turn started in
 // with ours from the end of the turn before it. In between their side's
 // conditions ran and their level script started the turn, which can place new
-// entities and give or take away Ap, so only what never changes then is
-// checked: what everything is, its stats, and that nobody got healed.
-func checkTurnStart(ours []*Entity, theirs *gameDataGobbable) []string {
+// entities and take away Ap, so only what doesn't change then is checked: what
+// everything is and where, its stats and conditions, that nobody got healed,
+// and that their side has no more Ap than its conditions give it. Some levels
+// do more, level says what for an entity.
+func checkTurnStart(ours []*Entity, theirs *gameDataGobbable, level func(*Entity) turnStartRule) []string {
 	var problems []string
 	now := living(theirs.Ents)
 	for id, ent := range living(ours) {
@@ -70,21 +80,35 @@ func checkTurnStart(ours []*Entity, theirs *gameDataGobbable) []string {
 			problems = append(problems, fmt.Sprintf("%s became %s", ent.Defname, other.Defname))
 			continue
 		}
+		rule := level(ent)
+		x, y := ent.Pos()
+		if ox, oy := other.Pos(); (ox != x || oy != y) && !rule.Moves {
+			problems = append(problems, fmt.Sprintf("%s moved from %d,%d to %d,%d", ent.Defname, x, y, ox, oy))
+		}
 		if ent.Stats == nil || other.Stats == nil {
 			continue
 		}
 		if ent.Stats.Base() != other.Stats.Base() {
 			problems = append(problems, fmt.Sprintf("%s's stats changed from %+v to %+v", ent.Defname, ent.Stats.Base(), other.Stats.Base()))
 		}
-		hp := ent.Stats.HpCur()
+		next := *ent.Stats
 		if ent.Side() == theirs.Side {
-			// A condition could heal over the round.
-			hp = afterRound(ent.Stats).HpCur()
+			next = afterRound(ent.Stats)
+			if ap := max(next.ApCur(), rule.Ap); other.Stats.ApCur() > ap {
+				problems = append(problems, fmt.Sprintf("%s has %d Ap instead of %d", ent.Defname, other.Stats.ApCur(), ap))
+			}
 		}
-		if other.Stats.HpCur() > hp {
-			problems = append(problems, fmt.Sprintf("%s's Hp went up from %d to %d", ent.Defname, hp, other.Stats.HpCur()))
+		if other.Stats.HpCur() > next.HpCur() {
+			problems = append(problems, fmt.Sprintf("%s's Hp went up from %d to %d", ent.Defname, next.HpCur(), other.Stats.HpCur()))
+		}
+		had := next.ConditionNames()
+		for _, name := range other.Stats.ConditionNames() {
+			if !slices.Contains(had, name) {
+				problems = append(problems, fmt.Sprintf("%s got %s", ent.Defname, name))
+			}
 		}
 	}
+	slices.Sort(problems)
 	return problems
 }
 
@@ -168,4 +192,26 @@ func (g *Game) nextActionRand() {
 	}
 	g.Rand = rand.NewPCG(g.net.seed, g.net.actions)
 	g.net.actions++
+}
+
+// checkExec says why the other player couldn't have done exec, or returns ""
+// if they could. The action itself checks the rest when it runs, like whether
+// a move's path is there and what it costs.
+func (g *Game) checkExec(exec ActionExec) string {
+	ent := g.EntityById(exec.EntityId())
+	if ent == nil {
+		return fmt.Sprintf("an action for entity %d, which isn't there", exec.EntityId())
+	}
+	index := exec.ActionIndex()
+	switch {
+	case index < 0 || index >= len(ent.Actions):
+		return fmt.Sprintf("%s %d doesn't have action %d", ent.Defname, ent.Id, index)
+	case ent.Side() == g.net.side || (ent.Side() != SideHaunt && ent.Side() != SideExplorers):
+		return fmt.Sprintf("%s %d isn't theirs", ent.Defname, ent.Id)
+	case ent.Dead():
+		return fmt.Sprintf("%s %d is dead", ent.Defname, ent.Id)
+	case !ent.Actions[index].Preppable(ent, g):
+		return fmt.Sprintf("%s %d can't use %s now", ent.Defname, ent.Id, ent.Actions[index].String())
+	}
+	return ""
 }

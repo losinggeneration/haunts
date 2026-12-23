@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"time"
 
 	"github.com/MobRulesGames/haunts/algorithm"
@@ -126,7 +127,8 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 		},
 		"Side":                func() { gp.script.L.PushGoClosure(netSideFunc(gp)) },
 		"UpdateState":         func() { gp.script.L.PushGoClosure(updateStateFunc(gp)) },
-		"UpdateExecs":         func() { gp.script.L.PushGoClosure(updateExecsFunc(gp)) },
+		"UpdateExecs":         func() { gp.script.L.PushGoClosure(updateExecsFunc(gp, "UpdateExecs", false)) },
+		"GameOver":            func() { gp.script.L.PushGoClosure(updateExecsFunc(gp, "GameOver", true)) },
 		"Wait":                func() { gp.script.L.PushGoClosure(netWaitFunc(gp)) },
 		"LatestStateAndExecs": func() { gp.script.L.PushGoClosure(netLatestStateAndExecsFunc(gp)) },
 		"CheckTurn":           func() { gp.script.L.PushGoClosure(netCheckTurnFunc(gp)) },
@@ -636,8 +638,17 @@ func doExec(gp *GamePanel) lua.LuaGoFunction {
 		if gp.game.net.key != "" {
 			// What the other player sent can't be trusted.
 			gp.script.syncStart()
-			gp.game.nextActionRand()
+			problem := gp.game.checkExec(execs[0])
+			if problem != "" {
+				gp.game.net.problems = append(gp.game.net.problems, problem)
+			} else {
+				gp.game.nextActionRand()
+			}
 			gp.script.syncEnd()
+			if problem != "" {
+				base.Error().Printf("Skipping the other player's action: %s", problem)
+				return 0
+			}
 		} else if rng != "" { // older games don't have it
 			state, err := base64.StdEncoding.DecodeString(rng)
 			if err == nil {
@@ -1723,7 +1734,9 @@ func endGameFunc(gp *GamePanel) lua.LuaGoFunction {
 			return 0
 		}
 		if key := gp.game.net.key; key != "" {
-			// So that leaving it now doesn't count as giving up.
+			// Agree that the other player's last turn ended the game, so that leaving
+			// it now doesn't count as giving up. If ours ended it, GameOver already
+			// said so.
 			var net_id mrgnet.NetId
 			fmt.Sscanf(base.GetStoreVal("netid"), "%d", &net_id)
 			var resp mrgnet.UpdateGameResponse
@@ -1801,9 +1814,9 @@ func updateStateFunc(gp *GamePanel) lua.LuaGoFunction {
 	}
 }
 
-func updateExecsFunc(gp *GamePanel) lua.LuaGoFunction {
+func updateExecsFunc(gp *GamePanel, name string, over bool) lua.LuaGoFunction {
 	return func(L *lua.State) int {
-		if !LuaCheckParamsOk(L, "UpdateExecs", LuaString, LuaArray) {
+		if !LuaCheckParamsOk(L, name, LuaString, LuaArray) {
 			return 0
 		}
 		if gp.game.net.key == "" {
@@ -1827,6 +1840,7 @@ func updateExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 		req.Intruders = gp.game.Side == SideExplorers
 		req.Execs = buf.Bytes()
 		req.After = []byte(L.ToString(-2))
+		req.Over = over
 		var resp mrgnet.UpdateGameResponse
 		if err := mrgnet.DoAction("update", req, &resp); err != nil {
 			base.Error().Printf("Error updating game execs: %v", err)
@@ -1903,6 +1917,7 @@ func netLatestStateAndExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 			return 0
 		}
 		last := len(g.Execs) - 1
+		rules := turnStartRules(gp)
 		gp.script.syncStart()
 		defer gp.script.syncEnd()
 		if last < len(g.Seeds) {
@@ -1919,7 +1934,7 @@ func netLatestStateAndExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 			gp.game.net.problems = []string{fmt.Sprintf("can't read the start of the turn: %v", err)}
 			before = &gameDataGobbable{}
 		} else {
-			gp.game.net.problems = checkTurnStart(gp.game.Ents, before)
+			gp.game.net.problems = checkTurnStart(gp.game.Ents, before, func(ent *Entity) turnStartRule { return rules[ent.Id] })
 		}
 
 		L.PushString(string(g.Before[last]))
@@ -1927,6 +1942,47 @@ func netLatestStateAndExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 		L.PushString(string(g.After[last]))
 		return 3
 	}
+}
+
+// turnStartRules asks the level script what it does to each entity when its
+// side's turn starts, beyond what always happens. Levels that do more have a
+// TurnStart(ent) that returns {Ap = the most Ap it gets, Moves = true if the
+// level can move it}, or nil.
+func turnStartRules(gp *GamePanel) map[EntityId]turnStartRule {
+	L := gp.script.L
+	rules := make(map[EntityId]turnStartRule)
+	L.GetGlobal("TurnStart")
+	defined := L.IsFunction(-1)
+	L.Pop(1)
+	if !defined {
+		return rules
+	}
+	// The script's own functions sync, so it can't be held while it runs.
+	gp.script.syncStart()
+	ents := slices.Clone(gp.game.Ents)
+	gp.script.syncEnd()
+	for _, ent := range ents {
+		L.GetGlobal("TurnStart")
+		gp.script.syncStart()
+		LuaPushEntity(L, ent)
+		gp.script.syncEnd()
+		if err := L.Call(1, 1); err != nil {
+			L.Pop(1)
+			base.Error().Printf("TurnStart: %v", err)
+			return rules
+		}
+		if L.IsTable(-1) {
+			var rule turnStartRule
+			L.GetField(-1, "Ap")
+			rule.Ap = L.ToInteger(-1)
+			L.GetField(-2, "Moves")
+			rule.Moves = L.ToBoolean(-1)
+			L.Pop(2)
+			rules[ent.Id] = rule
+		}
+		L.Pop(1)
+	}
+	return rules
 }
 
 // netCheckTurnFunc compares how the replay of the other player's turn ended

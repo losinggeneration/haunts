@@ -234,6 +234,10 @@ func (a *SummonAction) Maintain(dt int64, g *game.Game, ae game.ActionExec) game
 		}
 		a.ent = ent
 		_, a.cx, a.cy = a.ent.Game().FromVertex(exec.Pos)
+		if g.IsCellOccupied(a.cx, a.cy) || (a.Personal_los && !ent.HasLos(a.cx, a.cy, 1, 1)) {
+			base.Error().Printf("Got a summon onto a cell that's taken or out of sight: %v", exec)
+			return game.Complete
+		}
 		a.ent.Stats.ApplyDamage(-a.Ap, 0, status.Unspecified)
 		a.spawn = game.MakeEntity(a.Ent_name, a.ent.Game())
 		if a.Current_ammo > 0 {

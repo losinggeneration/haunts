@@ -93,20 +93,72 @@ func TestCheckTurnStart(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		theirs []*Entity
+		level  turnStartRule
 		want   string
 	}{
-		{"new turn", []*Entity{testEnt(1, "Teen", 1, 1, 3, 10)}, ""},
-		{"moved and hurt by the level", []*Entity{testEnt(1, "Teen", 8, 8, 1, 30)}, ""},
-		{"removed", nil, ""},
-		{"placed", []*Entity{testEnt(1, "Teen", 1, 1, 3, 10), testEnt(2, "Ghost", 4, 4, 5, 10)}, ""},
-		{"healed", []*Entity{testEnt(1, "Teen", 1, 1, 5, 10)}, "Hp went up from 3 to 5"},
-		{"swapped", []*Entity{testEnt(1, "Ghost", 1, 1, 3, 10)}, "Teen became Ghost"},
-		{"stronger", []*Entity{stronger}, "stats changed"},
+		{"new turn", []*Entity{testEnt(1, "Teen", 1, 1, 3, 10)}, turnStartRule{}, ""},
+		{"hurt by the level", []*Entity{testEnt(1, "Teen", 1, 1, 1, 0)}, turnStartRule{}, ""},
+		{"Ap from the level", []*Entity{testEnt(1, "Teen", 1, 1, 3, 30)}, turnStartRule{Ap: 30}, ""},
+		{"removed", nil, turnStartRule{}, ""},
+		{"placed", []*Entity{testEnt(1, "Teen", 1, 1, 3, 10), testEnt(2, "Ghost", 4, 4, 5, 10)}, turnStartRule{}, ""},
+		{"healed", []*Entity{testEnt(1, "Teen", 1, 1, 5, 10)}, turnStartRule{}, "Hp went up from 3 to 5"},
+		{"swapped", []*Entity{testEnt(1, "Ghost", 1, 1, 3, 10)}, turnStartRule{}, "Teen became Ghost"},
+		{"stronger", []*Entity{stronger}, turnStartRule{}, "stats changed"},
+		{"moved", []*Entity{testEnt(1, "Teen", 8, 1, 3, 10)}, turnStartRule{}, "moved from 1,1 to 8,1"},
+		{"moved by the level", []*Entity{testEnt(1, "Teen", 8, 1, 3, 10)}, turnStartRule{Moves: true}, ""},
+		{"extra Ap", []*Entity{testEnt(1, "Teen", 1, 1, 3, 12)}, turnStartRule{}, "has 12 Ap instead of 10"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got := strings.Join(checkTurnStart(ours, &gameDataGobbable{Ents: tc.theirs, Side: SideExplorers}), "\n")
+			level := func(*Entity) turnStartRule { return tc.level }
+			got := strings.Join(checkTurnStart(ours, &gameDataGobbable{Ents: tc.theirs, Side: SideExplorers}, level), "\n")
 			if (tc.want == "") != (got == "") || !strings.Contains(got, tc.want) {
 				t.Errorf("problems:\n%s\nwant one with %q", got, tc.want)
+			}
+		})
+	}
+}
+
+// stubAction is only as much of an action as checkExec needs.
+type stubAction struct {
+	Action
+	preppable bool
+}
+
+func (a stubAction) Preppable(*Entity, *Game) bool { return a.preppable }
+func (a stubAction) String() string                { return "Fake" }
+
+func TestCheckExec(t *testing.T) {
+	var g Game
+	g.net.side = SideHaunt
+	ent := func(id EntityId, hp int, actions ...Action) *Entity {
+		e := testEnt(id, "Teen", 1, 1, hp, 10)
+		e.Actions = actions
+		return e
+	}
+	ghost := ent(5, 5, stubAction{preppable: true})
+	ghost.entityDef = &entityDef{HauntEnt: &HauntEnt{}}
+	g.Ents = []*Entity{
+		ent(1, 5, stubAction{preppable: true}),
+		ent(2, 0, stubAction{preppable: true}),
+		ent(3, 5, stubAction{preppable: false}),
+		ghost,
+	}
+	for _, tc := range []struct {
+		name string
+		exec BasicActionExec
+		want string
+	}{
+		{"fine", BasicActionExec{Ent: 1}, ""},
+		{"nobody", BasicActionExec{Ent: 9}, "entity 9, which isn't there"},
+		{"no such action", BasicActionExec{Ent: 1, Index: 1}, "doesn't have action 1"},
+		{"dead", BasicActionExec{Ent: 2}, "is dead"},
+		{"can't now", BasicActionExec{Ent: 3}, "can't use Fake now"},
+		{"ours", BasicActionExec{Ent: 5}, "isn't theirs"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := g.checkExec(&tc.exec)
+			if (tc.want == "") != (got == "") || !strings.Contains(got, tc.want) {
+				t.Errorf("got %q, want one with %q", got, tc.want)
 			}
 		})
 	}

@@ -278,6 +278,10 @@ func (a *AoeAttack) AiAttackPosition(ent *game.Entity, x, y int) game.ActionExec
 	if ent.Dead() {
 		return nil
 	}
+	if ex, ey := ent.Pos(); dist(ex, ey, x, y) > a.Range {
+		base.Log().Printf("Out of range")
+		return nil
+	}
 	if !ent.HasLos(x, y, 1, 1) {
 		base.Log().Printf("Don't have los")
 		return nil
@@ -352,12 +356,13 @@ func (a *AoeAttack) Maintain(dt int64, g *game.Game, ae game.ActionExec) game.Ma
 	if ae != nil {
 		a.exec = ae.(*aoeExec)
 		a.targets = a.getTargetsAt(g, a.exec.X, a.exec.Y)
-		if a.Current_ammo > 0 {
-			a.Current_ammo--
-		}
 		a.ent = g.EntityById(ae.EntityId())
 		if a.ent.Dead() {
 			base.Error().Printf("Entity %d tried to use an aoe but it is dead: %v", a.ent.Id, a.exec)
+			return game.Complete
+		}
+		if ex, ey := a.ent.Pos(); dist(ex, ey, a.exec.X, a.exec.Y) > a.Range {
+			base.Error().Printf("Entity %d tried to target position (%d, %d) with an aoe but it's out of range: %v", a.ent.Id, a.exec.X, a.exec.Y, a.exec)
 			return game.Complete
 		}
 		if !a.ent.HasLos(a.exec.X, a.exec.Y, 1, 1) {
@@ -367,6 +372,9 @@ func (a *AoeAttack) Maintain(dt int64, g *game.Game, ae game.ActionExec) game.Ma
 		if a.Ap > a.ent.Stats.ApCur() {
 			base.Error().Printf("Got an aoe attack that required more ap than available: %v", a.exec)
 			return game.Complete
+		}
+		if a.Current_ammo > 0 {
+			a.Current_ammo--
 		}
 		a.ent.Stats.ApplyDamage(-a.Ap, 0, status.Unspecified)
 
