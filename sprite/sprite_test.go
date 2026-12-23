@@ -1,7 +1,9 @@
 package sprite_test
 
 import (
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/MobRulesGames/haunts/sprite"
 )
@@ -96,4 +98,35 @@ func TestCommandSync(t *testing.T) {
 	if !hit {
 		t.Errorf("sprites hit in sync = %t, want true", hit)
 	}
+}
+
+// Several waiters released by the same Think used to walk off the end of the
+// list, since it was filtered while being iterated.
+func TestWaitReleasesEveryWaiter(t *testing.T) {
+	s, err := sprite.LoadSprite("test_sprite")
+	if err != nil {
+		t.Fatalf("LoadSprite() error = %v, want nil", err)
+	}
+	think(s, 10)
+	state := s.AnimState()
+	var wg sync.WaitGroup
+	for range 3 {
+		wg.Go(func() { s.Wait([]string{state}) })
+	}
+	time.Sleep(100 * time.Millisecond) // let them all start waiting
+	done := make(chan struct{})
+	go func() {
+		wg.Wait()
+		close(done)
+	}()
+	for range 100 {
+		s.Think(50)
+		select {
+		case <-done:
+			return
+		default:
+		}
+		time.Sleep(time.Millisecond)
+	}
+	t.Errorf("waiters on %q still waiting after 100 Thinks", state)
 }

@@ -8,6 +8,7 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -851,17 +852,19 @@ func (s *Sprite) Think(dt int64) {
 		if s.NumPendingCmds() > 0 {
 			return
 		}
-		for i := range s.waiters {
-			for _, state := range s.waiters[i].states {
-				if state == s.AnimState() {
-					s.waiters[i].c <- struct{}{}
-					s.waiters[i].states = nil
-				}
+		// Wait adds waiters from the script's goroutine.
+		s.waiter_mutex.Lock()
+		defer s.waiter_mutex.Unlock()
+		state := s.AnimState()
+		for _, w := range s.waiters {
+			if slices.Contains(w.states, state) {
+				w.c <- struct{}{}
+				w.states = nil
 			}
-			algorithm.Choose(&s.waiters, func(w *waiter) bool {
-				return w.states != nil
-			})
 		}
+		algorithm.Choose(&s.waiters, func(w *waiter) bool {
+			return w.states != nil
+		})
 	}()
 
 	if len(s.pending_cmds) > 0 && len(s.path) == 0 {
