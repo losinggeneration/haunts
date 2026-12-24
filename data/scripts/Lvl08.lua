@@ -281,10 +281,14 @@ function RoundEnd(intruders, round)
     end
     local state, execs, after = Net.LatestStateAndExecs()
     replaying = true
-    DoPlayback(state, execs, intruders)
+    -- Whatever they sent, the replay has to get as far as the check.
+    local replayed = Net.Replay(function()
+      DoPlayback(state, execs, intruders)
+    end)
     replaying = false
     -- The turn ends the way it ended here, whatever they say.
-    if not Net.CheckTurn(after) then
+    local checked = Net.CheckTurn(after)
+    if not (replayed and checked) then
       Script.DialogBox("ui/dialog/turn_mismatch.json")
     end
     if CheckGameOver() then

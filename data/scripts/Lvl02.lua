@@ -287,6 +287,13 @@ function Disrupt()
 end
 
 -- Closes the open rift and opens one of the rest.  Once they're all closed
+-- Online, what the other player's level spawned when their turn started has
+-- to be something it could have: shades come through around the Golem.
+function TurnStartSpawn(name, pos)
+  local golem = MasterEnt()
+  return name == "Angry Shade" and golem ~= nil and Distance(pos, golem.Pos) <= 4
+end
+
 -- it's a fight.
 function OpenRift()
   if store.Rift then
@@ -419,10 +426,14 @@ function RoundEnd(intruders, round)
     end
     local state, execs, after = Net.LatestStateAndExecs()
     replaying = true
-    DoPlayback(state, execs, intruders)
+    -- Whatever they sent, the replay has to get as far as the check.
+    local replayed = Net.Replay(function()
+      DoPlayback(state, execs, intruders)
+    end)
     replaying = false
     -- The turn ends the way it ended here, whatever they say.
-    if not Net.CheckTurn(after) then
+    local checked = Net.CheckTurn(after)
+    if not (replayed and checked) then
       Script.DialogBox("ui/dialog/turn_mismatch.json")
     end
     if CheckGameOver() then

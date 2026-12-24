@@ -311,15 +311,18 @@ function RoundEnd(intruders, round)
     end
     local state, execs, after = Net.LatestStateAndExecs()
     replaying = true
-    DoPlayback(state, execs, intruders)
-    -- And it ends the way the level ends their turns, unless it ended the
-    -- game before that.
-    if not store.victory then
-      TurnEnd(not intruders, intruders and round + 1 or round)
-    end
+    -- Whatever they sent, the replay has to get as far as the check.  It ends
+    -- the way the level ends their turns, unless it ended the game before that.
+    local replayed = Net.Replay(function()
+      DoPlayback(state, execs, intruders)
+      if not store.victory then
+        TurnEnd(not intruders, intruders and round + 1 or round)
+      end
+    end)
     replaying = false
     -- The turn ends the way it ended here, whatever they say.
-    if not Net.CheckTurn(after) then
+    local checked = Net.CheckTurn(after)
+    if not (replayed and checked) then
       Script.DialogBox("ui/dialog/turn_mismatch.json")
     end
     if CheckGameOver() then
@@ -777,6 +780,25 @@ function TurnStart(ent)
   if ent.Name == "Mimic" and master and GetDistanceBetweenEnts(ent, master) <= 10 then
     return {Ap = 12}
   end
+end
+
+-- Online, what the other player's level spawned when their turn started has
+-- to be something it could have: mimics come back where the wax figures were,
+-- and like TurnStart the ones near the Maestro can have more Ap.
+function TurnStartSpawn(name, pos)
+  if name ~= "Mimic" or not store.DeniPositions then
+    return false
+  end
+  for _, p in pairs(store.DeniPositions) do
+    if p.X == pos.X and p.Y == pos.Y then
+      local master = GetEntWithName(store.MasterName)
+      if master and GetDistanceBetweenPoints(pos, master.Pos) <= 10 then
+        return {Ap = 12}
+      end
+      return true
+    end
+  end
+  return false
 end
 
 -- The Intruders only ever get to see wax figures.  Online the other player's
