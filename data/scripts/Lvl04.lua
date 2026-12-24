@@ -626,7 +626,8 @@ function RoundEnd(intruders, round)
     DoPlayback(state, execs, intruders)
     replaying = false
     -- The replay only shows the turn, what it did to the store isn't in the
-    -- execs.  The turn ends the way it ended for the other player.
+    -- execs, so the turn ends the way it ended for the other player.  If it
+    -- doesn't check out the characters end it the way they did here.
     local fair = Net.CheckTurn(after)
     Script.LoadGameState(after)
     if not fair then

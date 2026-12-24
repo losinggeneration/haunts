@@ -110,11 +110,49 @@ func TestCheckTurnStart(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			level := func(*Entity) turnStartRule { return tc.level }
-			got := strings.Join(checkTurnStart(ours, &gameDataGobbable{Ents: tc.theirs, Side: SideExplorers}, level), "\n")
+			theirs := &gameDataGobbable{Ents: tc.theirs, Side: SideExplorers}
+			got := strings.Join(checkTurnStart(ours, theirs, level), "\n")
 			if (tc.want == "") != (got == "") || !strings.Contains(got, tc.want) {
 				t.Errorf("problems:\n%s\nwant one with %q", got, tc.want)
 			}
+			// What it found is put back, apart from a swap, which has nothing
+			// to put back.
+			again := checkTurnStart(ours, theirs, level)
+			if len(again) > 0 && !strings.Contains(tc.want, "became") {
+				t.Errorf("after putting it back: %q", again)
+			}
 		})
+	}
+}
+
+func TestPutBack(t *testing.T) {
+	var g Game
+	g.Ents = []*Entity{
+		testEnt(1, "Teen", 8, 1, 5, 12), testEnt(2, "Teen", 2, 2, 5, 10),
+		testEnt(4, "Teen", 3, 3, 5, 10), testEnt(9, "Teen", 6, 6, 5, 10),
+	}
+	fixed := map[EntityId]*Entity{
+		1: testEnt(1, "Teen", 1, 1, 3, 10), 2: testEnt(2, "Ghost", 4, 4, 1, 1), 5: testEnt(5, "Teen", 7, 7, 5, 10),
+	}
+	g.putBack(fixed)
+	for _, tc := range []struct {
+		ent          *Entity
+		x, y, hp, ap int
+	}{
+		{g.Ents[0], 1, 1, 3, 10},
+		{g.Ents[1], 2, 2, 5, 10}, // a different entity under that id
+		{g.Ents[2], 3, 3, 0, 10}, // gone there
+		{g.Ents[3], 6, 6, 5, 10}, // newer than anything there
+	} {
+		x, y := tc.ent.Pos()
+		if x != tc.x || y != tc.y || tc.ent.Stats.HpCur() != tc.hp || tc.ent.Stats.ApCur() != tc.ap {
+			t.Errorf("entity %d is at %d,%d with %d Hp and %d Ap, want %d,%d with %d and %d",
+				tc.ent.Id, x, y, tc.ent.Stats.HpCur(), tc.ent.Stats.ApCur(), tc.x, tc.y, tc.hp, tc.ap)
+		}
+	}
+	fixed[1].Stats.SetHp(1)
+	if g.Ents[0].Stats.HpCur() != 3 {
+		t.Error("putBack shares its stats with the fix")
 	}
 }
 
@@ -136,7 +174,7 @@ func TestCheckExec(t *testing.T) {
 		return e
 	}
 	ghost := ent(5, 5, stubAction{preppable: true})
-	ghost.entityDef = &entityDef{HauntEnt: &HauntEnt{}}
+	ghost.entityDef = &entityDef{HauntEnt: &HauntEnt{Level: LevelMinion}}
 	g.Ents = []*Entity{
 		ent(1, 5, stubAction{preppable: true}),
 		ent(2, 0, stubAction{preppable: true}),

@@ -68,6 +68,9 @@ type turnStartRule struct {
 // everything is and where, its stats and conditions, that nobody got healed,
 // and that their side has no more Ap than its conditions give it. Some levels
 // do more, level says what for an entity.
+//
+// What doesn't check out gets put back in theirs, so that their turn can be
+// replayed from where it should have started.
 func checkTurnStart(ours []*Entity, theirs *gameDataGobbable, level func(*Entity) turnStartRule) []string {
 	var problems []string
 	now := living(theirs.Ents)
@@ -84,27 +87,34 @@ func checkTurnStart(ours []*Entity, theirs *gameDataGobbable, level func(*Entity
 		x, y := ent.Pos()
 		if ox, oy := other.Pos(); (ox != x || oy != y) && !rule.Moves {
 			problems = append(problems, fmt.Sprintf("%s moved from %d,%d to %d,%d", ent.Defname, x, y, ox, oy))
+			other.X, other.Y = ent.X, ent.Y
 		}
 		if ent.Stats == nil || other.Stats == nil {
 			continue
 		}
+		next := copyStats(ent.Stats)
+		if ent.Side() == theirs.Side {
+			next.OnRound()
+		}
 		if ent.Stats.Base() != other.Stats.Base() {
 			problems = append(problems, fmt.Sprintf("%s's stats changed from %+v to %+v", ent.Defname, ent.Stats.Base(), other.Stats.Base()))
+			*other.Stats = copyStats(&next)
 		}
-		next := *ent.Stats
 		if ent.Side() == theirs.Side {
-			next = afterRound(ent.Stats)
 			if ap := max(next.ApCur(), rule.Ap); other.Stats.ApCur() > ap {
 				problems = append(problems, fmt.Sprintf("%s has %d Ap instead of %d", ent.Defname, other.Stats.ApCur(), ap))
+				other.Stats.SetAp(ap)
 			}
 		}
 		if other.Stats.HpCur() > next.HpCur() {
 			problems = append(problems, fmt.Sprintf("%s's Hp went up from %d to %d", ent.Defname, next.HpCur(), other.Stats.HpCur()))
+			other.Stats.SetHp(next.HpCur())
 		}
 		had := next.ConditionNames()
 		for _, name := range other.Stats.ConditionNames() {
 			if !slices.Contains(had, name) {
 				problems = append(problems, fmt.Sprintf("%s got %s", ent.Defname, name))
+				other.Stats.RemoveCondition(name)
 			}
 		}
 	}
@@ -112,9 +122,8 @@ func checkTurnStart(ours []*Entity, theirs *gameDataGobbable, level func(*Entity
 	return problems
 }
 
-// afterRound returns what s will be after its conditions run for a round,
-// without changing s.
-func afterRound(s *status.Inst) status.Inst {
+// copyStats returns a copy of s that shares nothing with it.
+func copyStats(s *status.Inst) status.Inst {
 	var c status.Inst
 	data, err := s.GobEncode()
 	if err == nil {
@@ -124,7 +133,6 @@ func afterRound(s *status.Inst) status.Inst {
 		base.Error().Printf("Unable to copy stats: %v", err)
 		return *s
 	}
-	c.OnRound()
 	return c
 }
 
@@ -214,4 +222,33 @@ func (g *Game) checkExec(exec ActionExec) string {
 		return fmt.Sprintf("%s %d can't use %s now", ent.Defname, ent.Id, ent.Actions[index].String())
 	}
 	return ""
+}
+
+// putBack gives the entities where they are and what they have in fixed.  One
+// that isn't in fixed, and isn't newer than everything that is, was gone there
+// so it goes here too.
+func (g *Game) putBack(fixed map[EntityId]*Entity) {
+	var newest EntityId
+	for id := range fixed {
+		newest = max(newest, id)
+	}
+	for _, ent := range g.Ents {
+		fix := fixed[ent.Id]
+		if fix == nil && ent.Id <= newest && ent.Stats != nil {
+			ent.Stats.SetHp(0)
+		}
+		if fix == nil || fix.Defname != ent.Defname {
+			continue
+		}
+		ent.X, ent.Y = fix.X, fix.Y
+		if ent.Stats != nil && fix.Stats != nil {
+			*ent.Stats = copyStats(fix.Stats)
+		}
+		// Otherwise one that died for them, but not here, would still be dead.
+		if ent.Sprite() != nil && fix.Sprite() != nil {
+			if err := ent.Sprite().SetSpriteState(fix.Sprite().GetSpriteState()); err != nil {
+				base.Error().Printf("Unable to put back %s's sprite: %v", ent.Defname, err)
+			}
+		}
+	}
 }

@@ -557,6 +557,10 @@ func loadGameStateRaw(gp *GamePanel, L *lua.State, state string) {
 	}
 	// gp.game = ts.Game
 	gp.game.script = gp.script
+	if gp.game.net.fixState != "" && gp.game.net.fixState == state {
+		gp.game.putBack(gp.game.net.fixEnts)
+		gp.game.net.fixState, gp.game.net.fixEnts = "", nil
+	}
 	LuaDecodeValue(bytes.NewBuffer(ts.Store), L, gp.game)
 	if false {
 		L.GetGlobal("store")
@@ -1946,6 +1950,10 @@ func netLatestStateAndExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 		} else {
 			gp.game.net.problems = checkTurnStart(gp.game.Ents, before, func(ent *Entity) turnStartRule { return rules[ent.Id] })
 		}
+		gp.game.net.fixState, gp.game.net.fixEnts = "", nil
+		if len(gp.game.net.problems) > 0 {
+			gp.game.net.fixState, gp.game.net.fixEnts = string(g.Before[last]), living(before.Ents)
+		}
 
 		L.PushString(string(g.Before[last]))
 		LuaDecodeValue(bytes.NewBuffer(g.Execs[last]), L, execEnts(gp.game, before, string(g.After[last])))
@@ -2012,6 +2020,16 @@ func netCheckTurnFunc(gp *GamePanel) lua.LuaGoFunction {
 			problems = append(problems, fmt.Sprintf("can't read the end of the turn: %v", err))
 		} else {
 			problems = append(problems, checkTurnEnd(gp.game.Ents, after)...)
+		}
+		gp.game.net.fixState, gp.game.net.fixEnts = "", nil
+		if len(problems) > 0 && err == nil {
+			// The rest of the game goes on from what the other player sent, since
+			// only that has what the level's rules did, but everyone ends up how
+			// they ended up here.
+			gp.game.net.fixState, gp.game.net.fixEnts = L.ToString(-1), make(map[EntityId]*Entity)
+			for _, ent := range gp.game.Ents {
+				gp.game.net.fixEnts[ent.Id] = ent
+			}
 		}
 		for _, problem := range problems {
 			base.Warn().Printf("The other player's turn doesn't check out: %s", problem)
