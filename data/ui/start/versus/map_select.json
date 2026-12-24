@@ -1,28 +1,7 @@
 [
-    {
-    "Id": "Tutorial01.lua",
-    "Small": {
-      "Path": "ui/start/versus/intruders.png"
-    },
-    "Large": {
-      "Path": "ui/start/versus/lvl_01.png"
-    },
-    "Text": "Intruders Tutorial - Learn how to play The Intruders.",
-    "Size": 20
-  },
-  {
-    "Id": "Tutorial02.lua",
-    "Small": {
-      "Path": "ui/start/versus/denizens.png"
-    },
-    "Large": {
-      "Path": "ui/start/versus/lvl_01.png"
-    },
-    "Text": "Denizens Tutorial - Learn how to play The Denizens.",
-    "Size": 20
-  },
   {
     "Id": "Lvl01.lua",
+    "Title": "Chapter 1",
     "Small": {
       "Path": "ui/start/versus/master.png"
     },
@@ -34,6 +13,7 @@
   },
   {
     "Id": "Lvl02.lua",
+    "Title": "Chapter 2",
     "Small": {
       "Path": "ui/start/versus/golem.png"
     },
@@ -45,6 +25,7 @@
   },
   {
     "Id": "Lvl03.lua",
+    "Title": "Chapter 3",
     "Small": {
       "Path": "ui/start/versus/scientist.png"
     },
@@ -56,6 +37,7 @@
   },
   {
     "Id": "Lvl04.lua",
+    "Title": "Chapter 4",
     "Small": {
       "Path": "ui/start/versus/vampire.png"
     },
@@ -65,8 +47,9 @@
     "Text": "1926 -- The Duchess Orlac flourishes in the preternatural darkness of the catacombs beneath the shuttered Tyree Sanitorium.",
     "Size": 20
   },
-   {
+  {
     "Id": "Lvl05.lua",
+    "Title": "Chapter 5",
     "Small": {
       "Path": "ui/start/versus/ancient-one.png"
     },
@@ -76,8 +59,9 @@
     "Text": "1935 -- Museum and stuff.",
     "Size": 20
   },
-   {
+  {
     "Id": "Lvl06.lua",
+    "Title": "Chapter 6",
     "Small": {
       "Path": "ui/start/versus/cult-leader.png"
     },
@@ -89,6 +73,7 @@
   },
   {
     "Id": "Lvl07.lua",
+    "Title": "Chapter 7",
     "Small": {
       "Path": "ui/start/versus/psychopath.png"
     },
@@ -100,6 +85,7 @@
   },
   {
     "Id": "Lvl08.lua",
+    "Title": "Chapter 8",
     "Small": {
       "Path": "ui/start/versus/child.png"
     },
@@ -111,6 +97,7 @@
   },
   {
     "Id": "Lvl09.lua",
+    "Title": "Chapter 9",
     "Small": {
       "Path": "ui/start/versus/scientist2.png"
     },
@@ -122,6 +109,7 @@
   },
   {
     "Id": "Lvl10.lua",
+    "Title": "Chapter 10",
     "Small": {
       "Path": "ui/start/versus/eidolon.png"
     },
@@ -129,6 +117,30 @@
       "Path": "ui/start/versus/lvl_01.png"
     },
     "Text": "1982 - Welcome to your nightmare",
+    "Size": 20
+  },
+  {
+    "Id": "Tutorial01.lua",
+    "Title": "Tutorial",
+    "Small": {
+      "Path": "ui/start/versus/intruders.png"
+    },
+    "Large": {
+      "Path": "ui/start/versus/lvl_01.png"
+    },
+    "Text": "Intruders Tutorial - Learn how to play The Intruders.",
+    "Size": 20
+  },
+  {
+    "Id": "Tutorial02.lua",
+    "Title": "Tutorial",
+    "Small": {
+      "Path": "ui/start/versus/denizens.png"
+    },
+    "Large": {
+      "Path": "ui/start/versus/lvl_01.png"
+    },
+    "Text": "Denizens Tutorial - Learn how to play The Denizens.",
     "Size": 20
   }
 ]

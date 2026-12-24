@@ -147,7 +147,10 @@ type chooseLayout struct {
 }
 
 type OptionBasic struct {
-	Id           string
+	Id string
+	// Title is drawn next to the small icon, so the list reads without
+	// hovering over every entry.
+	Title        string
 	Small        texture.Object
 	Large        texture.Object
 	Text         string
@@ -163,7 +166,13 @@ func (ob *OptionBasic) String() string {
 
 func (ob *OptionBasic) Draw(x, y, dx int) {
 	gl.Color4ub(255, 255, 255, ob.alpha)
-	ob.Small.Data().RenderNatural(x, y)
+	small := ob.Small.Data()
+	small.RenderNatural(x, y)
+	if ob.Title != "" {
+		d := base.GetDictionary(ob.Size)
+		ty := float64(y+small.Dy()/2) - d.MaxHeight()/2
+		d.RenderString(ob.Title, float64(x+small.Dx()+10), ty, 0, d.MaxHeight(), gui.Left)
+	}
 }
 
 func (ob *OptionBasic) DrawInfo(x, y, dx, dy int) {
@@ -451,6 +460,13 @@ func (c *Chooser) Respond(g *gui.Gui, group gui.EventGroup) bool {
 	cursor := group.Events[0].Key.Cursor()
 	if cursor != nil {
 		c.mx, c.my = cursor.Point()
+	}
+	if found, event := group.FindEvent(gin.MouseWheelVertical); found {
+		o := c.layout.Options
+		if pointInsideRect(c.mx, c.my, o.X, o.Y, o.Dx, o.Dy) {
+			c.layout.Options.Scroll(-10 * event.Key.FramePressAmt())
+			return true
+		}
 	}
 	if found, event := group.FindEvent(gin.MouseLButton); found && event.Type == gin.Press {
 		buttons := c.buttons

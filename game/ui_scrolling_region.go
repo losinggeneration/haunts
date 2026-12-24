@@ -20,6 +20,11 @@ func (sr *ScrollingRegion) Down() {
 	sr.target += float64(sr.Dy)
 }
 
+// Scroll moves the view down by px, or up if px is negative.
+func (sr *ScrollingRegion) Scroll(px float64) {
+	sr.target += px
+}
+
 func (sr *ScrollingRegion) Top() int {
 	return int(sr.pos) + sr.Y + sr.Dy
 }
