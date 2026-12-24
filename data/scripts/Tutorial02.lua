@@ -169,6 +169,7 @@ function OnAction(intruders, round, exec)
   if store.bThirdWaypointDown and not AnyIntrudersAlive() then
     Script.Sleep(2)
     Script.DialogBox("ui/dialog/tutorial/Finale_Tutorial_Denizens.json")
+    Script.EndGame()
   end
 
   if not MasterIsAlive() then
