@@ -143,6 +143,10 @@ type gameDataTransient struct {
 		// What didn't add up about the other player's last turn.
 		problems []string
 
+		// How they answered the dialogs of the action that's being replayed, in
+		// order.
+		answers [][]string
+
 		// The state that their turn started in, and its entities the way they
 		// should have been, to put back when the replay loads it.
 		fixState string

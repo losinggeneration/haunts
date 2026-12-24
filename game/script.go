@@ -410,6 +410,8 @@ func (gs *gameScript) OnRound(g *Game) {
 			cmd = fmt.Sprintf("OnAction(%t, %d, %s)", g.Side == SideExplorers, (g.Turn+1)/2, "__exec")
 			base.Log().Printf("cmd: '%s'", cmd)
 			LuaDoString(gs.L, cmd)
+			gs.L.PushNil()
+			gs.L.SetGlobal("__exec") // so that later dialogs aren't recorded with it
 			g.comm.script_to_game <- nil
 			base.Log().Printf("ScriptComm: Done with OnAction")
 		}
@@ -630,6 +632,7 @@ func doExec(gp *GamePanel) lua.LuaGoFunction {
 		}
 		base.Log().Printf("DEBUG: Done")
 
+		answers := readAnswers(L, -1)
 		L.PushString("__encoded")
 		L.GetTable(-2)
 		str := L.ToString(-1)
@@ -692,6 +695,23 @@ func doExec(gp *GamePanel) lua.LuaGoFunction {
 		}()
 		gp.script.syncEnd()
 		<-done
+
+		if gp.game.net.key != "" {
+			// The level's rules run here too, on the same dice that they had for the
+			// other player, instead of us taking their word for what the rules did.
+			// They see the action as it happened here, not the table that was sent.
+			gp.script.syncStart()
+			execs[0].Push(L, gp.game)
+			cmd := fmt.Sprintf("OnAction(%t, %d, __exec)", gp.game.Side == SideExplorers, (gp.game.Turn+1)/2)
+			gp.script.syncEnd()
+			L.SetGlobal("__exec")
+			gp.game.net.answers = answers
+			LuaSetExecutionLimit(L, 250000)
+			LuaDoString(L, cmd)
+			gp.game.net.answers = nil
+			L.PushNil()
+			L.SetGlobal("__exec")
+		}
 		return 0
 	}
 }
@@ -710,6 +730,11 @@ func selectEnt(gp *GamePanel) lua.LuaGoFunction {
 		}
 		if ent.Side() != gp.game.Side {
 			base.Error().Printf("Tried to SelectEnt on an entity that's not on the current side.")
+			return 0
+		}
+		// Online that's only our own side, the rules select the other one's when
+		// we replay their turn.
+		if gp.game.net.key != "" && ent.Side() != gp.game.net.side {
 			return 0
 		}
 		// Selecting moves the camera, which would show the player where the
@@ -1070,14 +1095,21 @@ func dialogBox(gp *GamePanel) lua.LuaGoFunction {
 			}
 			L.Pop(1)
 		}
+		if gp.game.net.key != "" && replaying(L) {
+			// The other player saw it already, and said how they answered it.
+			pushStrings(L, gp.game.nextAnswer(path))
+			return 1
+		}
 		if gp.game.dialogForComputer(path) {
-			L.NewTable()
+			var choices []string
 			if choice := randomDialogChoice(path); choice != "" {
-				L.PushInteger(1)
-				L.PushString(choice)
-				L.SetTable(-3)
+				choices = []string{choice}
 			}
 			base.Log().Printf("Dialog %s answered by the computer", path)
+			if gp.game.net.key != "" {
+				recordAnswer(L, path, choices)
+			}
+			pushStrings(L, choices)
 			return 1
 		}
 		box, output, err := MakeDialogBox(filepath.ToSlash(path), args)
@@ -1096,12 +1128,10 @@ func dialogBox(gp *GamePanel) lua.LuaGoFunction {
 
 		gp.script.syncStart()
 		gp.AnchorBox.RemoveChild(box)
-		L.NewTable()
-		for i, choice := range choices {
-			L.PushInteger(int64(i + 1))
-			L.PushString(choice)
-			L.SetTable(-3)
+		if gp.game.net.key != "" {
+			recordAnswer(L, path, choices)
 		}
+		pushStrings(L, choices)
 		return 1
 	}
 }
@@ -1736,6 +1766,9 @@ func sleepFunc(gp *GamePanel) lua.LuaGoFunction {
 		if !LuaCheckParamsOk(L, "Sleep", LuaFloat) {
 			return 0
 		}
+		if gp.game.net.key != "" && replaying(L) {
+			return 0 // the replay waits for every action already
+		}
 		seconds := L.ToNumber(-1)
 		time.Sleep(time.Microsecond * time.Duration(1000000*seconds))
 		return 1
@@ -2005,31 +2038,42 @@ func turnStartRules(gp *GamePanel) map[EntityId]turnStartRule {
 
 // netCheckTurnFunc compares how the replay of the other player's turn ended
 // with the state that they sent, and returns whether the whole turn checked
-// out.
+// out. The second argument can list keys of the store that aren't compared.
 func netCheckTurnFunc(gp *GamePanel) lua.LuaGoFunction {
 	return func(L *lua.State) int {
-		if !LuaCheckParamsOk(L, "CheckTurn", LuaString) {
+		// The level can say which keys of its store only matter to one player,
+		// like what they were told already.
+		skip := []string{"execs", "game"}
+		if L.GetTop() == 2 {
+			if !LuaCheckParamsOk(L, "CheckTurn", LuaString, LuaTable) {
+				return 0
+			}
+			for i := 1; i <= int(L.ObjLen(2)); i++ {
+				L.RawGeti(2, i)
+				skip = append(skip, L.ToString(-1))
+				L.Pop(1)
+			}
+			L.Pop(1)
+		} else if !LuaCheckParamsOk(L, "CheckTurn", LuaString) {
 			return 0
 		}
 		gp.script.syncStart()
 		defer gp.script.syncEnd()
-		after, err := peekState(L.ToString(-1))
+		state := L.ToString(1)
 		problems := gp.game.net.problems
 		gp.game.net.problems = nil
+		after, err := peekState(state)
 		if err != nil {
 			problems = append(problems, fmt.Sprintf("can't read the end of the turn: %v", err))
 		} else {
 			problems = append(problems, checkTurnEnd(gp.game.Ents, after)...)
-		}
-		gp.game.net.fixState, gp.game.net.fixEnts = "", nil
-		if len(problems) > 0 && err == nil {
-			// The rest of the game goes on from what the other player sent, since
-			// only that has what the level's rules did, but everyone ends up how
-			// they ended up here.
-			gp.game.net.fixState, gp.game.net.fixEnts = L.ToString(-1), make(map[EntityId]*Entity)
-			for _, ent := range gp.game.Ents {
-				gp.game.net.fixEnts[ent.Id] = ent
-			}
+			ts, _ := splitState(state)
+			ours := bytes.NewBuffer(nil)
+			L.GetGlobal("store")
+			LuaEncodeValue(ours, L, -1)
+			L.Pop(1)
+			// Not what the turn did or the state it started in either.
+			problems = append(problems, checkStore(ours.Bytes(), ts.Store, func(id EntityId) bool { return gp.game.EntityById(id) != nil }, skip...)...)
 		}
 		for _, problem := range problems {
 			base.Warn().Printf("The other player's turn doesn't check out: %s", problem)

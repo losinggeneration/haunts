@@ -341,7 +341,11 @@ function GameOver(dialog)
     return
   end
   store.victory = dialog
-  if Net.Active() and not replaying then
+  -- The replay ends first, then CheckGameOver() says who won.
+  if replaying then
+    return
+  end
+  if Net.Active() then
     if not turn_started then
       SendTurnStart()
     end
@@ -363,11 +367,23 @@ end
 
 -- Shows the other side's turn: from the state it started in, do what they did.
 function DoPlayback(state, execs, intruders)
-  -- This also loads the store from the start of the turn, but what changed
-  -- since then has to stay.
   local kept_store = store
   Script.LoadGameState(state)
-  store = kept_store
+  if Net.Active() then
+    -- Only their actions, the rules run again after each one and do the rest,
+    -- so what the rules did comes from here and not from what was sent.
+    local actions = {}
+    for _, exec in ipairs(execs) do
+      if exec.__encoded then
+        table.insert(actions, exec)
+      end
+    end
+    execs = actions
+  else
+    -- In pass and play the rules already ran, what changed since the start
+    -- of the turn has to stay.
+    store = kept_store
+  end
 
   --focus the camera on somebody on each team.
   side2 = {Intruder = not intruders, Denizen = intruders, Npc = false, Object = false}  --reversed because it's still one side's turn when we're replaying their actions for the other side.
@@ -405,12 +421,8 @@ function RoundEnd(intruders, round)
     replaying = true
     DoPlayback(state, execs, intruders)
     replaying = false
-    -- The replay only shows the turn, what it did to the store isn't in the
-    -- execs, so the turn ends the way it ended for the other player.  If it
-    -- doesn't check out the characters end it the way they did here.
-    local fair = Net.CheckTurn(after)
-    Script.LoadGameState(after)
-    if not fair then
+    -- The turn ends the way it ended here, whatever they say.
+    if not Net.CheckTurn(after) then
       Script.DialogBox("ui/dialog/turn_mismatch.json")
     end
     if CheckGameOver() then

@@ -4,6 +4,7 @@ import (
 	"math/rand/v2"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/MobRulesGames/haunts/base"
@@ -123,11 +124,20 @@ func (g *Game) dialogForComputer(path string) bool {
 // randomDialogChoice picks one of the options in the dialog at path, or ""
 // if it has none.
 func randomDialogChoice(path string) string {
+	ids := dialogChoices(path)
+	if len(ids) == 0 {
+		return ""
+	}
+	return ids[rand.IntN(len(ids))]
+}
+
+// dialogChoices returns what the dialog at path can be answered with, sorted.
+func dialogChoices(path string) []string {
 	var data dialogData
 	err := base.LoadAndProcessObject(filepath.Join(base.GetDataDir(), path), "json", &data)
 	if err != nil {
 		base.Error().Printf("Unable to load dialog %s: %v", path, err)
-		return ""
+		return nil
 	}
 	var ids []string
 	for _, page := range data.Pages {
@@ -137,8 +147,6 @@ func randomDialogChoice(path string) string {
 			}
 		}
 	}
-	if len(ids) == 0 {
-		return ""
-	}
-	return ids[rand.IntN(len(ids))]
+	slices.Sort(ids) // the pages are in any order
+	return ids
 }

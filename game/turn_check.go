@@ -2,13 +2,19 @@ package game
 
 import (
 	"bytes"
+	"cmp"
+	"encoding/binary"
 	"encoding/gob"
 	"fmt"
+	"io"
 	"math/rand/v2"
 	"slices"
+	"strconv"
+	"strings"
 
 	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/game/status"
+	"github.com/aarzilli/golua/lua"
 )
 
 // Online the other player sends the state that their turn started in, what
@@ -28,11 +34,8 @@ func (b *gameBytes) GobDecode(data []byte) error {
 // peekState decodes the part of a state from SaveGameState that has the
 // entities, without loading it into the game.
 func peekState(state string) (*gameDataGobbable, error) {
-	var ts struct {
-		Game  gameBytes
-		Store []byte
-	}
-	if err := base.FromBase64FromGob(&ts, state); err != nil {
+	ts, err := splitState(state)
+	if err != nil {
 		return nil, err
 	}
 	var g gameDataGobbable
@@ -40,6 +43,138 @@ func peekState(state string) (*gameDataGobbable, error) {
 		return nil, err
 	}
 	return &g, nil
+}
+
+type splitTotalState struct {
+	Game  gameBytes
+	Store []byte
+}
+
+func splitState(state string) (ts splitTotalState, err error) {
+	err = base.FromBase64FromGob(&ts, state)
+	return ts, err
+}
+
+// checkStore compares the level's store from our replay of the other player's
+// turn with the one they sent, both as LuaEncodeValue wrote them. Keys in skip
+// aren't compared. Entities that aren't there anymore are nil, like they are
+// once a state is loaded.
+func checkStore(ours, theirs []byte, exists func(EntityId) bool, skip ...string) []string {
+	a, err := storeTable(ours, exists)
+	if err != nil {
+		return []string{fmt.Sprintf("can't read our store: %v", err)}
+	}
+	b, err := storeTable(theirs, exists)
+	if err != nil {
+		return []string{fmt.Sprintf("can't read their store: %v", err)}
+	}
+	for _, k := range skip {
+		k = strconv.Quote(k)
+		delete(a, k)
+		delete(b, k)
+	}
+	var problems []string
+	for k, v := range a {
+		if b[k] != v {
+			problems = append(problems, fmt.Sprintf("store[%s] is %s here, %s for them", k, v, cmp.Or(b[k], "nil")))
+		}
+	}
+	for k, v := range b {
+		if _, ok := a[k]; !ok {
+			problems = append(problems, fmt.Sprintf("store[%s] is nil here, %s for them", k, v))
+		}
+	}
+	slices.Sort(problems)
+	return problems
+}
+
+// storeTable reads a store as its keys and values, each written the same way
+// for the same value, whatever order Lua kept its tables in.
+func storeTable(store []byte, exists func(EntityId) bool) (map[string]string, error) {
+	r := storeReader{bytes.NewReader(store), exists}
+	var le luaEncodable
+	if err := binary.Read(r, binary.LittleEndian, &le); err != nil {
+		return nil, err
+	}
+	if le != luaEncTable {
+		return nil, fmt.Errorf("not a table: %d", le)
+	}
+	return r.table()
+}
+
+type storeReader struct {
+	*bytes.Reader
+	exists func(EntityId) bool
+}
+
+func (r storeReader) table() (map[string]string, error) {
+	m := make(map[string]string)
+	for {
+		cont, err := r.ReadByte()
+		if err != nil {
+			return nil, err
+		}
+		if cont == 0 {
+			return m, nil
+		}
+		k, err := r.value()
+		if err != nil {
+			return nil, err
+		}
+		v, err := r.value()
+		if err != nil {
+			return nil, err
+		}
+		if k != "nil" && v != "nil" {
+			m[k] = v
+		}
+	}
+}
+
+// value mirrors LuaDecodeValue.
+func (r storeReader) value() (string, error) {
+	var le luaEncodable
+	if err := binary.Read(r, binary.LittleEndian, &le); err != nil {
+		return "", err
+	}
+	switch le {
+	case luaEncBool:
+		b, err := r.ReadByte()
+		return strconv.FormatBool(b == 1), err
+	case luaEncNumber:
+		var f float64
+		err := binary.Read(r, binary.LittleEndian, &f)
+		return strconv.FormatFloat(f, 'g', -1, 64), err
+	case luaEncNil:
+		return "nil", nil
+	case luaEncEntity:
+		var id uint64
+		err := binary.Read(r, binary.LittleEndian, &id)
+		if !r.exists(EntityId(id)) {
+			return "nil", err
+		}
+		return fmt.Sprintf("entity %d", id), err
+	case luaEncString:
+		var n uint32
+		if err := binary.Read(r, binary.LittleEndian, &n); err != nil {
+			return "", err
+		}
+		b := make([]byte, n)
+		_, err := io.ReadFull(r, b)
+		return strconv.Quote(string(b)), err
+	case luaEncTable:
+		m, err := r.table()
+		if err != nil {
+			return "", err
+		}
+		var kv []string
+		for k, v := range m {
+			kv = append(kv, k+"="+v)
+		}
+		slices.Sort(kv)
+		return "{" + strings.Join(kv, ", ") + "}", nil
+	}
+	return "", fmt.Errorf("unknown lua value id %d", le)
 }
 
 // living returns the entities that aren't dead, by id.
@@ -251,4 +386,92 @@ func (g *Game) putBack(fixed map[EntityId]*Entity) {
 			}
 		}
 	}
+}
+
+// replaying says whether the level is replaying the other player's turn, which
+// every level says in its global replaying.
+func replaying(L *lua.State) bool {
+	L.GetGlobal("replaying")
+	defer L.Pop(1)
+	return L.ToBoolean(-1)
+}
+
+// recordAnswer keeps how the dialog at path was answered with the action that
+// the level is running OnAction for, if it is, so that the other player's
+// replay gets the same answer. The level keeps that exec in the execs that it
+// sends.
+func recordAnswer(L *lua.State, path string, answer []string) {
+	L.GetGlobal("__exec")
+	defer L.Pop(1)
+	if !L.IsTable(-1) {
+		return
+	}
+	L.GetField(-1, "__answers")
+	if !L.IsTable(-1) {
+		L.Pop(1)
+		L.NewTable()
+		L.PushValue(-1)
+		L.SetField(-3, "__answers")
+	}
+	pushStrings(L, append([]string{path}, answer...))
+	L.RawSeti(-2, int(L.ObjLen(-2))+1)
+	L.Pop(1)
+}
+
+// readAnswers returns the answers that recordAnswer kept with the exec at index.
+func readAnswers(L *lua.State, index int) [][]string {
+	L.GetField(index, "__answers")
+	defer L.Pop(1)
+	if !L.IsTable(-1) {
+		return nil
+	}
+	var answers [][]string
+	for i := 1; i <= int(L.ObjLen(-1)); i++ {
+		L.RawGeti(-1, i)
+		var answer []string
+		if L.IsTable(-1) {
+			for j := 1; j <= int(L.ObjLen(-1)); j++ {
+				L.RawGeti(-1, j)
+				answer = append(answer, L.ToString(-1))
+				L.Pop(1)
+			}
+		}
+		answers = append(answers, answer)
+		L.Pop(1)
+	}
+	return answers
+}
+
+func pushStrings(L *lua.State, s []string) {
+	L.NewTable()
+	for i, v := range s {
+		L.PushString(v)
+		L.RawSeti(-2, i+1)
+	}
+}
+
+// nextAnswer is how the other player answered the dialog at path, the next time
+// that it came up in the action that's being replayed. The replay can show
+// dialogs that they didn't see, those are skipped. If it isn't one of the
+// dialog's answers, or they didn't say, it's the first one.
+func (g *Game) nextAnswer(path string) []string {
+	var answer []string
+	for i, a := range g.net.answers {
+		if len(a) > 0 && a[0] == path {
+			answer, g.net.answers = a[1:], g.net.answers[i+1:]
+			break
+		}
+	}
+	choices := dialogChoices(path)
+	for _, a := range answer {
+		if !slices.Contains(choices, a) {
+			g.net.problems = append(g.net.problems, fmt.Sprintf("they answered %s with %q", path, a))
+			answer = nil
+			break
+		}
+	}
+	if answer == nil && len(choices) > 0 {
+		answer = choices[:1]
+	}
+	return answer
 }

@@ -3,6 +3,8 @@ package game
 import (
 	"bytes"
 	"encoding/gob"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -223,5 +225,107 @@ func TestNextActionRand(t *testing.T) {
 	offline.nextActionRand()
 	if offline.Rand != b.Rand {
 		t.Error("an offline game got new dice")
+	}
+}
+
+func TestCheckStore(t *testing.T) {
+	encode := func(code string) []byte {
+		L := newTestState(t)
+		if err := LuaDoString(L, code); err != nil {
+			t.Fatal(err)
+		}
+		var buf bytes.Buffer
+		L.GetGlobal("store")
+		if err := LuaEncodeValue(&buf, L, -1); err != nil {
+			t.Fatal(err)
+		}
+		return buf.Bytes()
+	}
+	ours := encode(`store = {draws = 1, rift = {x = 2, y = 3}, told = true, [1] = "a", execs = {1}}`)
+	tests := []struct {
+		name   string
+		theirs string
+		want   []string
+	}{
+		{
+			name: "built in another order",
+			theirs: `store = {} store[1] = "a" store.execs = {2, 3} store.told = true
+				store.rift = {} store.rift.y = 3 store.rift.x = 2 store.draws = 1`,
+		},
+		{
+			name:   "different",
+			theirs: `store = {draws = 3, rift = {x = 2, y = 4}, [1] = "a", extra = 1}`,
+			want: []string{
+				`store["draws"] is 1 here, 3 for them`,
+				`store["extra"] is nil here, 1 for them`,
+				`store["rift"] is {"x"=2, "y"=3} here, {"x"=2, "y"=4} for them`,
+				`store["told"] is true here, nil for them`,
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := checkStore(ours, encode(tt.theirs), func(EntityId) bool { return true }, "execs")
+			if strings.Join(got, "\n") != strings.Join(tt.want, "\n") {
+				t.Errorf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(tt.want, "\n"))
+			}
+		})
+	}
+	if got := checkStore(ours, []byte("x"), nil); len(got) != 1 {
+		t.Errorf("a broken store gave %v", got)
+	}
+}
+
+func TestAnswers(t *testing.T) {
+	L := newTestState(t)
+	if err := LuaDoString(L, `__exec = {} execs = {__exec}`); err != nil {
+		t.Fatal(err)
+	}
+	recordAnswer(L, "x.json", []string{"a"})
+	recordAnswer(L, "y.json", nil)
+	L.GetGlobal("execs")
+	L.RawGeti(-1, 1)
+	got := readAnswers(L, -1)
+	L.Pop(2)
+	if len(got) != 2 || strings.Join(got[0], " ") != "x.json a" || strings.Join(got[1], " ") != "y.json" {
+		t.Errorf("read back %q", got)
+	}
+
+	// Without an action there's nowhere to keep them.
+	L.PushNil()
+	L.SetGlobal("__exec")
+	recordAnswer(L, "x.json", []string{"b"})
+	if top := L.GetTop(); top != 0 {
+		t.Errorf("left %d values on the stack", top)
+	}
+}
+
+func TestNextAnswer(t *testing.T) {
+	dir := t.TempDir()
+	base.SetDatadir(dir)
+	if err := os.WriteFile(filepath.Join(dir, "choice.json"), []byte(`{"Pages": {"Start": {"Sections": [{"Id": "y"}, {"Id": "x"}]}}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name     string
+		answers  [][]string
+		want     string
+		problems int
+	}{
+		{name: "theirs", answers: [][]string{{"choice.json", "y"}}, want: "y"},
+		{name: "after one we didn't see", answers: [][]string{{"other.json"}, {"choice.json", "y"}}, want: "y"},
+		{name: "for another dialog", answers: [][]string{{"other.json", "y"}}, want: "x"},
+		{name: "not an answer", answers: [][]string{{"choice.json", "z"}}, want: "x", problems: 1},
+		{name: "none sent", want: "x"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var g Game
+			g.net.answers = tt.answers
+			got := g.nextAnswer("choice.json")
+			if len(got) != 1 || got[0] != tt.want || len(g.net.problems) != tt.problems {
+				t.Errorf("got %q with problems %q, want %s with %d", got, g.net.problems, tt.want, tt.problems)
+			}
+		})
 	}
 }
