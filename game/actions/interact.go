@@ -273,7 +273,7 @@ func (a *Interact) AiInteractWithObject(ent, object *game.Entity) game.ActionExe
 }
 
 func (a *Interact) AiToggleDoor(ent *game.Entity, door *house.Door) game.ActionExec {
-	if door.AlwaysOpen() {
+	if ent.Stats.ApCur() < a.Ap || door.AlwaysOpen() {
 		return nil
 	}
 	for fi, f := range ent.Game().House.Floors {
@@ -423,6 +423,10 @@ func (a *Interact) Maintain(dt int64, g *game.Game, ae game.ActionExec) game.Mai
 		a.ent = g.EntityById(ae.EntityId())
 		if (exec.Target != 0) == exec.Toggle_door {
 			base.Error().Printf("Got an interact that tried to target a door and an entity: %v", exec)
+			return game.Complete
+		}
+		if a.ent.Stats.ApCur() < a.Ap {
+			base.Error().Printf("Tried to interact without enough Ap: %v", exec)
 			return game.Complete
 		}
 		if exec.Target != 0 {

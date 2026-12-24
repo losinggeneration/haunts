@@ -105,6 +105,17 @@ func (g *Game) SpawnEntity(spawn *Entity, x, y int) bool {
 	return true
 }
 
+// playerExec starts the action the player asked for, but only in the main
+// phase of the turn.  Right after an action the level is still running its
+// OnAction, and an action started then takes the reply meant for that, which
+// left the game waiting forever.  A door toggles in a single frame, so
+// clicking a door again and again hit this.
+func (g *Game) playerExec(exec ActionExec) {
+	if g.Turn_state == turnStateAiAction {
+		g.current_exec = exec
+	}
+}
+
 // Returns true iff the action was set
 // This function will return false if there is no selected entity, if the
 // action cannot be selected (because it is invalid or the entity has
@@ -228,8 +239,7 @@ func (gp *GamePanel) Respond(ui *gui.Gui, group gui.EventGroup) bool {
 		consumed, exec := gp.game.current_action.HandleInput(group, gp.game)
 		if consumed {
 			if exec != nil {
-				gp.game.current_exec = exec
-				// TODO: Should send the exec across the wire here
+				gp.game.playerExec(exec)
 			}
 			return true
 		}
