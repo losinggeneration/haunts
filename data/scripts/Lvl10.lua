@@ -72,7 +72,10 @@ function Init(data)
   }
   Script.SetVisibility("denizens")
   setLosModeToRoomsWithSpawnsMatching("denizens", "Master_.*")
-  Script.FocusPos(Script.GetSpawnPointsMatching("Master_.*")[1].Pos)
+  -- The camera would give away where the computer put its master.
+  if Side() ~= "Intruders" then
+    Script.FocusPos(Script.GetSpawnPointsMatching("Master_.*")[1].Pos)
+  end
   placed = Script.PlaceEntities("Master_.*", ents, 1, 1)
   if placed[1].Name == "Golem" then
     store.MasterName = "Golem"
@@ -91,7 +94,10 @@ function Init(data)
 
   setLosModeToRoomsWithSpawnsMatching("denizens", "Servitors_.*")
   Script.PlaceEntities("Servitors_Start", store.ServitorEnts, 0, ServitorPoints)
-  Script.FocusPos(MasterEnt().Pos)   
+  -- The camera would give away where the computer put its master.
+  if Side() ~= "Intruders" then
+    Script.FocusPos(MasterEnt().Pos)
+  end
   store.execs = {}
   store.OpPoints = {}
   i = 1
@@ -316,7 +322,10 @@ function Reinforce()
   if value > 0 then
     Script.SetVisibility("denizens")
     setLosModeToRoomsWithSpawnsMatching("denizens", "Servitors_.*")
-    Script.FocusPos(master.Pos)
+    -- The camera would give away where the computer put its master.
+    if Side() ~= "Intruders" then
+      Script.FocusPos(master.Pos)
+    end
     Script.PlaceEntities("Servitors_Start", store.ServitorEnts, 0, value)
     Script.SetLosMode("denizens", "entities")
   end

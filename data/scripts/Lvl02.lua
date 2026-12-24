@@ -171,6 +171,9 @@ function RoundStart(intruders, round)
     Script.SetVisibility(intruders and "intruders" or "denizens")
     Script.ShowMainBar(true)
   else
+    -- Against the computer the player only ever sees through their own
+    -- side's eyes, whatever the computer's setup switched to.
+    Script.SetVisibility(string.lower(Side()))
     Script.ShowMainBar(intruders == (Side() == "Intruders"))
   end
   SendTurnStart()

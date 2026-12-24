@@ -98,7 +98,10 @@ function denizensSetup()
 
   master_spawn = Script.GetSpawnPointsMatching("Escape")
   ent = Script.SpawnEntitySomewhereInSpawnPoints("The Maestro", master_spawn, false)
-  Script.FocusPos(ent.Pos)
+  -- The camera would give away where the computer put its master.
+  if Side() ~= "Intruders" then
+    Script.FocusPos(ent.Pos)
+  end
 
   store.MasterName = "The Maestro"
   ServitorEnts = 

@@ -184,6 +184,11 @@ function RoundStart(intruders, round)
       DoTutorials()
     end
 
+    if Side() ~= "Humans" then
+      -- Against the computer the player only ever sees through their own
+      -- side's eyes, whatever the computer's setup switched to.
+      Script.SetVisibility(string.lower(Side()))
+    end
     Script.EndPlayerInteraction()
     store.game = nil
     store.game = Script.SaveGameState()
@@ -214,6 +219,9 @@ function RoundStart(intruders, round)
     end
     Script.ShowMainBar(true)
   else
+    -- Against the computer the player only ever sees through their own
+    -- side's eyes, whatever the computer's setup switched to.
+    Script.SetVisibility(string.lower(Side()))
     Script.ShowMainBar(intruders == (Side() == "Intruders"))
   end
 
