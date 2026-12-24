@@ -19,7 +19,9 @@ http://localhost:8080:
   HAUNTS_SERVER=http://192.168.1.2:8080 ./data/bin/haunts
 
 There are no passwords and nothing is encrypted, so only use it on a network
-that you trust.  Lvl01 to Lvl04 have support for online games.
+that you trust.  Every level but the tutorials can be played online.  Each
+player's game replays the other one's turns with the level's own rules, and
+says so when a turn doesn't add up.
 
 - base/
 Useful things that you might want anywhere.
