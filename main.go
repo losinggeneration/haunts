@@ -77,6 +77,13 @@ func setup() {
 
 	wdx = 1024
 	wdy = 750
+	base.LoadSettings()
+}
+
+// drawUI draws the ui scaled into v.  Call it on the render thread.
+func drawUI(v view) {
+	gl.Viewport(int32(v.x), int32(v.y), int32(v.dx), int32(v.dy))
+	ui.Draw()
 }
 
 type draggerZoomer interface {
@@ -226,9 +233,11 @@ func main() {
 	if host := os.Getenv("HAUNTS_SERVER"); host != "" {
 		mrgnet.Host = host
 	}
-	if err := openWindow("Haunts", wdx, wdy); err != nil {
+	if err := openWindow("Haunts", base.GetSettings()); err != nil {
 		panic(err)
 	}
+	game.ApplyWindow = applySettings
+	game.WindowSizes = fittingSizes
 	defer sdl.Quit()
 	sound.Init()
 	defer sound.Quit()
@@ -292,8 +301,9 @@ func main() {
 	think()
 	// Wait until now to create the dictionary because the render thread needs
 	// to be running in advance.
+	v := pixelView
 	render.Queue(func() {
-		ui.Draw()
+		drawUI(v)
 	})
 	render.Purge()
 
@@ -302,9 +312,10 @@ func main() {
 
 	for !quitWanted && key_map["quit"].FramePressCount() == 0 {
 		think()
+		v := pixelView
 		render.Queue(func() {
 			sdl.GL_SwapWindow(window)
-			ui.Draw()
+			drawUI(v)
 		})
 		render.Purge()
 

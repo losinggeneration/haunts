@@ -12,12 +12,12 @@ import (
 
 type startLayout struct {
 	Menu struct {
-		X, Y     int
-		Texture  texture.Object
-		Credits  Button
-		Versus   Button
-		Online   Button
-		Settings Button
+		X, Y    int
+		Texture texture.Object
+		Credits Button
+		Versus  Button
+		Online  Button
+		Options Button
 	}
 	Background texture.Object
 }
@@ -41,7 +41,7 @@ func InsertStartMenu(ui gui.WidgetParent) error {
 		&sm.layout.Menu.Credits,
 		&sm.layout.Menu.Versus,
 		&sm.layout.Menu.Online,
-		&sm.layout.Menu.Settings,
+		&sm.layout.Menu.Options,
 	}
 	sm.layout.Menu.Credits.f = func(interface{}) {
 		ui.RemoveChild(&sm)
@@ -66,7 +66,12 @@ func InsertStartMenu(ui gui.WidgetParent) error {
 			return
 		}
 	}
-	sm.layout.Menu.Settings.f = func(interface{}) {}
+	sm.layout.Menu.Options.f = func(interface{}) {
+		ui.RemoveChild(&sm)
+		if err := InsertOptionsMenu(ui); err != nil {
+			base.Error().Printf("Unable to make Options Menu: %v", err)
+		}
+	}
 	sm.layout.Menu.Online.f = func(interface{}) {
 		ui.RemoveChild(&sm)
 		err := InsertOnlineMenu(ui)

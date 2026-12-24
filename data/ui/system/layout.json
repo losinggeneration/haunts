@@ -17,6 +17,15 @@
         "Justification": "left"
       }
     },
+    "Options": {
+      "X": 60,
+      "Y": 185,
+      "Text": {
+        "String": "Options",
+        "Size": 15,
+        "Justification": "left"
+      }
+    },
     "Save": {
       "Button": {
         "X": 75,

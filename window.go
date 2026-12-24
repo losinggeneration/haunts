@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 
+	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/gin"
 	"github.com/Zyko0/go-sdl3/sdl"
 )
@@ -13,15 +14,79 @@ var (
 	window     *sdl.Window
 	glContext  sdl.GLContext
 	quitWanted bool // set once the user closes the window
+
+	// Where the ui goes in the window, in pixels for drawing and in the
+	// window's own units for the mouse.  They differ on high dpi screens.
+	pixelView, mouseView view
 )
+
+// view is the part of the window that the ui is drawn in.  The ui is laid
+// out for wdx by wdy and scaled to fit, keeping its shape.
+type view struct{ x, y, dx, dy int }
+
+// fit returns where something dx by dy goes in a w by h window: as big as
+// it can be without changing its shape, in the middle.
+func fit(w, h, dx, dy int) view {
+	v := view{dx: w, dy: h}
+	if w*dy > h*dx {
+		v.dx = h * dx / dy
+	} else {
+		v.dy = w * dy / dx
+	}
+	v.x, v.y = (w-v.dx)/2, (h-v.dy)/2
+	return v
+}
+
+// updateViews finds where the ui goes in the window as it is now.
+func updateViews() {
+	if w, h, err := window.SizeInPixels(); err == nil && w > 0 && h > 0 {
+		pixelView = fit(int(w), int(h), wdx, wdy)
+	}
+	if w, h, err := window.Size(); err == nil && w > 0 && h > 0 {
+		mouseView = fit(int(w), int(h), wdx, wdy)
+	}
+}
+
+// windowSizes are the sizes offered for the window, all the shape of the
+// ui so that it fills them.
+var windowSizes = [][2]int{{1024, 750}, {1280, 938}, {1536, 1125}, {1792, 1313}, {2048, 1500}}
+
+// fittingSizes returns the window sizes that fit on the screen the window
+// is on, always at least the smallest.
+func fittingSizes() [][2]int {
+	sizes := windowSizes[:1]
+	r, err := sdl.GetDisplayForWindow(window).UsableBounds()
+	if err != nil {
+		return sizes
+	}
+	for _, s := range windowSizes[1:] {
+		if s[0] <= int(r.W) && s[1] <= int(r.H) {
+			sizes = append(sizes, s)
+		}
+	}
+	return sizes
+}
+
+// applySettings makes the window match s.  Call it on the main thread.
+func applySettings(s base.Settings) {
+	if err := window.SetSize(int32(s.Width), int32(s.Height)); err != nil {
+		base.Warn().Printf("Unable to resize the window: %v", err)
+	}
+	if err := window.SetFullscreen(s.Fullscreen); err != nil {
+		base.Warn().Printf("Unable to change full screen: %v", err)
+	}
+	if !s.Fullscreen {
+		_ = window.SetPosition(sdl.WINDOWPOS_CENTERED, sdl.WINDOWPOS_CENTERED)
+	}
+}
 
 // wheelScale turns wheel ticks into the units the ui expects, which were tuned
 // for the bigger deltas that OS X reports.
 const wheelScale = 10
 
-// openWindow opens a window with a legacy OpenGL context. Call it on the main
-// thread, then bindWindow on the render thread.
-func openWindow(title string, dx, dy int) error {
+// openWindow opens a window with a legacy OpenGL context, the way s says.
+// Call it on the main thread, then bindWindow on the render thread.
+func openWindow(title string, s base.Settings) error {
 	if err := sdl.LoadLibrary(sdl.Path()); err != nil {
 		return fmt.Errorf("load SDL3: %w", err)
 	}
@@ -41,10 +106,15 @@ func openWindow(title string, dx, dy int) error {
 		}
 	}
 	var err error
-	window, err = sdl.CreateWindow(title, dx, dy, sdl.WINDOW_OPENGL)
+	flags := sdl.WINDOW_OPENGL
+	if s.Fullscreen {
+		flags |= sdl.WINDOW_FULLSCREEN
+	}
+	window, err = sdl.CreateWindow(title, s.Width, s.Height, flags)
 	if err != nil {
 		return fmt.Errorf("create window: %w", err)
 	}
+	updateViews()
 	glContext, err = sdl.GL_CreateContext(window)
 	if err != nil {
 		return fmt.Errorf("create OpenGL context: %w", err)
@@ -75,6 +145,7 @@ func hideCursor(hide bool) {
 
 // think feeds everything that happened since the last call to gin.
 func think() {
+	updateViews()
 	var events []gin.OsEvent
 	var event sdl.Event
 	for sdl.PollEvent(&event) {
@@ -108,9 +179,11 @@ func ginEvents(event *sdl.Event) []gin.OsEvent {
 
 	case sdl.EVENT_MOUSE_MOTION:
 		e := event.MouseMotionEvent()
+		// Dragging should move the house as far as the mouse moved over it.
+		v := uiInWindow()
 		return []gin.OsEvent{
-			cursorEvent(gin.MouseXAxis, float64(e.Xrel), e.X, e.Y, e.Timestamp),
-			cursorEvent(gin.MouseYAxis, float64(e.Yrel), e.X, e.Y, e.Timestamp),
+			cursorEvent(gin.MouseXAxis, float64(e.Xrel)*float64(wdx)/float64(v.dx), e.X, e.Y, e.Timestamp),
+			cursorEvent(gin.MouseYAxis, float64(e.Yrel)*float64(wdy)/float64(v.dy), e.X, e.Y, e.Timestamp),
 		}
 
 	case sdl.EVENT_MOUSE_WHEEL:
@@ -123,9 +196,27 @@ func ginEvents(event *sdl.Event) []gin.OsEvent {
 	return nil
 }
 
-// cursorEvent flips y, since gin puts the origin in the lower left corner.
+// cursorEvent puts the cursor where it is on the ui.
 func cursorEvent(id gin.KeyId, amt float64, x, y float32, ns uint64) gin.OsEvent {
-	return gin.OsEvent{KeyId: id, Press_amt: amt, X: int(x), Y: wdy - int(y), Timestamp: ms(ns)}
+	ux, uy := toUI(uiInWindow(), x, y)
+	return gin.OsEvent{KeyId: id, Press_amt: amt, X: ux, Y: uy, Timestamp: ms(ns)}
+}
+
+// uiInWindow returns where the ui is in the window, in the window's units.
+// Until there is a window the two are the same.
+func uiInWindow() view {
+	if mouseView.dx <= 0 || mouseView.dy <= 0 {
+		return view{dx: wdx, dy: wdy}
+	}
+	return mouseView
+}
+
+// toUI turns a point in the window into one on the ui, flipping y since gin
+// puts the origin in the lower left corner.
+func toUI(v view, x, y float32) (int, int) {
+	ux := (float64(x) - float64(v.x)) * float64(wdx) / float64(v.dx)
+	uy := (float64(y) - float64(v.y)) * float64(wdy) / float64(v.dy)
+	return int(ux), wdy - int(uy)
 }
 
 func pressAmt(down bool) float64 {

@@ -10,7 +10,7 @@
     },
     "Credits": {
       "X": 805,
-      "Y": 245,
+      "Y": 225,
       "Text": {
         "String": "Credits",
         "Size": 18,
@@ -19,7 +19,7 @@
     },
     "Versus": {
       "X": 805,
-      "Y": 405,
+      "Y": 420,
       "Text": {
         "String": "Versus Mode",
         "Size": 18,
@@ -28,9 +28,18 @@
     },
     "Online": {
       "X": 805,
-      "Y": 325,
+      "Y": 355,
       "Text": {
         "String": "Play Online",
+        "Size": 18,
+        "Justification": "center"
+      }
+    },
+    "Options": {
+      "X": 805,
+      "Y": 290,
+      "Text": {
+        "String": "Options",
         "Size": 18,
         "Justification": "center"
       }

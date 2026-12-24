@@ -76,10 +76,12 @@ func (gp *GamePanel) Think(ui *gui.Gui, t int64) {
 }
 
 func (gp *GamePanel) Draw(region gui.Region) {
-	// The title art, without the menu, shows wherever there is no house.
-	gl.Color4ub(255, 255, 255, 255)
-	background := filepath.Join(base.GetDataDir(), "ui", "start", "start.png")
-	texture.LoadFromPath(background).RenderNatural(region.X, region.Y)
+	// The title art, without the menu, can show wherever there is no house.
+	if base.GetSettings().Backdrop {
+		gl.Color4ub(255, 255, 255, 255)
+		background := filepath.Join(base.GetDataDir(), "ui", "start", "start.png")
+		texture.LoadFromPath(background).RenderNatural(region.X, region.Y)
+	}
 
 	gp.AnchorBox.Draw(region)
 	region.PushClipPlanes()

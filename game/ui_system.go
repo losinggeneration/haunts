@@ -18,6 +18,7 @@ type systemLayout struct {
 	Sub  struct {
 		Background texture.Object
 		Return     Button
+		Options    Button
 		Save       TextEntry
 	}
 }
@@ -31,6 +32,9 @@ type SystemMenu struct {
 	focus       bool
 	saved_time  time.Time
 	saved_alpha float64
+
+	// Shown in place of the menu while it's open.
+	options *OptionsMenu
 }
 
 func MakeSystemMenu(gp *GamePanel, player *Player) (gui.Widget, error) {
@@ -45,7 +49,17 @@ func MakeSystemMenu(gp *GamePanel, player *Player) (gui.Widget, error) {
 
 	sm.buttons = []ButtonLike{
 		&sm.layout.Sub.Return,
+		&sm.layout.Sub.Options,
 		&sm.layout.Sub.Save,
+	}
+
+	sm.layout.Sub.Options.f = func(interface{}) {
+		options, err := MakeOptionsMenu(func() { sm.options = nil })
+		if err != nil {
+			base.Error().Printf("Unable to make Options Menu: %v", err)
+			return
+		}
+		sm.options = options
 	}
 
 	sm.layout.Sub.Return.f = func(_ui interface{}) {
@@ -99,6 +113,9 @@ func (sm *SystemMenu) Think(g *gui.Gui, t int64) {
 	}
 	dt := t - sm.last_t
 	sm.last_t = t
+	if sm.options != nil {
+		sm.options.Think(g, t)
+	}
 	if sm.mx == 0 && sm.my == 0 {
 		sm.mx, sm.my = gin.In().GetCursor("Mouse").Point()
 	}
@@ -120,6 +137,10 @@ func (sm *SystemMenu) Think(g *gui.Gui, t int64) {
 }
 
 func (sm *SystemMenu) Respond(g *gui.Gui, group gui.EventGroup) bool {
+	if sm.options != nil && sm.focus {
+		sm.options.Respond(g, group)
+		return true
+	}
 	cursor := group.Events[0].Key.Cursor()
 	if cursor != nil {
 		sm.mx, sm.my = cursor.Point()
@@ -170,6 +191,10 @@ func (sm *SystemMenu) Draw(region gui.Region) {
 
 func (sm *SystemMenu) DrawFocused(region gui.Region) {
 	sm.region = region
+	if sm.options != nil {
+		sm.options.Draw(region)
+		return
+	}
 	gl.Color4ub(255, 255, 255, 255)
 	x := region.X + region.Dx/2 - sm.layout.Sub.Background.Data().Dx()/2
 	y := region.Y + region.Dy/2 - sm.layout.Sub.Background.Data().Dy()/2

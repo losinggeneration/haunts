@@ -1,0 +1,44 @@
+{
+  "Background": {
+    "Path": "ui/dialog/medium.png"
+  },
+  "Title": {
+    "X": 427,
+    "Y": 250,
+    "String": "Options",
+    "Size": 24
+  },
+  "Fullscreen": {
+    "X": 110,
+    "Y": 200,
+    "Text": {
+      "Size": 18,
+      "Justification": "left"
+    }
+  },
+  "Size": {
+    "X": 110,
+    "Y": 160,
+    "Text": {
+      "Size": 18,
+      "Justification": "left"
+    }
+  },
+  "Backdrop": {
+    "X": 110,
+    "Y": 120,
+    "Text": {
+      "Size": 18,
+      "Justification": "left"
+    }
+  },
+  "Back": {
+    "X": 110,
+    "Y": 75,
+    "Text": {
+      "String": "Back",
+      "Size": 18,
+      "Justification": "left"
+    }
+  }
+}
