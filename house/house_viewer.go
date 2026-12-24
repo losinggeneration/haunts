@@ -43,6 +43,9 @@ type HouseViewer struct {
 
 	HouseViewerState
 
+	// How many quarter turns the view is from the way the art was drawn.
+	turn int
+
 	drawables          []Drawable
 	Los_tex            *LosTexture
 	temp_floor_drawers []FloorDrawer
@@ -147,14 +150,14 @@ func (hv *HouseViewer) boardToModelview(mx, my float32) (x, y, z float32) {
 }
 
 func (hv *HouseViewer) WindowToBoard(wx, wy int) (float32, float32) {
-	hv.floor, hv.ifloor, _, _, _, _ = makeRoomMats(&roomDef{}, hv.Render_region, hv.fx, hv.fy, hv.angle, hv.zoom)
+	hv.floor, hv.ifloor, _, _, _, _ = makeRoomMats(&roomDef{}, hv.Render_region, hv.fx, hv.fy, hv.angle, hv.zoom, hv.turn)
 
 	fx, fy, _ := hv.modelviewToBoard(float32(wx), float32(wy))
 	return fx, fy
 }
 
 func (hv *HouseViewer) BoardToWindow(bx, by float32) (int, int) {
-	hv.floor, hv.ifloor, _, _, _, _ = makeRoomMats(&roomDef{}, hv.Render_region, hv.fx, hv.fy, hv.angle, hv.zoom)
+	hv.floor, hv.ifloor, _, _, _, _ = makeRoomMats(&roomDef{}, hv.Render_region, hv.fx, hv.fy, hv.angle, hv.zoom, hv.turn)
 
 	fx, fy, _ := hv.boardToModelview(bx, by)
 	return int(fx), int(fy)
@@ -209,7 +212,7 @@ func (hv *HouseViewer) SetBounds() {
 }
 
 func (hv *HouseViewer) Drag(dx, dy float64) {
-	v := dragFocus(hv.fx, hv.fy, dx, dy, hv.zoom)
+	v := dragFocus(hv.fx, hv.fy, dx, dy, hv.zoom, hv.turn)
 	if hv.bounds.on {
 		hv.fx = clamp(v.X(), hv.bounds.min.x, hv.bounds.max.x)
 		hv.fy = clamp(v.Y(), hv.bounds.min.y, hv.bounds.max.y)
@@ -218,6 +221,12 @@ func (hv *HouseViewer) Drag(dx, dy float64) {
 	}
 	hv.target_on = false
 	hv.target_zoom_on = false
+}
+
+// Turn turns the view a quarter turn.
+// ponytail: only one turn for now, to see how the art holds up from there.
+func (hv *HouseViewer) Turn() {
+	hv.turn = (hv.turn + 1) % 2
 }
 
 func (hv *HouseViewer) Focus(bx, by float64) {
@@ -356,5 +365,5 @@ func (hv *HouseViewer) Draw(region gui.Region) {
 		hv.temp_floor_drawers = append(hv.temp_floor_drawers, fd)
 	}
 
-	hv.house.Floors[0].render(region, hv.fx, hv.fy, hv.angle, hv.zoom, hv.drawables, hv.Los_tex, hv.temp_floor_drawers)
+	hv.house.Floors[0].render(region, hv.fx, hv.fy, hv.angle, hv.zoom, hv.turn, hv.drawables, hv.Los_tex, hv.temp_floor_drawers)
 }

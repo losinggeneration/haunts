@@ -126,28 +126,35 @@ func (rv *RoomViewer) AdjAngle(ang float32) {
 }
 
 func (rv *RoomViewer) Drag(dx, dy float64) {
-	rv.fx, rv.fy = dragFocus(rv.fx, rv.fy, dx, dy, rv.zoom).Elem()
+	rv.fx, rv.fy = dragFocus(rv.fx, rv.fy, dx, dy, rv.zoom, 0).Elem()
 	rv.makeMat()
 }
 
 // dragFocus moves the focus by a distance in the window. The board is rotated
-// by 45 degrees, so the window axes are its diagonals.
-func dragFocus(fx, fy float32, dx, dy float64, zoom float32) mgl32.Vec2 {
-	vx := mgl32.Vec2{1, -1}.Normalize().Mul(float32(dx) / zoom * 2)
-	vy := mgl32.Vec2{1, 1}.Normalize().Mul(float32(dy) / zoom * 2)
+// by 45 degrees, so the window axes are its diagonals, and turn more quarter
+// turns on top of that.
+func dragFocus(fx, fy float32, dx, dy float64, zoom float32, turn int) mgl32.Vec2 {
+	right, up := mgl32.Vec2{1, -1}, mgl32.Vec2{1, 1}
+	for range turn % 4 {
+		right, up = mgl32.Vec2{right.Y(), -right.X()}, mgl32.Vec2{up.Y(), -up.X()}
+	}
+	vx := right.Normalize().Mul(float32(dx) / zoom * 2)
+	vy := up.Normalize().Mul(float32(dy) / zoom * 2)
 	return mgl32.Vec2{fx, fy}.Add(vx).Add(vy)
 }
 
 func (rv *RoomViewer) makeMat() {
-	rv.mat, rv.imat, rv.left_wall_mat, rv.left_wall_imat, rv.right_wall_mat, rv.right_wall_imat = makeRoomMats(rv.room.roomDef, rv.Render_region, rv.fx, rv.fy, rv.angle, rv.zoom)
+	rv.mat, rv.imat, rv.left_wall_mat, rv.left_wall_imat, rv.right_wall_mat, rv.right_wall_imat = makeRoomMats(rv.room.roomDef, rv.Render_region, rv.fx, rv.fy, rv.angle, rv.zoom, 0)
 }
 
-func makeRoomMats(room *roomDef, region gui.Region, focusx, focusy, angle, zoom float32) (floor, ifloor, left, ileft, right, iright mgl32.Mat4) {
-	// NOTE: If we want to change 45 to *anything* else then we need to do the
-	// appropriate math for rendering quads for furniture
+// makeRoomMats makes the matrices that put room on the screen, looking at
+// focus from angle degrees above the floor, turned by turn quarter turns.
+func makeRoomMats(room *roomDef, region gui.Region, focusx, focusy, angle, zoom float32, turn int) (floor, ifloor, left, ileft, right, iright mgl32.Mat4) {
+	// The board is turned 45 degrees, plus any quarter turns, and then tilted
+	// away from the viewer around the window's x axis.
 	floor = mgl32.Translate3D(float32(region.Dx/2+region.X), float32(region.Dy/2+region.Y), 0).
-		Mul4(mgl32.HomogRotate3DZ(mgl32.DegToRad(45))).
-		Mul4(mgl32.HomogRotate3D(-mgl32.DegToRad(angle), mgl32.Vec3{-1, 1, 0}.Normalize())).
+		Mul4(mgl32.HomogRotate3D(-mgl32.DegToRad(angle), mgl32.Vec3{-1, 0, 0})).
+		Mul4(mgl32.HomogRotate3DZ(mgl32.DegToRad(45 + 90*float32(turn%4)))).
 		Mul4(mgl32.Scale3D(zoom, zoom, zoom)).
 		// Move the viewer so that the focus is at the origin, and hence becomes
 		// centered in the window
@@ -854,10 +861,10 @@ func (rv *RoomViewer) Draw(region gui.Region) {
 	gl.MultMatrixf(&rv.mat[0])
 
 	// rv.room.render(rv.mat, rv.left_wall_mat, rv.right_wall_mat)
-	rv.room.setupGlStuff()
+	rv.room.setupGlStuff(0)
 	rv.room.far_left.wall_alpha = 255
 	rv.room.far_right.wall_alpha = 255
-	rv.room.render(rv.mat, rv.left_wall_mat, rv.right_wall_mat, rv.zoom, 255, nil, nil, nil)
+	rv.room.render(rv.mat, rv.left_wall_mat, rv.right_wall_mat, rv.zoom, 0, 255, nil, nil, nil)
 }
 
 func (rv *RoomViewer) SetEventHandler(handler gin.EventHandler) {

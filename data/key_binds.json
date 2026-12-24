@@ -12,6 +12,7 @@
   "zoom in"      : "gui+up,=,KeyPadAdd",
   "zoom out"     : "gui+down,-,KeyPadSubtract",
   "drag"         : "rmouse,space",
+  "turn view"    : "r",
   "flip"         : "f",
   "rotate left"  : "w",
   "rotate right" : "e",

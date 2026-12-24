@@ -51,6 +51,7 @@ type Room struct {
 	gl struct {
 		x, y, dx, dy             int
 		wall_tex_dx, wall_tex_dy int
+		turn                     int
 	}
 
 	wall_texture_gl_map    map[*WallTexture]wallTextureGlIds
@@ -308,6 +309,34 @@ func (d *Door) setupGlStuff(room *Room) {
 			los_v: los_v2,
 		})
 	}
+	// Near doors are only seen standing once the view is turned.  Their u runs
+	// the same way around the room as the wall texture does.
+	if d.Facing == NearRight {
+		x1 := float32(d.Pos + d.Width)
+		x2 := float32(d.Pos)
+		los_v1 := (float32(room.X) + x1) / LosTextureSize
+		los_v2 := (float32(room.X) + x2) / LosTextureSize
+		los_u := (float32(room.Y) + 0.5) / LosTextureSize
+		vs = append(vs,
+			roomVertex{x: x1, z: 0, u: 0, v: 1, los_u: los_u, los_v: los_v1},
+			roomVertex{x: x1, z: dz, u: 0, v: 0, los_u: los_u, los_v: los_v1},
+			roomVertex{x: x2, z: dz, u: 1, v: 0, los_u: los_u, los_v: los_v2},
+			roomVertex{x: x2, z: 0, u: 1, v: 1, los_u: los_u, los_v: los_v2},
+		)
+	}
+	if d.Facing == NearLeft {
+		y1 := float32(d.Pos)
+		y2 := float32(d.Pos + d.Width)
+		los_v := (float32(room.X) + 0.5) / LosTextureSize
+		los_u1 := (float32(room.Y) + y1) / LosTextureSize
+		los_u2 := (float32(room.Y) + y2) / LosTextureSize
+		vs = append(vs,
+			roomVertex{y: y1, z: 0, u: 0, v: 1, los_u: los_u1, los_v: los_v},
+			roomVertex{y: y1, z: dz, u: 0, v: 0, los_u: los_u1, los_v: los_v},
+			roomVertex{y: y2, z: dz, u: 1, v: 0, los_u: los_u2, los_v: los_v},
+			roomVertex{y: y2, z: 0, u: 1, v: 1, los_u: los_u2, los_v: los_v},
+		)
+	}
 	gl.GenBuffers(1, &d.threshold_glids.vbuffer)
 	gl.BindBuffer(gl.ARRAY_BUFFER, d.threshold_glids.vbuffer)
 	size := int(unsafe.Sizeof(roomVertex{}))
@@ -319,7 +348,7 @@ func (d *Door) setupGlStuff(room *Room) {
 	gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, int(unsafe.Sizeof(is[0]))*len(is), unsafe.Pointer(&is[0]), gl.STATIC_DRAW)
 	d.threshold_glids.floor_count = 6
 
-	if d.Facing == FarLeft || d.Facing == FarRight {
+	{
 		is2 := []uint16{4, 5, 6, 4, 6, 7}
 		gl.GenBuffers(1, &d.door_glids.floor_buffer)
 		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.door_glids.floor_buffer)
@@ -535,7 +564,7 @@ func (f *Floor) RoomFurnSpawnAtPos(x, y int) (room *Room, furn *Furniture, spawn
 	return
 }
 
-func (f *Floor) render(region gui.Region, focusx, focusy, angle, zoom float32, drawables []Drawable, los_tex *LosTexture, floor_drawers []FloorDrawer) {
+func (f *Floor) render(region gui.Region, focusx, focusy, angle, zoom float32, turn int, drawables []Drawable, los_tex *LosTexture, floor_drawers []FloorDrawer) {
 	var ros []RectObject
 	algorithm.Map(f.Rooms, &ros, func(r *Room) RectObject { return r })
 	// Do not include temporary objects in the ordering, since they will likely
@@ -548,7 +577,7 @@ func (f *Floor) render(region gui.Region, focusx, focusy, angle, zoom float32, d
 			num_temp++
 		}
 	}
-	placed := OrderRectObjects(ros[num_temp:])
+	placed := orderTurned(ros[num_temp:], turn)
 	ros = ros[0:num_temp]
 	for i := range placed {
 		ros = append(ros, placed[i])
@@ -562,12 +591,15 @@ func (f *Floor) render(region gui.Region, focusx, focusy, angle, zoom float32, d
 	for i := len(ros) - 1; i >= 0; i-- {
 		room := ros[i].(*Room)
 		los_alpha := room.getMaxLosAlpha(los_tex)
-		room.setupGlStuff()
-		tx := (focusx + 3) - float32(room.X+room.Size.Dx)
+		room.setupGlStuff(turn)
+		// Rooms in front of the focus fade out, front being as the view is turned.
+		vfx, vfy := pointToView(turn, focusx, focusy)
+		vx, vy, vdx, vdy := toView(turn, room.X, room.Y, room.Size.Dx, room.Size.Dy)
+		tx := (vfx + 3) - float32(vx+vdx)
 		if tx < 0 {
 			tx = 0
 		}
-		ty := (focusy + 3) - float32(room.Y+room.Size.Dy)
+		ty := (vfy + 3) - float32(vy+vdy)
 		if ty < 0 {
 			ty = 0
 		}
@@ -591,6 +623,10 @@ func (f *Floor) render(region gui.Region, focusx, focusy, angle, zoom float32, d
 	for _, r1 := range f.Rooms {
 		r1.far_right.wall_alpha = 255
 		r1.far_left.wall_alpha = 255
+		// ponytail: walls only see through to the next room without a turn.
+		if turn != 0 {
+			continue
+		}
 		for _, r2 := range f.Rooms {
 			if r1 == r2 {
 				continue
@@ -629,10 +665,10 @@ func (f *Floor) render(region gui.Region, focusx, focusy, angle, zoom float32, d
 		room := ros[i].(*Room)
 		fx := focusx - float32(room.X)
 		fy := focusy - float32(room.Y)
-		floor, _, left, _, right, _ := makeRoomMats(room.roomDef, region, fx, fy, angle, zoom)
+		floor, _, left, _, right, _ := makeRoomMats(room.roomDef, region, fx, fy, angle, zoom, turn)
 		v := alpha_map[room]
 		if los_map[room] > 5 {
-			room.render(floor, left, right, zoom, v, drawables, los_tex, floor_drawers)
+			room.render(floor, left, right, zoom, turn, v, drawables, los_tex, floor_drawers)
 		}
 	}
 }

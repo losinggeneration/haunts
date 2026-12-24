@@ -139,7 +139,7 @@ func visibilityOfObject(xoff, yoff int, ro RectObject, los_tex *LosTexture) byte
 	return byte(v)
 }
 
-func (room *Room) renderFurniture(floor mgl32.Mat4, base_alpha byte, drawables []Drawable, los_tex *LosTexture) {
+func (room *Room) renderFurniture(floor mgl32.Mat4, turn int, base_alpha byte, drawables []Drawable, los_tex *LosTexture) {
 	board_to_window := func(mx, my float32) (x, y float32) {
 		return floor.Mul4x1(mgl32.Vec4{mx, my, 0, 1}).Vec2().Elem()
 	}
@@ -173,7 +173,7 @@ func (room *Room) renderFurniture(floor mgl32.Mat4, base_alpha byte, drawables [
 			all = append(all, f)
 		}
 	}
-	all = OrderRectObjects(all)
+	all = orderTurned(all, turn)
 	for i := range all {
 		temps = append(temps, all[i])
 	}
@@ -184,9 +184,14 @@ func (room *Room) renderFurniture(floor mgl32.Mat4, base_alpha byte, drawables [
 		near_x, near_y := float32(fx), float32(fy)
 		idx, idy := d.Dims()
 		dx, dy := float32(idx), float32(idy)
-		leftx, _ := board_to_window(near_x, near_y+dy)
-		rightx, _ := board_to_window(near_x+dx, near_y)
-		_, boty := board_to_window(near_x, near_y)
+		// The image spans the corners furthest left and right, and stands on
+		// the lowest one, whichever way the view is turned.
+		leftx, boty := board_to_window(near_x, near_y)
+		rightx := leftx
+		for _, c := range [][2]float32{{near_x + dx, near_y}, {near_x, near_y + dy}, {near_x + dx, near_y + dy}} {
+			x, y := board_to_window(c[0], c[1])
+			leftx, rightx, boty = min(leftx, x), max(rightx, x), min(boty, y)
+		}
 		vis := visibilityOfObject(room.X, room.Y, d, los_tex)
 		r, g, b, a := d.Color()
 		r = alphaMult(r, vis)
@@ -262,7 +267,7 @@ var (
 )
 
 // Need floor, right wall, and left wall matrices to draw the details
-func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, base_alpha byte, drawables []Drawable, los_tex *LosTexture, floor_drawers []FloorDrawer) {
+func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, base_alpha byte, drawables []Drawable, los_tex *LosTexture, floor_drawers []FloorDrawer) {
 	do_color := func(r, g, b, a byte) {
 		R, G, B, A := room.Color()
 		A = alphaMult(A, base_alpha)
@@ -281,6 +286,7 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, base_alpha
 	defer gl.DisableClientState(gl.TEXTURE_COORD_ARRAY)
 
 	var vert roomVertex
+	left_wall, right_wall := backWalls(turn)
 
 	planes := []plane{
 		{room.left_buffer, room.Wall, &left},
@@ -316,7 +322,7 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, base_alpha
 			gl.StencilFunc(gl.ALWAYS, 1, 1)
 			gl.StencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE)
 			for _, door := range room.Doors {
-				if door.Facing != FarLeft {
+				if door.Facing != left_wall {
 					continue
 				}
 				door.TextureData().Bind()
@@ -342,7 +348,7 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, base_alpha
 			gl.StencilFunc(gl.ALWAYS, 1, 1)
 			gl.StencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE)
 			for _, door := range room.Doors {
-				if door.Facing != FarRight {
+				if door.Facing != right_wall {
 					continue
 				}
 				door.TextureData().Bind()
@@ -462,13 +468,13 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, base_alpha
 				gl.Color4ub(R, G, B, A)
 				gl.DrawElements(gl.TRIANGLES, ids.floor_count, gl.UNSIGNED_SHORT, nil)
 			}
-			if ids.left_buffer != 0 {
+			if ids.left_buffer != 0 && isBackWall(turn, FarLeft) {
 				gl.StencilFunc(gl.ALWAYS, 1, 1)
 				gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, ids.left_buffer)
 				do_color(R, G, B, alphaMult(A, room.far_left.wall_alpha))
 				gl.DrawElements(gl.TRIANGLES, ids.left_count, gl.UNSIGNED_SHORT, nil)
 			}
-			if ids.right_buffer != 0 {
+			if ids.right_buffer != 0 && isBackWall(turn, FarRight) {
 				gl.StencilFunc(gl.ALWAYS, 1, 1)
 				gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, ids.right_buffer)
 				do_color(R, G, B, alphaMult(A, room.far_right.wall_alpha))
@@ -529,7 +535,7 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, base_alpha
 	do_color(255, 255, 255, 255)
 	gl.LoadIdentity()
 	gl.Disable(gl.STENCIL_TEST)
-	room.renderFurniture(floor, 255, drawables, los_tex)
+	room.renderFurniture(floor, turn, 255, drawables, los_tex)
 
 	gl.ClientActiveTexture(gl.TEXTURE1)
 	gl.Disable(gl.TEXTURE_2D)
@@ -537,8 +543,9 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, base_alpha
 	base.EnableShader("")
 }
 
-func (room *Room) setupGlStuff() {
+func (room *Room) setupGlStuff(turn int) {
 	if room.X == room.gl.x &&
+		turn == room.gl.turn &&
 		room.Y == room.gl.y &&
 		room.Size.Dx == room.gl.dx &&
 		room.Size.Dy == room.gl.dy &&
@@ -552,6 +559,7 @@ func (room *Room) setupGlStuff() {
 	room.gl.dy = room.Size.Dy
 	room.gl.wall_tex_dx = room.Wall.Data().Dx()
 	room.gl.wall_tex_dy = room.Wall.Data().Dy()
+	room.gl.turn = turn
 	if room.vbuffer != 0 {
 		gl.DeleteBuffers(1, &room.vbuffer)
 		gl.DeleteBuffers(1, &room.left_buffer)
@@ -571,8 +579,15 @@ func (room *Room) setupGlStuff() {
 	frdx := float32(room.Size.Dx)
 	frdy := float32(room.Size.Dy)
 
-	// c is the u-texcoord of the corner of the room
+	// The walls go around the back of the room, from the corner on the left
+	// through the back corner to the one on the right.  c is the u-texcoord
+	// of the back corner.
+	corners := roomCorners(dx, dy)
+	wl, wb, wr := corners[turn%4], corners[(turn+1)%4], corners[(turn+2)%4]
 	c := frdx / (frdx + frdy)
+	if turn%2 == 1 {
+		c = frdy / (frdx + frdy)
+	}
 
 	// lt_llx := frx / LosTextureSize
 	// lt_lly := fry / LosTextureSize
@@ -584,14 +599,30 @@ func (room *Room) setupGlStuff() {
 	lt_urx_ep := (frx + frdx - 0.5) / LosTextureSize
 	lt_ury_ep := (fry + frdy - 0.5) / LosTextureSize
 
+	// los coordinates are y then x
+	los := func(p [2]float32) (float32, float32) {
+		lu, lv := lt_lly_ep, lt_llx_ep
+		if p[1] > 0 {
+			lu = lt_ury_ep
+		}
+		if p[0] > 0 {
+			lv = lt_urx_ep
+		}
+		return lu, lv
+	}
+	wall := func(p [2]float32, z, u, v float32) roomVertex {
+		lu, lv := los(p)
+		return roomVertex{p[0], p[1], z, u, v, lu, lv}
+	}
+
 	vs := []roomVertex{
 		// Walls
-		{0, dy, 0, 0, 1, lt_ury_ep, lt_llx_ep},
-		{dx, dy, 0, c, 1, lt_ury_ep, lt_urx_ep},
-		{dx, 0, 0, 1, 1, lt_lly_ep, lt_urx_ep},
-		{0, dy, dz, 0, 0, lt_ury_ep, lt_llx_ep},
-		{dx, dy, dz, c, 0, lt_ury_ep, lt_urx_ep},
-		{dx, 0, dz, 1, 0, lt_lly_ep, lt_urx_ep},
+		wall(wl, 0, 0, 1),
+		wall(wb, 0, c, 1),
+		wall(wr, 0, 1, 1),
+		wall(wl, dz, 0, 0),
+		wall(wb, dz, c, 0),
+		wall(wr, dz, 1, 0),
 
 		// Floor
 		// This is the bulk of the floor, containing all but the outer edges of
