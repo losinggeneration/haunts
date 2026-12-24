@@ -247,20 +247,29 @@ func TestKill(t *testing.T) {
 func TestSeeds(t *testing.T) {
 	startServer(t)
 	key := newGame(t)
+	seeds := func() []uint64 {
+		return do[StatusResponse](t, "status", StatusRequest{Id: denizens, Game_key: key}).Game.Seeds
+	}
+	// Each turn's dice are known before it starts, the level rolls some then.
+	if s := seeds(); len(s) != 1 {
+		t.Fatalf("a new game has seeds %v, want one", s)
+	}
+	first := seeds()[0]
 	begin := UpdateGameRequest{Id: denizens, Game_key: key, Before: []byte("b")}
-	first := do[UpdateGameResponse](t, "update", begin).Seed
-	if again := do[UpdateGameResponse](t, "update", begin).Seed; again != first {
-		t.Errorf("starting the turn again changed the seed from %d to %d", first, again)
+	for range 2 { // starting the turn again gets the same seed
+		if got := do[UpdateGameResponse](t, "update", begin).Seed; got != first {
+			t.Errorf("starting the turn got seed %d, want %d", got, first)
+		}
 	}
 	takeTurn(t, key, 0)
+	s := seeds()
+	if len(s) != 2 || s[0] != first || s[1] == first {
+		t.Fatalf("after the first turn the seeds are %v, want [%d and another]", s, first)
+	}
 	do[JoinGameResponse](t, "join", JoinGameRequest{Id: intruders, Game_key: key})
 	next := do[UpdateGameResponse](t, "update", UpdateGameRequest{Id: intruders, Game_key: key, Intruders: true, Before: []byte("b")}).Seed
-	if next == first {
-		t.Errorf("both turns got seed %d", next)
-	}
-	game := do[StatusResponse](t, "status", StatusRequest{Id: denizens, Game_key: key}).Game
-	if len(game.Seeds) != 2 || game.Seeds[0] != first || game.Seeds[1] != next {
-		t.Errorf("the game has seeds %v, want [%d %d]", game.Seeds, first, next)
+	if next != s[1] {
+		t.Errorf("the second turn got seed %d, want %d", next, s[1])
 	}
 }
 

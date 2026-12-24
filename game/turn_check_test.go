@@ -5,6 +5,7 @@ import (
 	"encoding/gob"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -86,41 +87,66 @@ func TestCheckTurnEnd(t *testing.T) {
 }
 
 func TestCheckTurnStart(t *testing.T) {
-	ours := []*Entity{testEnt(1, "Teen", 1, 1, 3, 0)}
-	stronger := testEnt(1, "Teen", 1, 1, 3, 0)
-	b := stronger.Stats.Base()
-	b.Corpus++
-	*stronger.Stats = status.MakeInst(b)
-	stronger.Stats.SetHp(3)
+	dead := testEnt(5, "Teen", 2, 2, 0, 0)
+	ours := []*Entity{testEnt(1, "Teen", 1, 1, 3, 0), dead}
+	stronger := func(id EntityId, x, y float64) *Entity {
+		ent := testEnt(id, "Teen", x, y, 3, 0)
+		b := ent.Stats.Base()
+		b.Corpus++
+		*ent.Stats = status.MakeInst(b)
+		ent.Stats.SetHp(3)
+		return ent
+	}
+	teen := testEnt(1, "Teen", 1, 1, 3, 10)
 	for _, tc := range []struct {
 		name   string
 		theirs []*Entity
 		level  turnStartRule
+		spawn  bool // whether the level spawns anything where the new ones are
 		want   string
 	}{
-		{"new turn", []*Entity{testEnt(1, "Teen", 1, 1, 3, 10)}, turnStartRule{}, ""},
-		{"hurt by the level", []*Entity{testEnt(1, "Teen", 1, 1, 1, 0)}, turnStartRule{}, ""},
-		{"Ap from the level", []*Entity{testEnt(1, "Teen", 1, 1, 3, 30)}, turnStartRule{Ap: 30}, ""},
-		{"removed", nil, turnStartRule{}, ""},
-		{"placed", []*Entity{testEnt(1, "Teen", 1, 1, 3, 10), testEnt(2, "Ghost", 4, 4, 5, 10)}, turnStartRule{}, ""},
-		{"healed", []*Entity{testEnt(1, "Teen", 1, 1, 5, 10)}, turnStartRule{}, "Hp went up from 3 to 5"},
-		{"swapped", []*Entity{testEnt(1, "Ghost", 1, 1, 3, 10)}, turnStartRule{}, "Teen became Ghost"},
-		{"stronger", []*Entity{stronger}, turnStartRule{}, "stats changed"},
-		{"moved", []*Entity{testEnt(1, "Teen", 8, 1, 3, 10)}, turnStartRule{}, "moved from 1,1 to 8,1"},
-		{"moved by the level", []*Entity{testEnt(1, "Teen", 8, 1, 3, 10)}, turnStartRule{Moves: true}, ""},
-		{"extra Ap", []*Entity{testEnt(1, "Teen", 1, 1, 3, 12)}, turnStartRule{}, "has 12 Ap instead of 10"},
+		{"new turn", []*Entity{teen}, turnStartRule{}, false, ""},
+		{"hurt by the level", []*Entity{testEnt(1, "Teen", 1, 1, 1, 0)}, turnStartRule{}, false, ""},
+		{"Ap from the level", []*Entity{testEnt(1, "Teen", 1, 1, 3, 30)}, turnStartRule{Ap: 30}, false, ""},
+		{"killed", []*Entity{testEnt(1, "Teen", 1, 1, 0, 10)}, turnStartRule{}, false, ""},
+		{"removed", nil, turnStartRule{}, false, "Teen is gone"},
+		{"healed", []*Entity{testEnt(1, "Teen", 1, 1, 5, 10)}, turnStartRule{}, false, "Hp went up from 3 to 5"},
+		{"swapped", []*Entity{testEnt(1, "Ghost", 1, 1, 3, 10)}, turnStartRule{}, false, "Teen became Ghost"},
+		{"stronger", []*Entity{stronger(1, 1, 1)}, turnStartRule{}, false, "stats changed"},
+		{"moved", []*Entity{testEnt(1, "Teen", 8, 1, 3, 10)}, turnStartRule{}, false, "moved from 1,1 to 8,1"},
+		{"moved by the level", []*Entity{testEnt(1, "Teen", 8, 1, 3, 10)}, turnStartRule{Moves: true}, false, ""},
+		{"extra Ap", []*Entity{testEnt(1, "Teen", 1, 1, 3, 12)}, turnStartRule{}, false, "has 12 Ap instead of 10"},
+		{"came back", []*Entity{teen, testEnt(5, "Teen", 2, 2, 3, 10)}, turnStartRule{}, true, "Teen came back to life"},
+
+		{"spawned", []*Entity{teen, testEnt(6, "Ghost", 4, 4, 5, 10)}, turnStartRule{}, true, ""},
+		{"spawned tired", []*Entity{teen, testEnt(6, "Ghost", 4, 4, 5, 0)}, turnStartRule{}, true, ""},
+		{"spawned dead", []*Entity{teen, testEnt(6, "Ghost", 4, 4, 0, 0)}, turnStartRule{}, false, ""},
+		{"spawned elsewhere", []*Entity{teen, testEnt(6, "Ghost", 4, 4, 5, 10)}, turnStartRule{}, false, "isn't where the level spawns"},
+		{"spawned on top", []*Entity{teen, testEnt(6, "Ghost", 1, 1, 5, 10)}, turnStartRule{}, true, "on top of something"},
+		{"spawned with an old id", []*Entity{teen, testEnt(4, "Ghost", 4, 4, 5, 10)}, turnStartRule{}, true, "new with an old id"},
+		{"spawned nothing", []*Entity{teen, testEnt(6, "Nothing", 4, 4, 5, 10)}, turnStartRule{}, true, "isn't anything"},
+		{"spawned stronger", []*Entity{teen, stronger(6, 4, 4)}, turnStartRule{}, true, "has stats"},
+		{"spawned with extra Ap", []*Entity{teen, testEnt(6, "Ghost", 4, 4, 5, 11)}, turnStartRule{}, true, "11 Ap, more than 5 and 10"},
+		{"spawned with Ap from the level", []*Entity{teen, testEnt(6, "Ghost", 4, 4, 5, 12)}, turnStartRule{Ap: 12}, true, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			level := func(*Entity) turnStartRule { return tc.level }
+			level := turnStartLevel{
+				rule: func(*Entity) turnStartRule { return tc.level },
+				def: func(name string) (status.Base, bool) {
+					return status.Base{Hp_max: 5, Ap_max: 10, Corpus: 3}, name != "Nothing"
+				},
+				spawn: func(*Entity) (turnStartRule, bool) { return tc.level, tc.spawn },
+				next:  6,
+			}
 			theirs := &gameDataGobbable{Ents: tc.theirs, Side: SideExplorers}
 			got := strings.Join(checkTurnStart(ours, theirs, level), "\n")
 			if (tc.want == "") != (got == "") || !strings.Contains(got, tc.want) {
 				t.Errorf("problems:\n%s\nwant one with %q", got, tc.want)
 			}
-			// What it found is put back, apart from a swap, which has nothing
-			// to put back.
+			// What it found is put back or taken out, apart from a swap or one
+			// that's gone, which have nothing to put back.
 			again := checkTurnStart(ours, theirs, level)
-			if len(again) > 0 && !strings.Contains(tc.want, "became") {
+			if len(again) > 0 && !strings.Contains(tc.want, "became") && !strings.Contains(tc.want, "gone") {
 				t.Errorf("after putting it back: %q", again)
 			}
 		})
@@ -129,10 +155,10 @@ func TestCheckTurnStart(t *testing.T) {
 
 func TestPutBack(t *testing.T) {
 	var g Game
-	g.Ents = []*Entity{
-		testEnt(1, "Teen", 8, 1, 5, 12), testEnt(2, "Teen", 2, 2, 5, 10),
-		testEnt(4, "Teen", 3, 3, 5, 10), testEnt(9, "Teen", 6, 6, 5, 10),
-	}
+	moved, swapped := testEnt(1, "Teen", 8, 1, 5, 12), testEnt(2, "Teen", 2, 2, 5, 10)
+	gone, newer := testEnt(4, "Teen", 3, 3, 5, 10), testEnt(9, "Teen", 6, 6, 5, 10)
+	object := &Entity{Defname: "Rift", EntityInst: EntityInst{Id: 10}}
+	g.Ents = []*Entity{moved, swapped, gone, newer, object}
 	fixed := map[EntityId]*Entity{
 		1: testEnt(1, "Teen", 1, 1, 3, 10), 2: testEnt(2, "Ghost", 4, 4, 1, 1), 5: testEnt(5, "Teen", 7, 7, 5, 10),
 	}
@@ -141,10 +167,10 @@ func TestPutBack(t *testing.T) {
 		ent          *Entity
 		x, y, hp, ap int
 	}{
-		{g.Ents[0], 1, 1, 3, 10},
-		{g.Ents[1], 2, 2, 5, 10}, // a different entity under that id
-		{g.Ents[2], 3, 3, 0, 10}, // gone there
-		{g.Ents[3], 6, 6, 5, 10}, // newer than anything there
+		{moved, 1, 1, 3, 10},
+		{swapped, 2, 2, 5, 10}, // a different entity under that id
+		{gone, 3, 3, 0, 10},    // gone there
+		{newer, 6, 6, 0, 10},   // not there either
 	} {
 		x, y := tc.ent.Pos()
 		if x != tc.x || y != tc.y || tc.ent.Stats.HpCur() != tc.hp || tc.ent.Stats.ApCur() != tc.ap {
@@ -152,8 +178,11 @@ func TestPutBack(t *testing.T) {
 				tc.ent.Id, x, y, tc.ent.Stats.HpCur(), tc.ent.Stats.ApCur(), tc.x, tc.y, tc.hp, tc.ap)
 		}
 	}
+	if slices.Contains(g.Ents, object) || len(g.Ents) != 4 {
+		t.Errorf("an object that isn't there is still in %v", g.Ents)
+	}
 	fixed[1].Stats.SetHp(1)
-	if g.Ents[0].Stats.HpCur() != 3 {
+	if moved.Stats.HpCur() != 3 {
 		t.Error("putBack shares its stats with the fix")
 	}
 }
@@ -224,6 +253,45 @@ func TestNextActionRand(t *testing.T) {
 	offline.Rand = b.Rand
 	offline.nextActionRand()
 	if offline.Rand != b.Rand {
+		t.Error("an offline game got new dice")
+	}
+}
+
+func TestTurnStartRand(t *testing.T) {
+	base.SetDatadir(t.TempDir()) // for the log
+	start := func(turn int) int {
+		var g Game
+		g.net.key, g.net.seeds, g.Turn = "key", []uint64{7, 8}, turn
+		g.turnStartRand()
+		return g.RandN(1 << 30)
+	}
+	if a, b := start(2), start(2); a != b {
+		t.Errorf("starting the same turn rolled %d and %d", a, b)
+	}
+	if a, b := start(1), start(2); a == b {
+		t.Errorf("two turns both rolled %d", a)
+	}
+	var g Game
+	g.net.key, g.net.seed, g.net.seeds, g.Turn = "key", 8, []uint64{7, 8}, 2
+	g.turnStartRand()
+	first := g.RandN(1 << 30)
+	g.nextActionRand()
+	if got := g.RandN(1 << 30); got == first {
+		t.Errorf("the turn's first action rolled the same %d as its start", got)
+	}
+
+	for _, turn := range []int{0, 3} { // no seed for it
+		g := Game{Turn: turn}
+		g.net.key, g.net.seeds = "key", []uint64{7, 8}
+		g.turnStartRand()
+		if g.Rand != nil {
+			t.Errorf("turn %d got dice without a seed", turn)
+		}
+	}
+	var offline Game
+	offline.net.seeds, offline.Turn = []uint64{7}, 1
+	offline.turnStartRand()
+	if offline.Rand != nil {
 		t.Error("an offline game got new dice")
 	}
 }

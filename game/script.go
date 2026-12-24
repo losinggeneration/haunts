@@ -132,6 +132,7 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 		"Wait":                func() { gp.script.L.PushGoClosure(netWaitFunc(gp)) },
 		"LatestStateAndExecs": func() { gp.script.L.PushGoClosure(netLatestStateAndExecsFunc(gp)) },
 		"CheckTurn":           func() { gp.script.L.PushGoClosure(netCheckTurnFunc(gp)) },
+		"Replay":              func() { gp.script.L.PushGoClosure(netReplayFunc) },
 	})
 	gp.script.L.SetMetaTable(-2)
 	gp.script.L.SetGlobal("Net")
@@ -161,6 +162,7 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 
 	// if resp.Game.Denizens_id ==
 	go func() {
+		var seeds []uint64
 		if game_key != "" {
 			var net_id mrgnet.NetId
 			fmt.Sscanf(base.GetStoreVal("netid"), "%d", &net_id)
@@ -177,6 +179,7 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 			// copy of its script.  Running the one that the other player sent
 			// would run whatever they wanted to on this computer.
 			if resp.Game != nil {
+				seeds = resp.Game.Seeds
 				if resp.Game.Script == "" {
 					var req mrgnet.UpdateGameRequest
 					req.Id = net_id
@@ -258,6 +261,7 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 			base.Error().Printf("Script failed to load a house during Init().")
 		} else {
 			gp.game.net.key = game_key
+			gp.game.net.seeds = seeds
 			gp.game.comm.script_to_game <- nil
 		}
 	}()
@@ -315,6 +319,7 @@ func (gs *gameScript) OnRound(g *Game) {
 		gs.OnRoundWaiting(g)
 		return
 	}
+	g.turnStartRand()
 	go func() {
 		// // round begins automatically
 		// <-round_middle
@@ -1964,9 +1969,14 @@ func netLatestStateAndExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 			return 0
 		}
 		last := len(g.Execs) - 1
+		// This is called at the end of our turn, before anything happens to the
+		// state that we sent.
+		before, err := peekState(string(g.Before[last]))
 		rules := turnStartRules(gp)
+		spawns := levelSpawns(gp, before)
 		gp.script.syncStart()
 		defer gp.script.syncEnd()
+		gp.game.net.seeds = g.Seeds
 		if last < len(g.Seeds) {
 			gp.game.net.seed = g.Seeds[last]
 		} else {
@@ -1974,14 +1984,19 @@ func netLatestStateAndExecsFunc(gp *GamePanel) lua.LuaGoFunction {
 		}
 		gp.game.net.actions = 0
 
-		// This is called at the end of our turn, before anything happens to the
-		// state that we sent.
-		before, err := peekState(string(g.Before[last]))
 		if err != nil {
 			gp.game.net.problems = []string{fmt.Sprintf("can't read the start of the turn: %v", err)}
 			before = &gameDataGobbable{}
 		} else {
-			gp.game.net.problems = checkTurnStart(gp.game.Ents, before, func(ent *Entity) turnStartRule { return rules[ent.Id] })
+			gp.game.net.problems = checkTurnStart(gp.game.Ents, before, turnStartLevel{
+				rule: func(ent *Entity) turnStartRule { return rules[ent.Id] },
+				def:  entityBase,
+				spawn: func(ent *Entity) (turnStartRule, bool) {
+					rule, ok := spawns[ent.Id]
+					return rule, ok || gp.game.inSpawnPoint(ent)
+				},
+				next: gp.game.Entity_id,
+			})
 		}
 		gp.game.net.fixState, gp.game.net.fixEnts = "", nil
 		if len(gp.game.net.problems) > 0 {
@@ -2034,6 +2049,71 @@ func turnStartRules(gp *GamePanel) map[EntityId]turnStartRule {
 		L.Pop(1)
 	}
 	return rules
+}
+
+// levelSpawns asks the level script about each entity that's new in before,
+// if it can spawn it where it is when a turn starts, beyond in a spawn point.
+// Levels that can have a TurnStartSpawn(name, pos) that says so, with true
+// or a rule like TurnStart's for what it does to it then.
+func levelSpawns(gp *GamePanel, before *gameDataGobbable) map[EntityId]turnStartRule {
+	L := gp.script.L
+	spawns := make(map[EntityId]turnStartRule)
+	L.GetGlobal("TurnStartSpawn")
+	defined := L.IsFunction(-1)
+	L.Pop(1)
+	if !defined || before == nil {
+		return spawns
+	}
+	known := make(map[EntityId]bool)
+	gp.script.syncStart()
+	for _, ent := range gp.game.Ents {
+		known[ent.Id] = true
+	}
+	gp.script.syncEnd()
+	for _, ent := range before.Ents {
+		if known[ent.Id] {
+			continue
+		}
+		L.GetGlobal("TurnStartSpawn")
+		L.PushString(ent.Defname)
+		x, y := ent.Pos()
+		LuaPushPoint(L, x, y)
+		if err := L.Call(2, 1); err != nil {
+			L.Pop(1)
+			base.Error().Printf("TurnStartSpawn: %v", err)
+			return spawns
+		}
+		if L.IsTable(-1) {
+			L.GetField(-1, "Ap")
+			spawns[ent.Id] = turnStartRule{Ap: L.ToInteger(-1)}
+			L.Pop(1)
+		} else if L.ToBoolean(-1) {
+			spawns[ent.Id] = turnStartRule{}
+		}
+		L.Pop(1)
+	}
+	return spawns
+}
+
+// netReplayFunc runs the function that replays the other player's turn, and
+// returns whether it got through it. Whatever they sent shouldn't keep their
+// turn from being checked, and Lua doesn't have pcall here.
+func netReplayFunc(L *lua.State) int {
+	if L.GetTop() != 1 || !L.IsFunction(1) {
+		base.Error().Printf("Net.Replay takes a function")
+		return 0
+	}
+	L.SetGlobal("__replay")
+	err := LuaDoString(L, "__replay()")
+	L.PushNil()
+	L.SetGlobal("__replay")
+	if err != nil {
+		base.Error().Printf("Replaying the other player's turn failed: %v", err)
+	}
+	// A Go function that failed the replay left the limit at nothing.
+	LuaSetExecutionLimit(L, 250000)
+	L.PushBoolean(err == nil)
+	return 1
 }
 
 // netCheckTurnFunc compares how the replay of the other player's turn ended

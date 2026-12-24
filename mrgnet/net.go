@@ -189,8 +189,9 @@ type Game struct {
 	After  [][]byte
 	Script string
 
-	// The seed for the dice of each turn. The server picks it when the turn starts,
-	// so that the player can't choose their own luck.
+	// The seed for the dice of each turn. The server picks it when the turn
+	// before it ends, so that the player can't choose their own luck, not even
+	// how the level's rules roll when their turn starts.
 	Seeds []uint64
 
 	// Over is set when the game was won by playing it. Who won is in the last turn.

@@ -196,29 +196,64 @@ type turnStartRule struct {
 	Moves bool
 }
 
+// turnStartLevel is what checkTurnStart needs to know about the level, and the
+// game, to tell what could have happened when the other player's turn started.
+type turnStartLevel struct {
+	// What the level does to an entity that was there already.
+	rule func(*Entity) turnStartRule
+
+	// What a new entity has to be: the stats its definition gives it, if
+	// there is one, and whether the level can spawn it where it is, and what
+	// it does to it then.
+	def   func(defname string) (status.Base, bool)
+	spawn func(*Entity) (turnStartRule, bool)
+
+	// The id that the next new entity gets.
+	next EntityId
+}
+
 // checkTurnStart compares the state that the other player's turn started in
 // with ours from the end of the turn before it. In between their side's
 // conditions ran and their level script started the turn, which can place new
-// entities and take away Ap, so only what doesn't change then is checked: what
-// everything is and where, its stats and conditions, that nobody got healed,
-// and that their side has no more Ap than its conditions give it. Some levels
-// do more, level says what for an entity.
+// entities, take away Ap and Hp, and remove them, so only what doesn't change
+// then is checked: what everything is and where, its stats and conditions,
+// that nobody got healed or more Ap than their conditions give them, and
+// that whoever is gone died. Some levels do more, level says what.
 //
-// What doesn't check out gets put back in theirs, so that their turn can be
-// replayed from where it should have started.
-func checkTurnStart(ours []*Entity, theirs *gameDataGobbable, level func(*Entity) turnStartRule) []string {
+// New entities have to be what their definition makes, each in a cell of its
+// own, where the level can spawn them. How many of them there are, and where
+// exactly the dice put them, isn't checked.
+//
+// What doesn't check out gets put back in theirs, and what shouldn't be there
+// is taken out, so that their turn can be replayed from where it should have
+// started.
+func checkTurnStart(ours []*Entity, theirs *gameDataGobbable, level turnStartLevel) []string {
 	var problems []string
 	now := living(theirs.Ents)
+	there := make(map[EntityId]bool)
+	for _, ent := range theirs.Ents {
+		there[ent.Id] = true
+	}
 	for id, ent := range living(ours) {
 		other := now[id]
+		next := status.Inst{}
+		if ent.Stats != nil {
+			next = copyStats(ent.Stats)
+			if ent.Side() == theirs.Side {
+				next.OnRound()
+			}
+		}
 		if other == nil {
-			continue // it could have been killed by a condition, or removed
+			if !there[id] && ent.Stats != nil && next.HpCur() > 0 {
+				problems = append(problems, fmt.Sprintf("%s is gone", ent.Defname))
+			}
+			continue // otherwise it was killed, or it was an object
 		}
 		if other.Defname != ent.Defname {
 			problems = append(problems, fmt.Sprintf("%s became %s", ent.Defname, other.Defname))
 			continue
 		}
-		rule := level(ent)
+		rule := level.rule(ent)
 		x, y := ent.Pos()
 		if ox, oy := other.Pos(); (ox != x || oy != y) && !rule.Moves {
 			problems = append(problems, fmt.Sprintf("%s moved from %d,%d to %d,%d", ent.Defname, x, y, ox, oy))
@@ -226,10 +261,6 @@ func checkTurnStart(ours []*Entity, theirs *gameDataGobbable, level func(*Entity
 		}
 		if ent.Stats == nil || other.Stats == nil {
 			continue
-		}
-		next := copyStats(ent.Stats)
-		if ent.Side() == theirs.Side {
-			next.OnRound()
 		}
 		if ent.Stats.Base() != other.Stats.Base() {
 			problems = append(problems, fmt.Sprintf("%s's stats changed from %+v to %+v", ent.Defname, ent.Stats.Base(), other.Stats.Base()))
@@ -245,16 +276,109 @@ func checkTurnStart(ours []*Entity, theirs *gameDataGobbable, level func(*Entity
 			problems = append(problems, fmt.Sprintf("%s's Hp went up from %d to %d", ent.Defname, next.HpCur(), other.Stats.HpCur()))
 			other.Stats.SetHp(next.HpCur())
 		}
-		had := next.ConditionNames()
-		for _, name := range other.Stats.ConditionNames() {
+		had, has := next.ConditionNames(), other.Stats.ConditionNames()
+		for _, name := range has {
 			if !slices.Contains(had, name) {
 				problems = append(problems, fmt.Sprintf("%s got %s", ent.Defname, name))
 				other.Stats.RemoveCondition(name)
 			}
 		}
+		for _, name := range had {
+			if !slices.Contains(has, name) {
+				problems = append(problems, fmt.Sprintf("%s lost %s", ent.Defname, name))
+				hp, ap := other.Stats.HpCur(), other.Stats.ApCur()
+				*other.Stats = copyStats(&next)
+				other.Stats.SetHp(hp)
+				other.Stats.SetAp(ap)
+			}
+		}
 	}
+
+	known := make(map[EntityId]bool)
+	for _, ent := range ours {
+		known[ent.Id] = true
+	}
+	taken := make(map[[2]int]int)
+	for _, ent := range now {
+		x, y := ent.Pos()
+		taken[[2]int{x, y}]++
+	}
+	alive := living(ours)
+	var kept []*Entity
+	for _, ent := range theirs.Ents {
+		switch {
+		case ent.Dead():
+		case !known[ent.Id]:
+			if problem := level.checkNew(ent, taken); problem != "" {
+				problems = append(problems, problem)
+				continue
+			}
+		case alive[ent.Id] == nil && ent.Stats != nil:
+			problems = append(problems, fmt.Sprintf("%s came back to life", ent.Defname))
+			continue
+		}
+		kept = append(kept, ent)
+	}
+	theirs.Ents = kept
 	slices.Sort(problems)
 	return problems
+}
+
+// checkNew says why ent couldn't have been spawned when the turn started, or
+// returns "" if it could. taken counts the entities in each cell.
+func (level turnStartLevel) checkNew(ent *Entity, taken map[[2]int]int) string {
+	x, y := ent.Pos()
+	if ent.Id < level.next {
+		return fmt.Sprintf("%s %d at %d,%d is new with an old id", ent.Defname, ent.Id, x, y)
+	}
+	def, ok := level.def(ent.Defname)
+	if !ok {
+		return fmt.Sprintf("%s at %d,%d isn't anything that can be spawned", ent.Defname, x, y)
+	}
+	if ent.Stats != nil && ent.Stats.Base() != def {
+		return fmt.Sprintf("new %s at %d,%d has stats %+v instead of %+v", ent.Defname, x, y, ent.Stats.Base(), def)
+	}
+	if taken[[2]int{x, y}] > 1 {
+		return fmt.Sprintf("new %s at %d,%d is on top of something", ent.Defname, x, y)
+	}
+	rule, ok := level.spawn(ent)
+	if !ok {
+		return fmt.Sprintf("new %s at %d,%d isn't where the level spawns anything", ent.Defname, x, y)
+	}
+	if ent.Stats != nil {
+		fresh := status.MakeInst(def)
+		fresh.OnBegin()
+		if ap := max(fresh.ApCur(), rule.Ap); ent.Stats.HpCur() > fresh.HpCur() || ent.Stats.ApCur() > ap {
+			return fmt.Sprintf("new %s at %d,%d has %d Hp and %d Ap, more than %d and %d", ent.Defname, x, y,
+				ent.Stats.HpCur(), ent.Stats.ApCur(), fresh.HpCur(), ap)
+		}
+	}
+	return ""
+}
+
+// entityBase returns the stats that the definition of defname gives an
+// entity, and whether there is one.
+func entityBase(defname string) (status.Base, bool) {
+	if !slices.Contains(base.GetAllNamesInRegistry("entities"), defname) {
+		return status.Base{}, false
+	}
+	ent := Entity{Defname: defname}
+	base.GetObject("entities", &ent)
+	return ent.Base, true
+}
+
+// inSpawnPoint says whether ent is in one of the house's spawn points.
+func (g *Game) inSpawnPoint(ent *Entity) bool {
+	x, y := ent.Pos()
+	for _, sp := range g.House.Floors[0].Spawns {
+		fx, fy := sp.FPos()
+		sx, sy := int(fx), int(fy)
+		dx, dy := sp.Dims()
+		if x >= sx && x < sx+dx && y >= sy && y < sy+dy {
+			return true
+		}
+	}
+	return false
 }
 
 // copyStats returns a copy of s that shares nothing with it.
@@ -337,6 +461,25 @@ func (g *Game) nextActionRand() {
 	g.net.actions++
 }
 
+// turnStartStream is the stream of a turn's dice that the level rolls when the
+// turn starts, its actions roll the ones from 0 on.
+const turnStartStream = 1 << 63
+
+// turnStartRand gives the level's rules the dice of the turn that's starting.
+// Online the server picked them before the turn, so the player can't roll
+// again by starting it over.
+func (g *Game) turnStartRand() {
+	if g.net.key == "" {
+		return
+	}
+	turn := g.Turn - 1 // the server counts from 0
+	if turn < 0 || turn >= len(g.net.seeds) {
+		base.Error().Printf("The server didn't pick the dice for turn %d", turn)
+		return
+	}
+	g.Rand = rand.NewPCG(g.net.seeds[turn], turnStartStream)
+}
+
 // checkExec says why the other player couldn't have done exec, or returns ""
 // if they could. The action itself checks the rest when it runs, like whether
 // a move's path is there and what it costs.
@@ -360,19 +503,23 @@ func (g *Game) checkExec(exec ActionExec) string {
 }
 
 // putBack gives the entities where they are and what they have in fixed.  One
-// that isn't in fixed, and isn't newer than everything that is, was gone there
-// so it goes here too.
+// that isn't in fixed shouldn't be there, so it dies, or goes if it can't.
 func (g *Game) putBack(fixed map[EntityId]*Entity) {
-	var newest EntityId
-	for id := range fixed {
-		newest = max(newest, id)
-	}
+	var kept []*Entity
 	for _, ent := range g.Ents {
 		fix := fixed[ent.Id]
-		if fix == nil && ent.Id <= newest && ent.Stats != nil {
-			ent.Stats.SetHp(0)
+		if fix == nil && ent.Stats == nil {
+			if g.viewer != nil {
+				g.viewer.RemoveDrawable(ent)
+			}
+			continue
 		}
-		if fix == nil || fix.Defname != ent.Defname {
+		kept = append(kept, ent)
+		if fix == nil {
+			ent.Stats.SetHp(0)
+			continue
+		}
+		if fix.Defname != ent.Defname {
 			continue
 		}
 		ent.X, ent.Y = fix.X, fix.Y
@@ -386,6 +533,7 @@ func (g *Game) putBack(fixed map[EntityId]*Entity) {
 			}
 		}
 	}
+	g.Ents = kept
 }
 
 // replaying says whether the level is replaying the other player's turn, which

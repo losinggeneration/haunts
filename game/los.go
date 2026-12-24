@@ -140,6 +140,9 @@ type gameDataTransient struct {
 		seed    uint64
 		actions uint64
 
+		// Every turn's seed that the server picked so far.
+		seeds []uint64
+
 		// What didn't add up about the other player's last turn.
 		problems []string
 

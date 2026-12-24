@@ -145,6 +145,7 @@ func (s *Server) newGame(req NewGameRequest) (NewGameResponse, error) {
 		Created:     time.Now(),
 		Denizens_id: req.Id,
 	}
+	addSeeds(game, 1)
 	s.data.Games[key] = game
 	return NewGameResponse{Name: game.Name, Game_key: key}, s.save()
 }
@@ -244,12 +245,9 @@ func (s *Server) update(req UpdateGameRequest) (UpdateGameResponse, error) {
 			}
 			game.Ended_by = 0
 		}
-		// Starting a turn again gets the same dice.
-		for len(game.Seeds) <= turn {
-			var b [8]byte
-			rand.Read(b[:])
-			game.Seeds = append(game.Seeds, binary.LittleEndian.Uint64(b[:]))
-		}
+		// Starting a turn again gets the same dice. Games from before the seeds
+		// were picked ahead get theirs now.
+		addSeeds(game, turn+1)
 		return UpdateGameResponse{Seed: game.Seeds[turn]}, s.save()
 	case req.Execs != nil && req.After != nil:
 		if turn >= len(game.Before) {
@@ -257,6 +255,7 @@ func (s *Server) update(req UpdateGameRequest) (UpdateGameResponse, error) {
 		}
 		game.Execs = append(game.Execs[:turn], req.Execs)
 		game.After = append(game.After[:turn], req.After)
+		addSeeds(game, turn+2) // the next turn's dice are known before it starts
 		if req.Over {
 			game.Ended_by = req.Id
 		}
@@ -264,6 +263,15 @@ func (s *Server) update(req UpdateGameRequest) (UpdateGameResponse, error) {
 		return UpdateGameResponse{}, errors.New("there is nothing to update")
 	}
 	return UpdateGameResponse{}, s.save()
+}
+
+// addSeeds picks the seeds of the game's turns until it has n.
+func addSeeds(game *Game, n int) {
+	for len(game.Seeds) < n {
+		var b [8]byte
+		rand.Read(b[:])
+		game.Seeds = append(game.Seeds, binary.LittleEndian.Uint64(b[:]))
+	}
 }
 
 func (s *Server) kill(req KillRequest) (KillResponse, error) {
