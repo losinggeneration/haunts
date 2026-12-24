@@ -484,6 +484,15 @@ func (f *Floor) canAddDoor(target *Room, door *Door) bool {
 	return r != nil
 }
 
+// removeRoom takes room off the floor, along with the doors in other rooms
+// that led into it.
+func (f *Floor) removeRoom(room *Room) {
+	algorithm.Choose(&f.Rooms, func(r *Room) bool {
+		return r != room
+	})
+	f.removeInvalidDoors()
+}
+
 func (f *Floor) removeInvalidDoors() {
 	for _, room := range f.Rooms {
 		algorithm.Choose(&room.Doors, func(d *Door) bool {
@@ -824,9 +833,7 @@ func (hdt *houseDataTab) Respond(ui *gui.Gui, group gui.EventGroup) bool {
 			algorithm.Choose(&hdt.house.Floors[0].Spawns, func(s *SpawnPoint) bool {
 				return !spawns[s]
 			})
-			algorithm.Choose(&hdt.house.Floors[0].Rooms, func(r *Room) bool {
-				return r != hdt.temp_room
-			})
+			hdt.house.Floors[0].removeRoom(hdt.temp_room)
 			hdt.temp_room = nil
 			hdt.prev_room = nil
 			hdt.viewer.SetBounds()
@@ -900,6 +907,10 @@ type houseDoorTab struct {
 
 	temp_room, prev_room *Room
 	temp_door, prev_door *Door
+
+	// The door on the other side of the one picked up.
+	match_room *Room
+	match_door *Door
 }
 
 func makeHouseDoorTab(house *HouseDef, viewer *HouseViewer) *houseDoorTab {
@@ -944,6 +955,11 @@ func (hdt *houseDoorTab) onEscape() {
 			hdt.prev_door = nil
 			hdt.prev_room = nil
 		}
+		if hdt.match_door != nil {
+			hdt.match_room.Doors = append(hdt.match_room.Doors, hdt.match_door)
+			hdt.match_door = nil
+			hdt.match_room = nil
+		}
 		hdt.temp_door = nil
 		hdt.temp_room = nil
 	}
@@ -960,13 +976,17 @@ func (hdt *houseDoorTab) Respond(ui *gui.Gui, group gui.EventGroup) bool {
 	}
 
 	if found, event := group.FindEvent(gin.DeleteOrBackspace); found && event.Type == gin.Press {
-		algorithm.Choose(&hdt.temp_room.Doors, func(d *Door) bool {
-			return d != hdt.temp_door
-		})
+		if hdt.temp_room != nil {
+			algorithm.Choose(&hdt.temp_room.Doors, func(d *Door) bool {
+				return d != hdt.temp_door
+			})
+		}
 		hdt.temp_room = nil
 		hdt.temp_door = nil
 		hdt.prev_room = nil
 		hdt.prev_door = nil
+		hdt.match_room = nil
+		hdt.match_door = nil
 		return true
 	}
 
@@ -1002,26 +1022,35 @@ func (hdt *houseDoorTab) Respond(ui *gui.Gui, group gui.EventGroup) bool {
 				hdt.temp_door.temporary = false
 				hdt.temp_door = nil
 				hdt.prev_door = nil
+				hdt.match_room = nil
+				hdt.match_door = nil
 			}
 		} else {
-			hdt.temp_room, hdt.temp_door = hdt.viewer.FindClosestExistingDoor(bx, by)
-			if hdt.temp_door != nil {
-				hdt.prev_door = new(Door)
-				*hdt.prev_door = *hdt.temp_door
-				hdt.prev_room = hdt.temp_room
-				hdt.temp_door.temporary = true
-				room, door := hdt.house.Floors[0].FindMatchingDoor(hdt.temp_room, hdt.temp_door)
-				if room != nil {
-					algorithm.Choose(&room.Doors, func(d *Door) bool {
-						return d != door
-					})
-				}
-			}
+			hdt.pickUp(hdt.viewer.FindClosestExistingDoor(bx, by))
 		}
 		return true
 	}
 
 	return false
+}
+
+// pickUp starts moving door, taking the door on the other side of it away
+// until it is put down again.
+func (hdt *houseDoorTab) pickUp(room *Room, door *Door) {
+	hdt.temp_room, hdt.temp_door = room, door
+	if door == nil {
+		return
+	}
+	hdt.prev_door = new(Door)
+	*hdt.prev_door = *door
+	hdt.prev_room = room
+	door.temporary = true
+	hdt.match_room, hdt.match_door = hdt.house.Floors[0].FindMatchingDoor(room, door)
+	if hdt.match_room != nil {
+		algorithm.Choose(&hdt.match_room.Doors, func(d *Door) bool {
+			return d != hdt.match_door
+		})
+	}
 }
 
 func (hdt *houseDoorTab) Collapse() {
