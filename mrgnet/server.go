@@ -202,8 +202,8 @@ func (s *Server) update(req UpdateGameRequest) (UpdateGameResponse, error) {
 		return UpdateGameResponse{}, err
 	}
 
-	if req.Script != nil {
-		if game.Script != nil || game.Denizens_id != req.Id {
+	if req.Script != "" {
+		if game.Script != "" || game.Denizens_id != req.Id {
 			return UpdateGameResponse{}, errors.New("this game already has a script")
 		}
 		game.Script = req.Script
@@ -330,7 +330,6 @@ func (s *Server) view(game *Game, id NetId, sizes_only bool) *Game {
 		v.Before = make([][]byte, len(game.Before))
 		v.Execs = make([][]byte, len(game.Execs))
 		v.After = make([][]byte, len(game.After))
-		v.Script = nil
 	}
 	return &v
 }

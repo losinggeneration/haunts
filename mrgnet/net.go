@@ -126,7 +126,8 @@ type UpdateGameRequest struct {
 	Intruders bool
 
 	// Set either Before at the start of a turn, Execs and After at the end of one,
-	// or Script when creating the game.
+	// or Script when creating the game. Script is only the name of the level's
+	// script in data/scripts, each player runs their own copy of it.
 	//
 	// Over with Execs says that this turn ended the game. Over on its own says that
 	// the other player's last turn ended it here too, once that was replayed. The
@@ -134,7 +135,7 @@ type UpdateGameRequest struct {
 	Before []byte
 	Execs  []byte
 	After  []byte
-	Script []byte
+	Script string
 	Over   bool
 }
 
@@ -186,7 +187,7 @@ type Game struct {
 	Before [][]byte
 	Execs  [][]byte
 	After  [][]byte
-	Script []byte
+	Script string
 
 	// The seed for the dice of each turn. The server picks it when the turn starts,
 	// so that the player can't choose their own luck.

@@ -49,7 +49,7 @@ func fails(t *testing.T, name string, req any, want string) {
 func newGame(t *testing.T) GameKey {
 	t.Helper()
 	key := do[NewGameResponse](t, "new", NewGameRequest{Id: denizens}).Game_key
-	do[UpdateGameResponse](t, "update", UpdateGameRequest{Id: denizens, Game_key: key, Script: []byte("script")})
+	do[UpdateGameResponse](t, "update", UpdateGameRequest{Id: denizens, Game_key: key, Script: "Lvl01.lua"})
 	return key
 }
 
@@ -120,7 +120,7 @@ func TestPlayAGame(t *testing.T) {
 	if len(game.Before) != 3 || len(game.Execs) != 3 || len(game.After) != 3 {
 		t.Fatalf("got %d, %d, %d turns, want 3", len(game.Before), len(game.Execs), len(game.After))
 	}
-	if string(game.Script) != "script" || string(game.Before[2]) != "b\x02" ||
+	if game.Script != "Lvl01.lua" || string(game.Before[2]) != "b\x02" ||
 		string(game.Execs[1]) != "e\x01" || string(game.After[0]) != "a\x00" {
 		t.Errorf("the wrong things were stored: %+v", game)
 	}
@@ -132,7 +132,7 @@ func TestPlayAGame(t *testing.T) {
 	}
 
 	game = do[StatusResponse](t, "status", StatusRequest{Id: denizens, Game_key: key, Sizes_only: true}).Game
-	if len(game.Before) != 3 || len(game.Execs) != 3 || len(game.Before[0]) != 0 || game.Script != nil {
+	if len(game.Before) != 3 || len(game.Execs) != 3 || len(game.Before[0]) != 0 || game.Script != "Lvl01.lua" {
 		t.Errorf("wrong sizes: %+v", game)
 	}
 
@@ -294,7 +294,7 @@ func TestUpdateOutOfTurn(t *testing.T) {
 		{"too early", UpdateGameRequest{Id: denizens, Round: 1, Before: x}, "not time"},
 		{"negative", UpdateGameRequest{Id: denizens, Round: -1, Before: x}, "not time"},
 		{"ending before starting", UpdateGameRequest{Id: intruders, Intruders: true, Execs: x, After: x}, "hasn't started"},
-		{"second script", UpdateGameRequest{Id: denizens, Script: x}, "already has"},
+		{"second script", UpdateGameRequest{Id: denizens, Script: "Lvl02.lua"}, "already has"},
 		{"nothing", UpdateGameRequest{Id: denizens}, "nothing to update"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

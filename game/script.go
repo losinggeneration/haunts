@@ -173,13 +173,15 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 				return
 			}
 
-			// This sets the script on the server
+			// The server only knows which level this is, everyone runs their own
+			// copy of its script.  Running the one that the other player sent
+			// would run whatever they wanted to on this computer.
 			if resp.Game != nil {
-				if resp.Game.Script == nil {
+				if resp.Game.Script == "" {
 					var req mrgnet.UpdateGameRequest
 					req.Id = net_id
 					req.Game_key = game_key
-					req.Script = prog
+					req.Script = filepath.Base(path)
 					var resp mrgnet.UpdateGameResponse
 					err := mrgnet.DoAction("update", req, &resp)
 					if err != nil {
@@ -187,7 +189,15 @@ func startGameScript(gp *GamePanel, path string, player *Player, data map[string
 						return
 					}
 				} else {
-					prog = resp.Game.Script
+					if !onlineLevels[resp.Game.Script] {
+						base.Error().Printf("This game is on a level that can't be played online: %q", resp.Game.Script)
+						return
+					}
+					path = filepath.Join(base.GetDataDir(), "scripts", resp.Game.Script)
+					if prog, err = os.ReadFile(path); err != nil {
+						base.Error().Printf("Unable to load game script file %s: %v", path, err)
+						return
+					}
 				}
 				err := LuaDoString(gp.script.L, string(prog))
 				if err != nil {

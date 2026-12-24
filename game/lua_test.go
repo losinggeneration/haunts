@@ -32,6 +32,11 @@ func TestLuaDoString(t *testing.T) {
 		{name: "syntax error", code: "x = = 3", wantErr: true},
 		{name: "runtime error", code: "x = 1 error('no') x = 2", wantErr: true, want: 1},
 		{name: "endless loop", code: "x = 1 while true do end", wantErr: true, want: 1},
+		{name: "no programs", code: "x = 1 os.execute('true') x = 2", wantErr: true, want: 1},
+		{name: "no files", code: "x = 1 io.open('x') x = 2", wantErr: true, want: 1},
+		{name: "no file loading", code: "x = 1 dofile('x') x = 2", wantErr: true, want: 1},
+		{name: "no modules", code: "x = 1 require('x') x = 2", wantErr: true, want: 1},
+		{name: "strings and math", code: "x = math.max(string.len('ab'), 1)", want: 2},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -6,7 +6,8 @@ import (
 )
 
 // LuaNewState returns a state with the standard libraries and working error
-// handling.
+// handling.  Scripts don't get to touch files or run programs, since the game
+// state that comes from the other player online picks some of them.
 //
 // golua turns every Lua error into a Go panic from within the message handler,
 // so Lua never gets to clean up. When that happens inside of a hook, which is
@@ -15,6 +16,7 @@ import (
 func LuaNewState() *lua.State {
 	L := lua.NewState()
 	L.OpenLibs()
+	L.MustDoString("io, os, dofile, loadfile, require, module, package = nil")
 	L.MustDoString("golua_default_msghandler = debug.traceback")
 	return L
 }
