@@ -27,6 +27,24 @@ type GamePanel struct {
 
 	script *gameScript
 	game   *Game
+
+	// Set by a left click on the house that didn't do anything, so that
+	// moving the mouse with the button still down drags the house around.
+	left_drag bool
+}
+
+// OverHouse returns true if x, y is over the house rather than the main bar.
+func (gp *GamePanel) OverHouse(x, y int) bool {
+	return gp.main_bar == nil || y > gp.main_bar.layout.Background.Data().Dy()
+}
+
+// LeftDragging returns true while the left button is still down after a
+// click on the house that didn't do anything.
+func (gp *GamePanel) LeftDragging() bool {
+	if !gin.In().GetKey(gin.MouseLButton).IsDown() {
+		gp.left_drag = false
+	}
+	return gp.left_drag
 }
 
 func MakeGamePanel(script string, p *Player, data map[string]string, game_key mrgnet.GameKey) *GamePanel {
@@ -225,13 +243,15 @@ func (gp *GamePanel) Respond(ui *gui.Gui, group gui.EventGroup) bool {
 	}
 
 	if gp.game.Action_state == noAction {
-		if found, _ := group.FindEvent(gin.MouseLButton); found {
+		if found, event := group.FindEvent(gin.MouseLButton); found {
 			if gp.game.hovered_ent != nil && gp.game.hovered_ent.Side() == gp.game.Side {
 				if gp.game.selected_ent != nil {
 					gp.game.selected_ent.selected = false
 				}
 				gp.game.selected_ent = gp.game.hovered_ent
 				gp.game.selected_ent.selected = true
+			} else if event.Type == gin.Press {
+				gp.left_drag = true
 			}
 			return true
 		}

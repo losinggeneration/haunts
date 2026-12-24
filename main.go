@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"math/rand"
 	"os"
 	"path/filepath"
@@ -91,16 +92,27 @@ type draggerZoomer interface {
 	Zoom(float64)
 }
 
-func draggingAndZooming(dz draggerZoomer) {
+// leftDragMin is how far the mouse has to move, in ui pixels, with the left
+// button down before it drags the house rather than clicking.
+const leftDragMin = 5
+
+// How far the mouse has moved since a left drag might have started.
+var leftMoved float64
+
+// draggingAndZooming moves the view of the house.  The wheel always zooms
+// with space held, and without it too when wheelZooms.  leftDrag says the
+// left button is down somewhere it can drag the house.
+func draggingAndZooming(dz draggerZoomer, wheelZooms, leftDrag bool) {
 	if ui.FocusWidget() != nil {
 		dragging = false
 		zooming = false
+		leftMoved = 0
 		hideCursor(false)
 		return
 	}
 
 	var zoom float64
-	if gin.In().GetKey(gin.Space).FramePressAmt() > 0 {
+	if wheelZooms || gin.In().GetKey(gin.Space).FramePressAmt() > 0 {
 		zoom = gin.In().GetKey(gin.MouseWheelVertical).FramePressAmt()
 	}
 	dz.Zoom(zoom / 100)
@@ -108,15 +120,16 @@ func draggingAndZooming(dz draggerZoomer) {
 	dz.Zoom(key_map["zoom in"].FramePressAmt() / 20)
 	dz.Zoom(-key_map["zoom out"].FramePressAmt() / 20)
 
-	if key_map["drag"].IsDown() != dragging {
-		dragging = !dragging
+	mx := gin.In().GetKey(gin.MouseXAxis).FramePressAmt()
+	my := gin.In().GetKey(gin.MouseYAxis).FramePressAmt()
+	if leftDrag {
+		leftMoved += math.Abs(mx) + math.Abs(my)
+	} else {
+		leftMoved = 0
 	}
-	if dragging {
-		mx := gin.In().GetKey(gin.MouseXAxis).FramePressAmt()
-		my := gin.In().GetKey(gin.MouseYAxis).FramePressAmt()
-		if mx != 0 || my != 0 {
-			dz.Drag(-mx, my)
-		}
+	dragging = key_map["drag"].IsDown() || leftMoved >= leftDragMin
+	if dragging && (mx != 0 || my != 0) {
+		dz.Drag(-mx, my)
 	}
 
 	if (dragging || zooming) != hiding {
@@ -130,12 +143,13 @@ func gameMode() {
 		return
 	}
 	if game_panel.Active() {
-		draggingAndZooming(game_panel.GetViewer())
+		mx, my := gin.In().GetCursor("Mouse").Point()
+		draggingAndZooming(game_panel.GetViewer(), game_panel.OverHouse(mx, my), game_panel.LeftDragging())
 	}
 }
 
 func editMode() {
-	draggingAndZooming(editor.GetViewer())
+	draggingAndZooming(editor.GetViewer(), false, false)
 	if ui.FocusWidget() == nil {
 		for name := range editors {
 			if key_map[fmt.Sprintf("%s editor", name)].FramePressCount() > 0 && ui.FocusWidget() == nil {
