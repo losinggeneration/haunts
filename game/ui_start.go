@@ -18,6 +18,7 @@ type startLayout struct {
 		Versus  Button
 		Online  Button
 		Options Button
+		Quit    Button
 	}
 	Background texture.Object
 }
@@ -42,6 +43,7 @@ func InsertStartMenu(ui gui.WidgetParent) error {
 		&sm.layout.Menu.Versus,
 		&sm.layout.Menu.Online,
 		&sm.layout.Menu.Options,
+		&sm.layout.Menu.Quit,
 	}
 	sm.layout.Menu.Credits.f = func(interface{}) {
 		ui.RemoveChild(&sm)
@@ -70,6 +72,11 @@ func InsertStartMenu(ui gui.WidgetParent) error {
 		ui.RemoveChild(&sm)
 		if err := InsertOptionsMenu(ui); err != nil {
 			base.Error().Printf("Unable to make Options Menu: %v", err)
+		}
+	}
+	sm.layout.Menu.Quit.f = func(interface{}) {
+		if Quit != nil {
+			Quit()
 		}
 	}
 	sm.layout.Menu.Online.f = func(interface{}) {

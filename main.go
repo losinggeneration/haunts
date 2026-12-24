@@ -237,6 +237,7 @@ func main() {
 		panic(err)
 	}
 	game.ApplyWindow = applySettings
+	game.Quit = func() { quitWanted = true }
 	game.WindowSizes = fittingSizes
 	defer sdl.Quit()
 	sound.Init()

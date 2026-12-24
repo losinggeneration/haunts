@@ -18,6 +18,9 @@ var (
 
 	// WindowSizes returns the window sizes to choose from.
 	WindowSizes func() [][2]int
+
+	// Quit ends the game.
+	Quit func()
 )
 
 type optionsLayout struct {
