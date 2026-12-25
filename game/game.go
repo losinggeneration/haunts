@@ -379,6 +379,15 @@ func spawnEnts(g *Game, ents []*Entity, spawns []*house.SpawnPoint) {
 	}
 }
 
+// menuAfter is the menu to go to once this game is over: the start menu, or
+// the story's next chapter after a story game.
+func (gp *GamePanel) menuAfter() func(gui.WidgetParent) error {
+	if gp.story != nil {
+		return gp.story.menu
+	}
+	return InsertStartMenu
+}
+
 func (gp *GamePanel) GetViewer() house.Viewer {
 	return gp.game.viewer
 }

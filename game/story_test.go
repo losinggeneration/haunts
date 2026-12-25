@@ -61,6 +61,8 @@ func TestVictor(t *testing.T) {
 		{"ui/dialog/Lvl05/Lvl_05_Victory_Denizens.json", "Denizens"},
 		{"ui/dialog/Lvl05/Lvl_05_Opening_Denizens.json", ""},
 		{"ui/dialog/Lvl05/Lvl_05_Master_Attacked_Intruders.json", ""},
+		{"ui/dialog/tutorial/Finale_Tutorial_Intruders.json", "Intruders"},
+		{"ui/dialog/tutorial/Finale_Tutorial_Denizens.json", "Denizens"},
 		{"ui/dialog/gave_up.json", ""},
 	}
 	for _, tt := range tests {
@@ -90,6 +92,32 @@ func TestStoryWon(t *testing.T) {
 		base.LoadSettings() // what the next run sees
 		if got := base.GetSettings().Story; !maps.Equal(got, step.want) {
 			t.Fatalf("after %s won %s: %v, want %v", step.side, step.script, got, step.want)
+		}
+	}
+}
+
+// After a story game the chapters come back with the next one to play
+// picked: the one after it if it was won, otherwise the same one again.
+func TestStoryNext(t *testing.T) {
+	var levels []OptionBasic
+	for _, id := range []string{"Tutorial01.lua", "Lvl01.lua", "Lvl02.lua", "Lvl10.lua"} {
+		levels = append(levels, OptionBasic{Id: id})
+	}
+	tests := []struct {
+		script   string
+		finished bool
+		want     string
+	}{
+		{"Tutorial01.lua", true, "Lvl01.lua"},
+		{"Tutorial01.lua", false, "Tutorial01.lua"},
+		{"Lvl01.lua", true, "Lvl02.lua"},
+		{"Lvl02.lua", false, "Lvl02.lua"},
+		{"Lvl10.lua", true, "Lvl10.lua"},
+		{"Lvl05.lua", true, "Lvl05.lua"},
+	}
+	for _, tt := range tests {
+		if got := storyNext(levels, tt.script, tt.finished); got != tt.want {
+			t.Errorf("storyNext(%q, %v) = %q, want %q", tt.script, tt.finished, got, tt.want)
 		}
 	}
 }

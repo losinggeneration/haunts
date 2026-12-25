@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"path/filepath"
+	"slices"
 
 	"github.com/MobRulesGames/haunts/algorithm"
 	"github.com/MobRulesGames/haunts/base"
@@ -226,6 +227,10 @@ type Chooser struct {
 	// Set once Back or Next was clicked. The script removes this widget a bit
 	// later, and anything that is clicked until then has to be ignored.
 	finished bool
+
+	// The option to scroll to, once the icons have loaded and it's known
+	// how far down it is.  The first one needs no scrolling.
+	scroll_to int
 }
 
 // makeChooserFromOptionBasicsFile makes a chooser from a json list of
@@ -254,12 +259,13 @@ func InsertMapChooser(ui gui.WidgetParent, only map[string]bool, chosen func(str
 	if only != nil {
 		algorithm.Choose(&bops, func(ob OptionBasic) bool { return only[ob.Id] })
 	}
-	return insertChooser(ui, bops, nil, chosen, resert)
+	return insertChooser(ui, bops, nil, "", chosen, resert)
 }
 
 // insertChooser offers bops to pick one from, greyed out where open says it
-// can't be picked yet.  Every one can if open is nil.
-func insertChooser(ui gui.WidgetParent, bops []OptionBasic, open func(id string) bool, chosen func(string), resert func(ui gui.WidgetParent) error) error {
+// can't be picked yet.  Every one can if open is nil.  The one with the id
+// picked starts out picked, and scrolled to.
+func insertChooser(ui gui.WidgetParent, bops []OptionBasic, open func(id string) bool, picked string, chosen func(string), resert func(ui gui.WidgetParent) error) error {
 	datadir := base.GetDataDir()
 	var opts []Option
 	algorithm.Map(bops, &opts, func(ob OptionBasic) Option { return &ob })
@@ -323,6 +329,13 @@ func insertChooser(ui gui.WidgetParent, bops []OptionBasic, open func(id string)
 	ch.info_region = gui.Region{
 		Point: gui.Point{X: ch.layout.Info.X, Y: ch.layout.Info.Y},
 		Dims:  gui.Dims{Dx: ch.layout.Info.Dx, Dy: ch.layout.Info.Dy},
+	}
+	for i, opt := range ch.options {
+		if opt.String() == picked && ch.selector(i, ch.selected, false) {
+			ch.selector(i, ch.selected, true)
+			ch.scroll_to = i
+			break
+		}
 	}
 	ui.AddChild(&ch)
 	return nil
@@ -448,6 +461,14 @@ func (c *Chooser) Think(g *gui.Gui, t int64) {
 	dt := t - c.last_t
 	c.last_t = t
 	c.layout.Options.Height = c.optionsHeight()
+	if c.scroll_to > 0 && !slices.ContainsFunc(c.options, func(opt Option) bool { return opt.Height() == 0 }) {
+		above := 0
+		for _, opt := range c.options[:c.scroll_to] {
+			above += opt.Height()
+		}
+		c.layout.Options.Scroll(float64(above))
+		c.scroll_to = 0
+	}
 	c.layout.Options.Think(dt)
 	if c.mx == 0 && c.my == 0 {
 		c.mx, c.my = gin.In().GetCursor("Mouse").Point()

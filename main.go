@@ -302,18 +302,18 @@ func main() {
 	editor = editors[editor_name]
 
 	edit_mode := false
-	game.Restart = func() {
+	game.Restart = func(menu func(gui.WidgetParent) error) {
 		base.Log().Printf("Restarting...")
 		ui.RemoveChild(game_box)
 		game_box = &lowerLeftTable{gui.MakeAnchorBox(gui.Dims{Dx: 1024, Dy: 768})}
-		err = game.InsertStartMenu(game_box)
+		err = menu(game_box)
 		if err != nil {
 			panic(err)
 		}
 		ui.AddChild(game_box)
 		base.Log().Printf("Restarted")
 	}
-	game.Restart()
+	game.Restart(game.InsertStartMenu)
 
 	if base.IsDevel() {
 		ui.AddChild(base.MakeConsole())

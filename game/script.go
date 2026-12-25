@@ -1808,7 +1808,7 @@ func endGameFunc(gp *GamePanel) lua.LuaGoFunction {
 		defer gp.script.syncEnd()
 		gp.game.Ents = nil
 		gp.game.Think(1) // This should clean things up
-		Restart()
+		Restart(gp.menuAfter())
 		// Nothing is left that the rest of the script could work with.
 		base.Log().Printf("The game is over, stopping its script.")
 		LuaSetExecutionLimit(L, 1)

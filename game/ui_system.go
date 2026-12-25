@@ -11,7 +11,8 @@ import (
 	"github.com/go-gl/gl/v2.1/gl"
 )
 
-var Restart func()
+// Restart ends the game and puts up menu.
+var Restart func(menu func(gui.WidgetParent) error)
 
 type systemLayout struct {
 	Main Button
@@ -67,7 +68,7 @@ func MakeSystemMenu(gp *GamePanel, player *Player) (gui.Widget, error) {
 		gp.game.Ents = nil
 		gp.game.Think(1) // This should clean things up
 		ui.DropFocus()
-		Restart()
+		Restart(gp.menuAfter())
 	}
 
 	sm.layout.Sub.Save.Entry.text = player.Name
