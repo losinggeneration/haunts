@@ -120,8 +120,10 @@ func draggingAndZooming(dz draggerZoomer, wheelZooms, leftDrag bool) {
 	dz.Zoom(key_map["zoom in"].FramePressAmt() / 20)
 	dz.Zoom(-key_map["zoom out"].FramePressAmt() / 20)
 
-	mx := gin.In().GetKey(gin.MouseXAxis).FramePressAmt()
-	my := gin.In().GetKey(gin.MouseYAxis).FramePressAmt()
+	// The sum, since a frame can have many motion events and FramePressAmt
+	// only has the last.
+	mx := gin.In().GetKey(gin.MouseXAxis).FramePressSum()
+	my := gin.In().GetKey(gin.MouseYAxis).FramePressSum()
 	if leftDrag {
 		leftMoved += math.Abs(mx) + math.Abs(my)
 	} else {

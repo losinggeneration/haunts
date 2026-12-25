@@ -212,7 +212,8 @@ func (hv *HouseViewer) SetBounds() {
 }
 
 func (hv *HouseViewer) Drag(dx, dy float64) {
-	v := dragFocus(hv.fx, hv.fy, dx, dy, hv.zoom, hv.turn)
+	hv.floor, hv.ifloor, _, _, _, _ = makeRoomMats(&roomDef{}, hv.Render_region, hv.fx, hv.fy, hv.angle, hv.zoom, hv.turn)
+	v := dragFocus(hv.floor, hv.ifloor, hv.Render_region, hv.fx, hv.fy, dx, dy)
 	if hv.bounds.on {
 		hv.fx = clamp(v.X(), hv.bounds.min.x, hv.bounds.max.x)
 		hv.fy = clamp(v.Y(), hv.bounds.min.y, hv.bounds.max.y)
@@ -224,9 +225,8 @@ func (hv *HouseViewer) Drag(dx, dy float64) {
 }
 
 // Turn turns the view a quarter turn.
-// ponytail: only one turn for now, to see how the art holds up from there.
 func (hv *HouseViewer) Turn() {
-	hv.turn = (hv.turn + 1) % 2
+	hv.turn = (hv.turn + 1) % 4
 }
 
 func (hv *HouseViewer) Focus(bx, by float64) {

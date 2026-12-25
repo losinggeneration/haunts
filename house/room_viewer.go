@@ -126,21 +126,21 @@ func (rv *RoomViewer) AdjAngle(ang float32) {
 }
 
 func (rv *RoomViewer) Drag(dx, dy float64) {
-	rv.fx, rv.fy = dragFocus(rv.fx, rv.fy, dx, dy, rv.zoom, 0).Elem()
+	rv.fx, rv.fy = dragFocus(rv.mat, rv.imat, rv.Render_region, rv.fx, rv.fy, dx, dy).Elem()
 	rv.makeMat()
 }
 
-// dragFocus moves the focus by a distance in the window. The board is rotated
-// by 45 degrees, so the window axes are its diagonals, and turn more quarter
-// turns on top of that.
-func dragFocus(fx, fy float32, dx, dy float64, zoom float32, turn int) mgl32.Vec2 {
-	right, up := mgl32.Vec2{1, -1}, mgl32.Vec2{1, 1}
-	for range turn % 4 {
-		right, up = mgl32.Vec2{right.Y(), -right.X()}, mgl32.Vec2{up.Y(), -up.X()}
+// dragFocus moves the focus so the floor follows the mouse: the board point
+// dx, dy window pixels from the middle of region becomes the new focus, so
+// whatever was under the mouse stays under it at any zoom, tilt or turn.
+func dragFocus(floor, ifloor mgl32.Mat4, region gui.Region, fx, fy float32, dx, dy float64) mgl32.Vec2 {
+	toBoard := func(x, y float32) mgl32.Vec2 {
+		z := d2p(floor, mgl32.Vec3{x, y, 0}, mgl32.Vec3{0, 0, 1})
+		return ifloor.Mul4x1(mgl32.Vec4{x, y, z, 1}).Vec2()
 	}
-	vx := right.Normalize().Mul(float32(dx) / zoom * 2)
-	vy := up.Normalize().Mul(float32(dy) / zoom * 2)
-	return mgl32.Vec2{fx, fy}.Add(vx).Add(vy)
+	cx, cy := float32(region.X)+float32(region.Dx)/2, float32(region.Y)+float32(region.Dy)/2
+	moved := toBoard(cx+float32(dx), cy+float32(dy)).Sub(toBoard(cx, cy))
+	return mgl32.Vec2{fx, fy}.Add(moved)
 }
 
 func (rv *RoomViewer) makeMat() {
