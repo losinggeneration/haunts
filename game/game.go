@@ -375,3 +375,13 @@ func spawnEnts(g *Game, ents []*Entity, spawns []*house.SpawnPoint) {
 func (gp *GamePanel) GetViewer() house.Viewer {
 	return gp.game.viewer
 }
+
+// TurnView turns the view a quarter turn, and everyone with it so they keep
+// looking where they were.
+func (gp *GamePanel) TurnView() {
+	turn := gp.game.viewer.Turned()
+	gp.game.viewer.Turn()
+	for _, ent := range gp.game.Ents {
+		ent.faceAfterViewTurn(turn)
+	}
+}

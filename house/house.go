@@ -593,7 +593,7 @@ func (f *Floor) render(region gui.Region, focusx, focusy, angle, zoom float32, t
 		los_alpha := room.getMaxLosAlpha(los_tex)
 		room.setupGlStuff(turn)
 		// Rooms in front of the focus fade out, front being as the view is turned.
-		vfx, vfy := pointToView(turn, focusx, focusy)
+		vfx, vfy := PointToView(turn, focusx, focusy)
 		vx, vy, vdx, vdy := toView(turn, room.X, room.Y, room.Size.Dx, room.Size.Dy)
 		tx := (vfx + 3) - float32(vx+vdx)
 		if tx < 0 {

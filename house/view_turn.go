@@ -36,8 +36,8 @@ func toView(turn, x, y, dx, dy int) (int, int, int, int) {
 	return x, y, dx, dy
 }
 
-// pointToView is toView for a point.
-func pointToView(turn int, x, y float32) (float32, float32) {
+// PointToView is toView for a point, or for a direction on the board.
+func PointToView(turn int, x, y float32) (float32, float32) {
 	for range turn % 4 {
 		x, y = -y, x
 	}

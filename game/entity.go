@@ -396,6 +396,10 @@ type (
 		// drawn.  User to determine what entity the cursor is over.
 		last_render_width float32
 
+		// The way on the board this entity last turned to face, so it can keep
+		// facing that way when the view turns.  Zero until it turns.
+		face mgl32.Vec2
+
 		// Some methods may require being able to access other entities, so each
 		// entity has a pointer to the game itself.
 		game *Game
@@ -581,20 +585,27 @@ func (e *Entity) Render(pos mgl32.Vec2, width float32) {
 	}
 }
 
-func facing(v mgl32.Vec2) int {
-	fs := []mgl32.Vec2{
-		{-1, -1},
-		{-4, 1},
-		{0, 1},
-		{1, 1},
-		{1, 0},
-		{1, -4},
-	}
+// facings are the ways on the board each of a sprite's facings looks when
+// the view isn't turned.  The art is drawn for the screen, so once the view
+// turns the same facing looks some other way on the board.
+var facings = []mgl32.Vec2{
+	{-1, -1},
+	{-4, 1},
+	{0, 1},
+	{1, 1},
+	{1, 0},
+	{1, -4},
+}
 
+// viewFacing returns the facing that looks the way dir does on the board in
+// a view turned turn quarter turns.
+func viewFacing(turn int, dir mgl32.Vec2) int {
+	x, y := house.PointToView(turn, dir.X(), dir.Y())
+	v := mgl32.Vec2{x, y}
 	var max float32
 	ret := 0
-	for i := range fs {
-		dot := fs[i].Normalize().Dot(v)
+	for i := range facings {
+		dot := facings[i].Normalize().Dot(v)
 		if dot > max {
 			max = dot
 			ret = i
@@ -603,11 +614,40 @@ func facing(v mgl32.Vec2) int {
 	return ret
 }
 
+// boardDir is the way on the board facing f looks in a view turned turn
+// quarter turns.
+func boardDir(turn, f int) mgl32.Vec2 {
+	x, y := house.PointToView(4-turn%4, facings[f].X(), facings[f].Y())
+	return mgl32.Vec2{x, y}
+}
+
+func (e *Entity) viewTurn() int {
+	if e.game == nil || e.game.viewer == nil {
+		return 0
+	}
+	return e.game.viewer.Turned()
+}
+
 func (e *Entity) TurnToFace(x, y int) {
 	target := mgl32.Vec2{float32(x), float32(y)}
 	source := mgl32.Vec2{float32(e.X), float32(e.Y)}
-	seg := target.Sub(source)
-	target_facing := facing(seg)
+	e.face = target.Sub(source)
+	e.turnTo(viewFacing(e.viewTurn(), e.face))
+}
+
+// faceAfterViewTurn turns e so it keeps looking the same way on the board
+// after the view turned from turn quarter turns to the next.
+func (e *Entity) faceAfterViewTurn(turn int) {
+	if e.sprite.sp == nil {
+		return
+	}
+	if e.face == (mgl32.Vec2{}) {
+		e.face = boardDir(turn, e.sprite.sp.StateFacing())
+	}
+	e.turnTo(viewFacing(turn+1, e.face))
+}
+
+func (e *Entity) turnTo(target_facing int) {
 	f_diff := target_facing - e.sprite.sp.StateFacing()
 	if f_diff != 0 {
 		f_diff = (f_diff + 6) % 6

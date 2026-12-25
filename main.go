@@ -148,9 +148,7 @@ func gameMode() {
 		mx, my := gin.In().GetCursor("Mouse").Point()
 		draggingAndZooming(game_panel.GetViewer(), game_panel.OverHouse(mx, my), game_panel.LeftDragging())
 		if ui.FocusWidget() == nil && key_map["turn view"].FramePressCount() > 0 {
-			if t, ok := game_panel.GetViewer().(interface{ Turn() }); ok {
-				t.Turn()
-			}
+			game_panel.TurnView()
 		}
 	}
 }

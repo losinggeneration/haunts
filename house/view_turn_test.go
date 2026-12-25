@@ -45,7 +45,7 @@ func TestToView(t *testing.T) {
 		if got := [4]int{x, y, dx, dy}; got != tt.want {
 			t.Errorf("%s: toView = %v, want %v", tt.name, got, tt.want)
 		}
-		bx, by := pointToView(tt.turn, float32(tt.backx), float32(tt.backy))
+		bx, by := PointToView(tt.turn, float32(tt.backx), float32(tt.backy))
 		if int(bx) != x+dx || int(by) != y+dy {
 			t.Errorf("%s: back corner went to %v, %v, want %v, %v", tt.name, bx, by, x+dx, y+dy)
 		}

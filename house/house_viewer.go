@@ -229,6 +229,11 @@ func (hv *HouseViewer) Turn() {
 	hv.turn = (hv.turn + 1) % 4
 }
 
+// Turned returns how many quarter turns the view is turned.
+func (hv *HouseViewer) Turned() int {
+	return hv.turn
+}
+
 func (hv *HouseViewer) Focus(bx, by float64) {
 	hv.targetx = float32(bx)
 	hv.targety = float32(by)
