@@ -20,6 +20,10 @@ type Settings struct {
 
 	// Whether the title art shows behind the house during a game.
 	Backdrop bool
+
+	// Story is how far through the story each side has got, Intruders and
+	// Denizens, as the last chapter won.  The one after it is open next.
+	Story map[string]int
 }
 
 // DefaultSettings are used for anything that hasn't been saved yet.

@@ -35,8 +35,8 @@ type dialogLayoutSpec struct {
 }
 
 type dialogLayout struct {
-	Background texture.Object
-	Next, Prev Button
+	Background       texture.Object
+	Next, Prev, Skip Button
 
 	Formats map[string]dialogLayoutSpec
 }
@@ -57,6 +57,25 @@ type dialogData struct {
 
 	prev     []string
 	cur_page string
+}
+
+// skip returns the page that skipping the text from page cur lands on,
+// which is the next one that asks something, or "" if the dialog ends
+// before any does.
+func (d *dialogData) skip(cur string) string {
+	seen := map[string]bool{}
+	for !seen[cur] {
+		seen[cur] = true
+		sections := d.Pages[cur].Sections
+		if len(sections) != 1 {
+			return cur
+		}
+		if sections[0].Next == "" {
+			return ""
+		}
+		cur = sections[0].Next
+	}
+	return cur
 }
 
 func (d *dialogData) process(m map[string]string) {
@@ -138,6 +157,7 @@ func MakeDialogBox(source string, args map[string]string) (*MediumDialogBox, <-c
 	mdb.buttons = []*Button{
 		&mdb.layout.Next,
 		&mdb.layout.Prev,
+		&mdb.layout.Skip,
 	}
 
 	mdb.result = make(chan string, 1)
@@ -161,6 +181,26 @@ func MakeDialogBox(source string, args map[string]string) (*MediumDialogBox, <-c
 				mdb.format = mdb.layout.Formats[mdb.data.Pages[mdb.data.cur_page].Format]
 			}
 		}
+	}
+
+	// Skip gets past the story, on a replay say, but never past a question.
+	mdb.layout.Skip.key = gin.Escape
+	mdb.layout.Skip.valid_func = func() bool {
+		return len(mdb.data.Pages[mdb.data.cur_page].Sections) == 1
+	}
+	mdb.layout.Skip.f = func(interface{}) {
+		if mdb.done || len(mdb.data.Pages[mdb.data.cur_page].Sections) != 1 {
+			return
+		}
+		next := mdb.data.skip(mdb.data.cur_page)
+		if next == "" {
+			close(mdb.result)
+			mdb.done = true
+			return
+		}
+		mdb.data.prev = append(mdb.data.prev, mdb.data.cur_page)
+		mdb.data.cur_page = next
+		mdb.format = mdb.layout.Formats[mdb.data.Pages[mdb.data.cur_page].Format]
 	}
 
 	mdb.layout.Prev.valid_func = func() bool {
@@ -279,6 +319,11 @@ func (mdb *MediumDialogBox) Draw(region gui.Region) {
 	gl.Color4ub(255, 255, 255, 255)
 	mdb.layout.Background.Data().RenderNatural(region.X, region.Y)
 	for _, button := range mdb.buttons {
+		if button == &mdb.layout.Skip && !button.valid {
+			// Or a click on an answer where it was would go to it.
+			button.bounds.dx, button.bounds.dy = 0, 0
+			continue
+		}
 		button.RenderAt(region.X, region.Y)
 	}
 

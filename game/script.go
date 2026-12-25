@@ -782,6 +782,10 @@ func chooserFromFile(gp *GamePanel) lua.LuaGoFunction {
 		if !LuaCheckParamsOk(L, "ChooserFromFile", LuaString) {
 			return 0
 		}
+		if gp.story != nil && L.ToString(-1) == storySideChooser {
+			pushStrings(L, []string{gp.story.side})
+			return 1
+		}
 		gp.script.syncStart()
 		defer gp.script.syncEnd()
 		path := filepath.Join(base.GetDataDir(), L.ToString(-1))
@@ -1089,6 +1093,9 @@ func dialogBox(gp *GamePanel) lua.LuaGoFunction {
 		gp.script.syncStart()
 		defer gp.script.syncEnd()
 		path := L.ToString(1)
+		if gp.story != nil && victor(path) == gp.story.side {
+			gp.story.won()
+		}
 		var args map[string]string
 		if L.GetTop() > 1 {
 			args = make(map[string]string)

@@ -15,6 +15,7 @@ type startLayout struct {
 		X, Y    int
 		Texture texture.Object
 		Credits Button
+		Story   Button
 		Versus  Button
 		Online  Button
 		Options Button
@@ -40,6 +41,7 @@ func InsertStartMenu(ui gui.WidgetParent) error {
 	}
 	sm.buttons = []ButtonLike{
 		&sm.layout.Menu.Credits,
+		&sm.layout.Menu.Story,
 		&sm.layout.Menu.Versus,
 		&sm.layout.Menu.Online,
 		&sm.layout.Menu.Options,
@@ -51,6 +53,12 @@ func InsertStartMenu(ui gui.WidgetParent) error {
 		if err != nil {
 			base.Error().Printf("Unable to make Credits Menu: %v", err)
 			return
+		}
+	}
+	sm.layout.Menu.Story.f = func(interface{}) {
+		ui.RemoveChild(&sm)
+		if err := InsertStoryMenu(ui); err != nil {
+			base.Error().Printf("Unable to make Story Menu: %v", err)
 		}
 	}
 	sm.layout.Menu.Versus.f = func(interface{}) {

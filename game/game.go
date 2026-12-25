@@ -31,6 +31,9 @@ type GamePanel struct {
 	// Set by a left click on the house that didn't do anything, so that
 	// moving the mouse with the button still down drags the house around.
 	left_drag bool
+
+	// Set if this game is part of the story.
+	story *story
 }
 
 // OverHouse returns true if x, y is over the house rather than the main bar.
@@ -48,7 +51,11 @@ func (gp *GamePanel) LeftDragging() bool {
 }
 
 func MakeGamePanel(script string, p *Player, data map[string]string, game_key mrgnet.GameKey) *GamePanel {
-	var gp GamePanel
+	return makeGamePanel(script, p, data, game_key, nil)
+}
+
+func makeGamePanel(script string, p *Player, data map[string]string, game_key mrgnet.GameKey, s *story) *GamePanel {
+	gp := GamePanel{story: s}
 	gp.AnchorBox = gui.MakeAnchorBox(gui.Dims{Dx: 1024, Dy: 768})
 	if p == nil {
 		p = &Player{}

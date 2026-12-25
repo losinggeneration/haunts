@@ -16,6 +16,15 @@
       "Path": "ui/arrow_rf.png"
     }
   },
+  "Skip":{
+    "X": 507,
+    "Y": 58,
+    "Text":{
+      "String": "Skip",
+      "Size": 18,
+      "Justification": "center"
+    }
+  },
   "Formats": {
     "NoOptionsNoImage": {
       "Sections":[

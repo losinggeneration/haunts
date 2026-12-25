@@ -254,6 +254,13 @@ func InsertMapChooser(ui gui.WidgetParent, only map[string]bool, chosen func(str
 	if only != nil {
 		algorithm.Choose(&bops, func(ob OptionBasic) bool { return only[ob.Id] })
 	}
+	return insertChooser(ui, bops, nil, chosen, resert)
+}
+
+// insertChooser offers bops to pick one from, greyed out where open says it
+// can't be picked yet.  Every one can if open is nil.
+func insertChooser(ui gui.WidgetParent, bops []OptionBasic, open func(id string) bool, chosen func(string), resert func(ui gui.WidgetParent) error) error {
+	datadir := base.GetDataDir()
 	var opts []Option
 	algorithm.Map(bops, &opts, func(ob OptionBasic) Option { return &ob })
 	for _, opt := range opts {
@@ -261,7 +268,7 @@ func InsertMapChooser(ui gui.WidgetParent, only map[string]bool, chosen func(str
 	}
 
 	var ch Chooser
-	err = base.LoadAndProcessObject(filepath.Join(datadir, "ui", "chooser", "layout.json"), "json", &ch.layout)
+	err := base.LoadAndProcessObject(filepath.Join(datadir, "ui", "chooser", "layout.json"), "json", &ch.layout)
 	if err != nil {
 		base.Error().Printf("Unable to insert MapChooser: %v", err)
 		return err
@@ -304,10 +311,14 @@ func InsertMapChooser(ui gui.WidgetParent, only map[string]bool, chosen func(str
 		return ch.selector(-1, ch.selected, false)
 	}
 	ch.min, ch.max = 1, 1
-	if ch.min == 1 && ch.max == 1 {
-		ch.selector = SelectExactlyOne
-	} else {
-		ch.selector = SelectInRange(ch.min, ch.max)
+	ch.selector = SelectExactlyOne
+	if open != nil {
+		ch.selector = func(index int, selected map[int]bool, doit bool) bool {
+			if index >= 0 && !open(ch.options[index].String()) {
+				return false
+			}
+			return SelectExactlyOne(index, selected, doit)
+		}
 	}
 	ch.info_region = gui.Region{
 		Point: gui.Point{X: ch.layout.Info.X, Y: ch.layout.Info.Y},

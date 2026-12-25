@@ -10,16 +10,25 @@
     },
     "Credits": {
       "X": 805,
-      "Y": 299,
+      "Y": 295,
       "Text": {
         "String": "Credits",
         "Size": 18,
         "Justification": "center"
       }
     },
+    "Story": {
+      "X": 805,
+      "Y": 447,
+      "Text": {
+        "String": "Story",
+        "Size": 18,
+        "Justification": "center"
+      }
+    },
     "Versus": {
       "X": 805,
-      "Y": 437,
+      "Y": 409,
       "Text": {
         "String": "Versus Mode",
         "Size": 18,
@@ -28,7 +37,7 @@
     },
     "Online": {
       "X": 805,
-      "Y": 391,
+      "Y": 371,
       "Text": {
         "String": "Play Online",
         "Size": 18,
@@ -37,7 +46,7 @@
     },
     "Options": {
       "X": 805,
-      "Y": 345,
+      "Y": 333,
       "Text": {
         "String": "Options",
         "Size": 18,
@@ -46,7 +55,7 @@
     },
     "Quit": {
       "X": 805,
-      "Y": 253,
+      "Y": 257,
       "Text": {
         "String": "Quit",
         "Size": 18,
