@@ -81,3 +81,40 @@ func TestPickUpThenEscape(t *testing.T) {
 		})
 	}
 }
+
+func TestFadeWalls(t *testing.T) {
+	const solid, faded = 255, fadedWall
+	// want is each wall of a, b and c, by WallFacing: NearLeft, NearRight,
+	// FarLeft, FarRight.
+	tests := []struct {
+		name   string
+		turn   int
+		open   bool
+		hidden string // the room that can't be seen
+		want   [3][4]byte
+	}{
+		{"closed", 0, false, "", [3][4]byte{{solid, solid, solid, solid}, {solid, solid, solid, solid}, {solid, solid, solid, solid}}},
+		{"open", 0, true, "", [3][4]byte{{solid, solid, faded, faded}, {solid, solid, solid, solid}, {solid, solid, solid, solid}}},
+		{"open into one that can't be seen", 0, true, "b", [3][4]byte{{solid, solid, solid, faded}, {solid, solid, solid, solid}, {solid, solid, solid, solid}}},
+		{"quarter turn", 1, true, "", [3][4]byte{{solid, solid, solid, faded}, {solid, faded, solid, solid}, {solid, solid, solid, solid}}},
+		{"half turn", 2, true, "", [3][4]byte{{solid, solid, solid, solid}, {solid, faded, solid, solid}, {faded, solid, solid, solid}}},
+		{"three quarters", 3, true, "", [3][4]byte{{solid, solid, faded, solid}, {solid, solid, solid, solid}, {faded, solid, solid, solid}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f, a, b, c := threeRooms()
+			names := map[*Room]string{a: "a", b: "b", c: "c"}
+			for _, r := range f.Rooms {
+				for _, d := range r.Doors {
+					d.SetOpened(tt.open)
+				}
+			}
+			f.fadeWalls(tt.turn, func(r *Room) bool { return names[r] != tt.hidden })
+			for i, r := range []*Room{a, b, c} {
+				if r.wall_alpha != tt.want[i] {
+					t.Errorf("%s's walls = %v, want %v", names[r], r.wall_alpha, tt.want[i])
+				}
+			}
+		})
+	}
+}

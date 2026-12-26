@@ -1,7 +1,6 @@
 package house
 
 import (
-	"image"
 	"math"
 	"path/filepath"
 	"unsafe"
@@ -26,13 +25,8 @@ type Room struct {
 
 	temporary, invalid bool
 
-	// whether or not to draw the walls transparent
-	far_left struct {
-		wall_alpha byte
-	}
-	far_right struct {
-		wall_alpha byte
-	}
+	// How opaque each wall is drawn, by WallFacing.  See fadeWalls.
+	wall_alpha [4]byte
 
 	// opengl stuff
 	// Vertex buffer storing the vertices of the room as well as the texture
@@ -618,45 +612,8 @@ func (f *Floor) render(region gui.Region, focusx, focusy, angle, zoom float32, t
 		// room.render(floor, left, right, , 255)
 	}
 
-	// Second pass - this time we fill in the alpha that we should use for the
-	// doors, using the values we've already calculated in the first pass.
-	for _, r1 := range f.Rooms {
-		r1.far_right.wall_alpha = 255
-		r1.far_left.wall_alpha = 255
-		// ponytail: walls only see through to the next room without a turn.
-		if turn != 0 {
-			continue
-		}
-		for _, r2 := range f.Rooms {
-			if r1 == r2 {
-				continue
-			}
-			left, right := r2.getNearWallAlpha(los_tex)
-			r1_rect := image.Rect(r1.X, r1.Y+r1.Size.Dy, r1.X+r1.Size.Dx, r1.Y+r1.Size.Dy+1)
-			r2_rect := image.Rect(r2.X, r2.Y, r2.X+r2.Size.Dx, r2.Y+r2.Size.Dy)
-			if r1_rect.Overlaps(r2_rect) {
-				// If there is an open door between the two then we'll tone down the
-				// alpha, otherwise we won't treat it any differently
-				for _, d1 := range r1.Doors {
-					for _, d2 := range r2.Doors {
-						if d1 == d2 {
-							r1.far_left.wall_alpha = byte((int(left) * 200) >> 8)
-						}
-					}
-				}
-			}
-			r1_rect = image.Rect(r1.X+r1.Size.Dx, r1.Y, r1.X+r1.Size.Dx+1, r1.Y+r1.Size.Dy)
-			if r1_rect.Overlaps(r2_rect) {
-				for _, d1 := range r1.Doors {
-					for _, d2 := range r2.Doors {
-						if d1 == d2 {
-							r1.far_right.wall_alpha = byte((int(right) * 200) >> 8)
-						}
-					}
-				}
-			}
-		}
-	}
+	// Second pass - the walls in front of rooms that can be seen.
+	f.fadeWalls(turn, func(r *Room) bool { return los_map[r] > 5 })
 
 	// Third pass - now that we know what alpha to use on the rooms, walls, and
 	// doors we can actually render everything.  We still need to go back to
@@ -669,6 +626,27 @@ func (f *Floor) render(region gui.Region, focusx, focusy, angle, zoom float32, t
 		v := alpha_map[room]
 		if los_map[room] > 5 {
 			room.render(floor, left, right, zoom, turn, v, drawables, los_tex, floor_drawers)
+		}
+	}
+}
+
+// fadedWall is how opaque a wall is drawn when a room can be seen through it.
+const fadedWall = 191
+
+// fadeWalls works out how opaque each room's walls are drawn for turn.  A
+// back wall with an open door into a room that can be seen is faded, since
+// that room is drawn behind it and the wall would hide whatever is standing
+// on the other side of the door.
+func (f *Floor) fadeWalls(turn int, visible func(*Room) bool) {
+	for _, room := range f.Rooms {
+		room.wall_alpha = [4]byte{255, 255, 255, 255}
+		for _, door := range room.Doors {
+			if !door.IsOpened() || !isBackWall(turn, door.Facing) {
+				continue
+			}
+			if other, _ := f.FindMatchingDoor(room, door); other != nil && visible(other) {
+				room.wall_alpha[door.Facing] = fadedWall
+			}
 		}
 	}
 }

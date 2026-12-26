@@ -204,40 +204,6 @@ func (room *Room) renderFurniture(floor mgl32.Mat4, turn int, base_alpha byte, d
 	}
 }
 
-func (room *Room) getNearWallAlpha(los_tex *LosTexture) (left, right byte) {
-	if los_tex == nil {
-		return 255, 255
-	}
-	pix := los_tex.Pix()
-	v1, v2 := 0, 0
-	for y := room.Y; y < room.Y+room.Size.Dy; y++ {
-		if pix[room.X][y] > LosVisibilityThreshold {
-			v1++
-		}
-		if pix[room.X-1][y] > LosVisibilityThreshold {
-			v2++
-		}
-	}
-	if v1 < v2 {
-		v1 = v2
-	}
-	right = byte((v1 * 255) / room.Size.Dy)
-	v1, v2 = 0, 0
-	for x := room.X; x < room.X+room.Size.Dx; x++ {
-		if pix[x][room.Y] > LosVisibilityThreshold {
-			v1++
-		}
-		if pix[x][room.Y-1] > LosVisibilityThreshold {
-			v2++
-		}
-	}
-	if v1 < v2 {
-		v1 = v2
-	}
-	left = byte((v1 * 255) / room.Size.Dy)
-	return
-}
-
 func (room *Room) getMaxLosAlpha(los_tex *LosTexture) byte {
 	if los_tex == nil {
 		return 255
@@ -327,7 +293,7 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, 
 				}
 				door.TextureData().Bind()
 				R, G, B, A := door.Color()
-				do_color(R, G, B, alphaMult(A, room.far_left.wall_alpha))
+				do_color(R, G, B, alphaMult(A, room.wall_alpha[left_wall]))
 				gl.ClientActiveTexture(gl.TEXTURE0)
 				door.TextureData().Bind()
 				if door.door_glids.floor_buffer != 0 {
@@ -342,7 +308,7 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, 
 			}
 			gl.StencilFunc(gl.NOTEQUAL, 1, 1)
 			gl.StencilOp(gl.KEEP, gl.KEEP, gl.KEEP)
-			do_color(255, 255, 255, room.far_left.wall_alpha)
+			do_color(255, 255, 255, room.wall_alpha[left_wall])
 
 		case &right:
 			gl.StencilFunc(gl.ALWAYS, 1, 1)
@@ -353,7 +319,7 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, 
 				}
 				door.TextureData().Bind()
 				R, G, B, A := door.Color()
-				do_color(R, G, B, alphaMult(A, room.far_right.wall_alpha))
+				do_color(R, G, B, alphaMult(A, room.wall_alpha[right_wall]))
 				gl.ClientActiveTexture(gl.TEXTURE0)
 				door.TextureData().Bind()
 				if door.door_glids.floor_buffer != 0 {
@@ -368,7 +334,7 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, 
 			}
 			gl.StencilFunc(gl.NOTEQUAL, 1, 1)
 			gl.StencilOp(gl.KEEP, gl.KEEP, gl.KEEP)
-			do_color(255, 255, 255, room.far_right.wall_alpha)
+			do_color(255, 255, 255, room.wall_alpha[right_wall])
 
 		case &floor:
 			gl.StencilFunc(gl.ALWAYS, 2, 2)
@@ -471,13 +437,13 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, 
 			if ids.left_buffer != 0 && isBackWall(turn, FarLeft) {
 				gl.StencilFunc(gl.ALWAYS, 1, 1)
 				gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, ids.left_buffer)
-				do_color(R, G, B, alphaMult(A, room.far_left.wall_alpha))
+				do_color(R, G, B, alphaMult(A, room.wall_alpha[FarLeft]))
 				gl.DrawElements(gl.TRIANGLES, ids.left_count, gl.UNSIGNED_SHORT, nil)
 			}
 			if ids.right_buffer != 0 && isBackWall(turn, FarRight) {
 				gl.StencilFunc(gl.ALWAYS, 1, 1)
 				gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, ids.right_buffer)
-				do_color(R, G, B, alphaMult(A, room.far_right.wall_alpha))
+				do_color(R, G, B, alphaMult(A, room.wall_alpha[FarRight]))
 				gl.DrawElements(gl.TRIANGLES, ids.right_count, gl.UNSIGNED_SHORT, nil)
 			}
 		}
