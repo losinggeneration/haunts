@@ -80,6 +80,24 @@ func applySettings(s base.Settings) {
 	}
 }
 
+// saveWindowSize keeps the size the window was dragged to for next time.
+// Full screen and maximized windows aren't the size to open at, and not every
+// window manager keeps to the minimum size.
+func saveWindowSize(w, h int) {
+	w, h = max(w, minWindow[0]), max(h, minWindow[1])
+	s := base.GetSettings()
+	if s.Fullscreen || window.Flags()&(sdl.WINDOW_FULLSCREEN|sdl.WINDOW_MAXIMIZED) != 0 ||
+		(s.Width == w && s.Height == h) {
+		return
+	}
+	s.Width, s.Height = w, h
+	base.SetSettings(s)
+}
+
+// minWindow is the smallest the window goes.  Any smaller and the ui's text
+// is too small to read.  Half the size the ui is laid out for.
+var minWindow = [2]int{512, 375}
+
 // wheelScale turns wheel ticks into the units the ui expects, which were tuned
 // for the bigger deltas that OS X reports.
 const wheelScale = 10
@@ -106,7 +124,7 @@ func openWindow(title string, s base.Settings) error {
 		}
 	}
 	var err error
-	flags := sdl.WINDOW_OPENGL
+	flags := sdl.WINDOW_OPENGL | sdl.WINDOW_RESIZABLE
 	if s.Fullscreen {
 		flags |= sdl.WINDOW_FULLSCREEN
 	}
@@ -114,6 +132,7 @@ func openWindow(title string, s base.Settings) error {
 	if err != nil {
 		return fmt.Errorf("create window: %w", err)
 	}
+	_ = window.SetMinimumSize(int32(minWindow[0]), int32(minWindow[1]))
 	updateViews()
 	glContext, err = sdl.GL_CreateContext(window)
 	if err != nil {
@@ -149,8 +168,13 @@ func think() {
 	var events []gin.OsEvent
 	var event sdl.Event
 	for sdl.PollEvent(&event) {
-		if event.Type == sdl.EVENT_QUIT {
+		switch event.Type {
+		case sdl.EVENT_QUIT:
 			quitWanted = true
+			continue
+		case sdl.EVENT_WINDOW_RESIZED:
+			e := event.WindowEvent()
+			saveWindowSize(int(e.Data1), int(e.Data2))
 			continue
 		}
 		events = append(events, ginEvents(&event)...)

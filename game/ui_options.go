@@ -109,8 +109,9 @@ func changeSettings(s base.Settings) {
 	}
 }
 
-// nextSize returns the size after current in sizes, going back to the first
-// after the last one or when current isn't one of them.
+// nextSize returns the size after current in sizes, smallest first.  For a
+// window that was dragged to some other size that's the first one wider than
+// it.  After the last it goes back to the first.
 func nextSize(sizes [][2]int, current [2]int) [2]int {
 	if len(sizes) == 0 {
 		return current
@@ -118,6 +119,11 @@ func nextSize(sizes [][2]int, current [2]int) [2]int {
 	for i, s := range sizes {
 		if s == current {
 			return sizes[(i+1)%len(sizes)]
+		}
+	}
+	for _, s := range sizes {
+		if s[0] > current[0] {
+			return s
 		}
 	}
 	return sizes[0]

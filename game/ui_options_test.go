@@ -12,7 +12,9 @@ func TestNextSize(t *testing.T) {
 	}{
 		{"next", sizes, [2]int{1024, 750}, [2]int{1280, 938}},
 		{"around", sizes, [2]int{1536, 1125}, [2]int{1024, 750}},
-		{"not one of them", sizes, [2]int{800, 600}, [2]int{1024, 750}},
+		{"smaller than all", sizes, [2]int{800, 600}, [2]int{1024, 750}},
+		{"dragged between", sizes, [2]int{1100, 800}, [2]int{1280, 938}},
+		{"dragged past the last", sizes, [2]int{2000, 1400}, [2]int{1024, 750}},
 		{"only one", sizes[:1], [2]int{1024, 750}, [2]int{1024, 750}},
 		{"none", nil, [2]int{800, 600}, [2]int{800, 600}},
 	}
