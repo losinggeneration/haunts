@@ -97,7 +97,7 @@ type roomVertex struct {
 type plane struct {
 	index_buffer uint32
 	texture      texture.Object
-	mat          *mgl32.Mat4
+	wall         WallFacing // or onFloor
 }
 
 func visibilityOfObject(xoff, yoff int, ro RectObject, los_tex *LosTexture) byte {
@@ -233,7 +233,7 @@ var (
 )
 
 // Need floor, right wall, and left wall matrices to draw the details
-func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, base_alpha byte, drawables []Drawable, los_tex *LosTexture, floor_drawers []FloorDrawer) {
+func (room *Room) render(floor mgl32.Mat4, zoom float32, turn int, base_alpha byte, drawables []Drawable, los_tex *LosTexture, floor_drawers []FloorDrawer) {
 	do_color := func(r, g, b, a byte) {
 		R, G, B, A := room.Color()
 		A = alphaMult(A, base_alpha)
@@ -255,9 +255,9 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, 
 	left_wall, right_wall := backWalls(turn)
 
 	planes := []plane{
-		{room.left_buffer, room.Wall, &left},
-		{room.right_buffer, room.Wall, &right},
-		{room.floor_buffer, room.Floor, &floor},
+		{room.left_buffer, room.Wall, left_wall},
+		{room.right_buffer, room.Wall, right_wall},
+		{room.floor_buffer, room.Floor, onFloor},
 	}
 
 	gl.PushMatrix()
@@ -283,17 +283,16 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, 
 
 		// Render the doors and cut out the stencil buffer so we leave them empty
 		// if they're open
-		switch plane.mat {
-		case &left:
+		if plane.wall != onFloor {
 			gl.StencilFunc(gl.ALWAYS, 1, 1)
 			gl.StencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE)
 			for _, door := range room.Doors {
-				if door.Facing != left_wall {
+				if door.Facing != plane.wall {
 					continue
 				}
 				door.TextureData().Bind()
 				R, G, B, A := door.Color()
-				do_color(R, G, B, alphaMult(A, room.wall_alpha[left_wall]))
+				do_color(R, G, B, alphaMult(A, room.wall_alpha[plane.wall]))
 				gl.ClientActiveTexture(gl.TEXTURE0)
 				door.TextureData().Bind()
 				if door.door_glids.floor_buffer != 0 {
@@ -308,35 +307,8 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, 
 			}
 			gl.StencilFunc(gl.NOTEQUAL, 1, 1)
 			gl.StencilOp(gl.KEEP, gl.KEEP, gl.KEEP)
-			do_color(255, 255, 255, room.wall_alpha[left_wall])
-
-		case &right:
-			gl.StencilFunc(gl.ALWAYS, 1, 1)
-			gl.StencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE)
-			for _, door := range room.Doors {
-				if door.Facing != right_wall {
-					continue
-				}
-				door.TextureData().Bind()
-				R, G, B, A := door.Color()
-				do_color(R, G, B, alphaMult(A, room.wall_alpha[right_wall]))
-				gl.ClientActiveTexture(gl.TEXTURE0)
-				door.TextureData().Bind()
-				if door.door_glids.floor_buffer != 0 {
-					gl.BindBuffer(gl.ARRAY_BUFFER, door.threshold_glids.vbuffer)
-					gl.VertexPointer(3, gl.FLOAT, int32(unsafe.Sizeof(vert)), gl.PtrOffset(int(unsafe.Offsetof(vert.x))))
-					gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, door.door_glids.floor_buffer)
-					gl.TexCoordPointer(2, gl.FLOAT, int32(unsafe.Sizeof(vert)), gl.PtrOffset(int(unsafe.Offsetof(vert.u))))
-					gl.ClientActiveTexture(gl.TEXTURE1)
-					gl.TexCoordPointer(2, gl.FLOAT, int32(unsafe.Sizeof(vert)), gl.PtrOffset(int(unsafe.Offsetof(vert.los_u))))
-					gl.DrawElements(gl.TRIANGLES, door.door_glids.floor_count, gl.UNSIGNED_SHORT, nil)
-				}
-			}
-			gl.StencilFunc(gl.NOTEQUAL, 1, 1)
-			gl.StencilOp(gl.KEEP, gl.KEEP, gl.KEEP)
-			do_color(255, 255, 255, room.wall_alpha[right_wall])
-
-		case &floor:
+			do_color(255, 255, 255, room.wall_alpha[plane.wall])
+		} else {
 			gl.StencilFunc(gl.ALWAYS, 2, 2)
 			gl.StencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE)
 			do_color(255, 255, 255, 255)
@@ -356,7 +328,7 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, 
 		gl.LoadMatrixf(&floor[0])
 		plane.texture.Data().Bind()
 		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, plane.index_buffer)
-		if (plane.mat == &left || plane.mat == &right) && strings.Contains(string(room.Wall.Path), "gradient.png") {
+		if plane.wall != onFloor && strings.Contains(string(room.Wall.Path), "gradient.png") {
 			base.EnableShader("gorey")
 			base.SetUniformI("gorey", "tex", 0)
 			base.SetUniformI("gorey", "foo", Foo)
@@ -364,7 +336,7 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, 
 			base.SetUniformF("gorey", "noise_rate", Noise_rate)
 			base.SetUniformF("gorey", "num_steps", Num_steps)
 		}
-		if plane.mat == &floor && strings.Contains(string(room.Floor.Path), "gradient.png") {
+		if plane.wall == onFloor && strings.Contains(string(room.Floor.Path), "gradient.png") {
 			base.EnableShader("gorey")
 			base.SetUniformI("gorey", "tex", 0)
 			base.SetUniformI("gorey", "foo", Foo)
@@ -383,7 +355,7 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, 
 				base.SetUniformI("gorey", "range", 3)
 			}
 		}
-		if plane.mat == &floor {
+		if plane.wall == onFloor {
 			R, G, B, _ := room.Color()
 			gl.Color4ub(R, G, B, 255)
 		}
@@ -434,17 +406,14 @@ func (room *Room) render(floor, left, right mgl32.Mat4, zoom float32, turn int, 
 				gl.Color4ub(R, G, B, A)
 				gl.DrawElements(gl.TRIANGLES, ids.floor_count, gl.UNSIGNED_SHORT, nil)
 			}
-			if ids.left_buffer != 0 && isBackWall(turn, FarLeft) {
+			for f, piece := range ids.walls {
+				if piece.buffer == 0 || !isBackWall(turn, WallFacing(f)) {
+					continue
+				}
 				gl.StencilFunc(gl.ALWAYS, 1, 1)
-				gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, ids.left_buffer)
-				do_color(R, G, B, alphaMult(A, room.wall_alpha[FarLeft]))
-				gl.DrawElements(gl.TRIANGLES, ids.left_count, gl.UNSIGNED_SHORT, nil)
-			}
-			if ids.right_buffer != 0 && isBackWall(turn, FarRight) {
-				gl.StencilFunc(gl.ALWAYS, 1, 1)
-				gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, ids.right_buffer)
-				do_color(R, G, B, alphaMult(A, room.wall_alpha[FarRight]))
-				gl.DrawElements(gl.TRIANGLES, ids.right_count, gl.UNSIGNED_SHORT, nil)
+				gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, piece.buffer)
+				do_color(R, G, B, alphaMult(A, room.wall_alpha[f]))
+				gl.DrawElements(gl.TRIANGLES, piece.count, gl.UNSIGNED_SHORT, nil)
 			}
 		}
 	}
@@ -743,6 +712,7 @@ type Viewer interface {
 	Drag(float64, float64)
 	WindowToBoard(int, int) (float32, float32)
 	BoardToWindow(float32, float32) (int, int)
+	Turn()
 }
 
 type Editor interface {

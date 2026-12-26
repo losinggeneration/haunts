@@ -622,10 +622,10 @@ func (f *Floor) render(region gui.Region, focusx, focusy, angle, zoom float32, t
 		room := ros[i].(*Room)
 		fx := focusx - float32(room.X)
 		fy := focusy - float32(room.Y)
-		floor, _, left, _, right, _ := makeRoomMats(room.roomDef, region, fx, fy, angle, zoom, turn)
+		floor, _ := makeRoomMats(region, fx, fy, angle, zoom, turn)
 		v := alpha_map[room]
 		if los_map[room] > 5 {
-			room.render(floor, left, right, zoom, turn, v, drawables, los_tex, floor_drawers)
+			room.render(floor, zoom, turn, v, drawables, los_tex, floor_drawers)
 		}
 	}
 }

@@ -150,14 +150,14 @@ func (hv *HouseViewer) boardToModelview(mx, my float32) (x, y, z float32) {
 }
 
 func (hv *HouseViewer) WindowToBoard(wx, wy int) (float32, float32) {
-	hv.floor, hv.ifloor, _, _, _, _ = makeRoomMats(&roomDef{}, hv.Render_region, hv.fx, hv.fy, hv.angle, hv.zoom, hv.turn)
+	hv.floor, hv.ifloor = makeRoomMats(hv.Render_region, hv.fx, hv.fy, hv.angle, hv.zoom, hv.turn)
 
 	fx, fy, _ := hv.modelviewToBoard(float32(wx), float32(wy))
 	return fx, fy
 }
 
 func (hv *HouseViewer) BoardToWindow(bx, by float32) (int, int) {
-	hv.floor, hv.ifloor, _, _, _, _ = makeRoomMats(&roomDef{}, hv.Render_region, hv.fx, hv.fy, hv.angle, hv.zoom, hv.turn)
+	hv.floor, hv.ifloor = makeRoomMats(hv.Render_region, hv.fx, hv.fy, hv.angle, hv.zoom, hv.turn)
 
 	fx, fy, _ := hv.boardToModelview(bx, by)
 	return int(fx), int(fy)
@@ -212,7 +212,7 @@ func (hv *HouseViewer) SetBounds() {
 }
 
 func (hv *HouseViewer) Drag(dx, dy float64) {
-	hv.floor, hv.ifloor, _, _, _, _ = makeRoomMats(&roomDef{}, hv.Render_region, hv.fx, hv.fy, hv.angle, hv.zoom, hv.turn)
+	hv.floor, hv.ifloor = makeRoomMats(hv.Render_region, hv.fx, hv.fy, hv.angle, hv.zoom, hv.turn)
 	v := dragFocus(hv.floor, hv.ifloor, hv.Render_region, hv.fx, hv.fy, dx, dy)
 	if hv.bounds.on {
 		hv.fx = clamp(v.X(), hv.bounds.min.x, hv.bounds.max.x)

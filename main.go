@@ -155,6 +155,9 @@ func gameMode() {
 
 func editMode() {
 	draggingAndZooming(editor.GetViewer(), false, false)
+	if ui.FocusWidget() == nil && key_map["turn view"].FramePressCount() > 0 {
+		editor.GetViewer().Turn()
+	}
 	if ui.FocusWidget() == nil {
 		for name := range editors {
 			if key_map[fmt.Sprintf("%s editor", name)].FramePressCount() > 0 && ui.FocusWidget() == nil {

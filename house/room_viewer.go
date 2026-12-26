@@ -3,7 +3,6 @@ package house
 import (
 	"math"
 
-	"github.com/MobRulesGames/haunts/base"
 	"github.com/MobRulesGames/haunts/gin"
 	"github.com/MobRulesGames/haunts/gui"
 	"github.com/go-gl/gl/v2.1/gl"
@@ -71,16 +70,15 @@ type RoomViewer struct {
 	// Zoom factor, 1.0 is standard
 	zoom float32
 
-	// The modelview matrix that is sent to opengl.  Updated any time focus, zoom, or viewing
-	// angle changes
-	mat            mgl32.Mat4
-	left_wall_mat  mgl32.Mat4
-	right_wall_mat mgl32.Mat4
+	// How many quarter turns the view is from the way the art was drawn.
+	turn int
+
+	// The modelview matrix that is sent to opengl.  Updated any time focus,
+	// zoom, viewing angle or turn changes
+	mat mgl32.Mat4
 
 	// Inverse of mat
-	imat            mgl32.Mat4
-	left_wall_imat  mgl32.Mat4
-	right_wall_imat mgl32.Mat4
+	imat mgl32.Mat4
 
 	Temp struct {
 		Furniture   *Furniture
@@ -89,9 +87,6 @@ type RoomViewer struct {
 
 	// This tells us what to highlight based on the mouse position
 	edit_mode editMode
-
-	// Keeping some things here to avoid unnecessary allocations elsewhere
-	cstack base.ColorStack
 }
 
 func (rv *RoomViewer) SetEditMode(mode editMode) {
@@ -144,12 +139,20 @@ func dragFocus(floor, ifloor mgl32.Mat4, region gui.Region, fx, fy float32, dx, 
 }
 
 func (rv *RoomViewer) makeMat() {
-	rv.mat, rv.imat, rv.left_wall_mat, rv.left_wall_imat, rv.right_wall_mat, rv.right_wall_imat = makeRoomMats(rv.room.roomDef, rv.Render_region, rv.fx, rv.fy, rv.angle, rv.zoom, 0)
+	rv.mat, rv.imat = makeRoomMats(rv.Render_region, rv.fx, rv.fy, rv.angle, rv.zoom, rv.turn)
 }
 
-// makeRoomMats makes the matrices that put room on the screen, looking at
-// focus from angle degrees above the floor, turned by turn quarter turns.
-func makeRoomMats(room *roomDef, region gui.Region, focusx, focusy, angle, zoom float32, turn int) (floor, ifloor, left, ileft, right, iright mgl32.Mat4) {
+// Turn turns the view a quarter turn.
+func (rv *RoomViewer) Turn() {
+	rv.turn = (rv.turn + 1) % 4
+	rv.makeMat()
+}
+
+// makeRoomMats makes the matrix that puts the floor on the screen, and its
+// inverse, looking at focus from angle degrees above the floor, turned by
+// turn quarter turns.  The walls are drawn with it too, with up being
+// negative z.
+func makeRoomMats(region gui.Region, focusx, focusy, angle, zoom float32, turn int) (floor, ifloor mgl32.Mat4) {
 	// The board is turned 45 degrees, plus any quarter turns, and then tilted
 	// away from the viewer around the window's x axis.
 	floor = mgl32.Translate3D(float32(region.Dx/2+region.X), float32(region.Dy/2+region.Y), 0).
@@ -159,21 +162,7 @@ func makeRoomMats(room *roomDef, region gui.Region, focusx, focusy, angle, zoom 
 		// Move the viewer so that the focus is at the origin, and hence becomes
 		// centered in the window
 		Mul4(mgl32.Translate3D(-focusx, -focusy, 0))
-
-	// Also make the mats for the left and right walls based on this mat
-	wall := floor.Mul4(mgl32.HomogRotate3DX(-math.Pi / 2))
-	left = wall.Mul4(mgl32.Translate3D(0, 0, float32(room.Size.Dy)))
-	swap_x_y := mgl32.Mat4{
-		0, 1, 0, 0,
-		1, 0, 0, 0,
-		0, 0, 1, 0,
-		0, 0, 0, 1,
-	}
-	right = wall.Mul4(mgl32.HomogRotate3DY(-math.Pi / 2)).
-		Mul4(mgl32.Translate3D(0, 0, -float32(room.Size.Dx))).
-		Mul4(swap_x_y)
-
-	return floor, floor.Inv(), left, left.Inv(), right, right.Inv()
+	return floor, floor.Inv()
 }
 
 // Transforms a cursor position in window coordinates to board coordinates.
@@ -181,23 +170,34 @@ func (rv *RoomViewer) WindowToBoard(wx, wy int) (float32, float32) {
 	return rv.WindowToBoardf(float32(wx), float32(wy))
 }
 
+// WindowToBoardf returns what is under the window point wx, wy, the floor or
+// one of the walls at the back, in wall texture space (see surfaceOf).
 func (rv *RoomViewer) WindowToBoardf(wx, wy float32) (float32, float32) {
-	fx, fy, fdist := rv.modelviewToBoard(wx, wy)
-	lbx, lby, ldist := rv.modelviewToLeftWall(wx, wy)
-	rbx, rby, rdist := rv.modelviewToRightWall(wx, wy)
-	if fdist < ldist && fdist < rdist {
-		if fx > float32(rv.room.Size.Dx) {
-			fx = float32(rv.room.Size.Dx)
+	left, right := backWalls(rv.turn)
+	var hit mgl32.Vec2
+	var on WallFacing
+	nearest := float32(math.Inf(1))
+	for _, s := range []WallFacing{onFloor, left, right} {
+		if p, depth := rv.pointOn(wx, wy, s); depth < nearest {
+			hit, on, nearest = p, s, depth
 		}
-		if fy > float32(rv.room.Size.Dy) {
-			fy = float32(rv.room.Size.Dy)
-		}
-		return fx, fy
 	}
-	if ldist < rdist {
-		return lbx, lby
+	return clampTo(on, hit, float32(rv.room.Size.Dx), float32(rv.room.Size.Dy)).Elem()
+}
+
+// pointOn returns where the window point wx, wy is on s, in wall texture
+// space, and how far into the window it is, nearer being smaller.
+func (rv *RoomViewer) pointOn(wx, wy float32, s WallFacing) (p mgl32.Vec2, depth float32) {
+	dx, dy := float32(rv.room.Size.Dx), float32(rv.room.Size.Dy)
+	axis, at := surfacePlane(s, dx, dy)
+	// Going into the window from wx, wy moves along ray on the board.
+	start := rv.imat.Mul4x1(mgl32.Vec4{wx, wy, 0, 1}).Vec3()
+	ray := rv.imat.Col(2).Vec3()
+	if ray[axis] == 0 {
+		return mgl32.Vec2{}, float32(math.Inf(1))
 	}
-	return rbx, rby
+	depth = (at - start[axis]) / ray[axis]
+	return unfold(s, start.Add(ray.Mul(depth)), dx, dy), depth
 }
 
 func (rv *RoomViewer) BoardToWindow(bx, by float32) (int, int) {
@@ -205,37 +205,10 @@ func (rv *RoomViewer) BoardToWindow(bx, by float32) (int, int) {
 	return int(x), int(y)
 }
 
+// BoardToWindowf is WindowToBoardf the other way round.
 func (rv *RoomViewer) BoardToWindowf(bx, by float32) (float32, float32) {
-	fx, fy, fz := rv.boardToModelview(float32(bx), float32(by))
-	lbx, lby, lz := rv.leftWallToModelview(float32(bx), float32(by))
-	rbx, rby, rz := rv.rightWallToModelview(float32(bx), float32(by))
-	if fz < lz && fz < rz {
-		return fx, fy
-	}
-	if lz < rz {
-		return lbx, lby
-	}
-	return rbx, rby
-}
-
-func (rv *RoomViewer) modelviewToLeftWall(mx, my float32) (x, y, dist float32) {
-	mz := d2p(rv.left_wall_mat, mgl32.Vec3{mx, my, 0}, mgl32.Vec3{0, 0, 1})
-	v := rv.left_wall_imat.Mul4x1(mgl32.Vec4{mx, my, mz, 1})
-	return min(v.X(), float32(rv.room.Size.Dx)), v.Y() + float32(rv.room.Size.Dy), mz
-}
-
-func (rv *RoomViewer) modelviewToRightWall(mx, my float32) (x, y, dist float32) {
-	mz := d2p(rv.right_wall_mat, mgl32.Vec3{mx, my, 0}, mgl32.Vec3{0, 0, 1})
-	v := rv.right_wall_imat.Mul4x1(mgl32.Vec4{mx, my, mz, 1})
-	return v.X() + float32(rv.room.Size.Dx), min(v.Y(), float32(rv.room.Size.Dy)), mz
-}
-
-func (rv *RoomViewer) leftWallToModelview(bx, by float32) (x, y, z float32) {
-	return rv.left_wall_mat.Mul4x1(mgl32.Vec4{bx, by - float32(rv.room.Size.Dy), 0, 1}).Vec3().Elem()
-}
-
-func (rv *RoomViewer) rightWallToModelview(bx, by float32) (x, y, z float32) {
-	return rv.right_wall_mat.Mul4x1(mgl32.Vec4{bx - float32(rv.room.Size.Dx), by, 0, 1}).Vec3().Elem()
+	p := fold(bx, by, float32(rv.room.Size.Dx), float32(rv.room.Size.Dy))
+	return rv.mat.Mul4x1(p.Vec4(1)).Vec2().Elem()
 }
 
 // d2p returns how far along ray you have to go from point to hit the xy plane
@@ -244,17 +217,6 @@ func d2p(mat mgl32.Mat4, point, ray mgl32.Vec3) float32 {
 	normal := mat.Col(2).Vec3().Normalize()
 	dist := mat.Col(3).Vec3().Sub(point).Dot(normal)
 	return dist / normal.Dot(ray.Normalize())
-}
-
-func (rv *RoomViewer) modelviewToBoard(mx, my float32) (x, y, dist float32) {
-	mz := d2p(rv.mat, mgl32.Vec3{mx, my, 0}, mgl32.Vec3{0, 0, 1})
-	//  mz := (my - float32(rv.Render_region.Y+rv.Render_region.Dy/2)) * float32(math.Tan(float64(rv.angle*math.Pi/180)))
-	v := rv.imat.Mul4x1(mgl32.Vec4{mx, my, mz, 1})
-	return v.X(), v.Y(), mz
-}
-
-func (rv *RoomViewer) boardToModelview(mx, my float32) (x, y, z float32) {
-	return rv.mat.Mul4x1(mgl32.Vec4{mx, my, 0, 1}).Vec3().Elem()
 }
 
 func clamp(f, min, max float32) float32 {
@@ -278,573 +240,6 @@ func (rv *RoomViewer) Zoom(dz float64) {
 	rv.makeMat()
 }
 
-func drawPrep() {
-	gl.Disable(gl.DEPTH_TEST)
-	gl.Disable(gl.TEXTURE_2D)
-	gl.PolygonMode(gl.FRONT_AND_BACK, gl.FILL)
-	gl.Enable(gl.BLEND)
-	gl.BlendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
-	gl.ClearStencil(0)
-	gl.Clear(gl.STENCIL_BUFFER_BIT)
-}
-
-// A single slice of WallTextures that can be reused again and again so we can
-// avoid reallocations.  Since only one drawWall or drawFloor function will
-// ever execute at a time this is safe.
-var g_texs []WallTexture
-
-// Same kind of thing as g_texs but for doors
-var g_doors []*Door
-
-// And one for RectObjects
-var g_stuff []RectObject
-
-// room: the wall to draw
-// wall: the texture to render on the wall
-// temp: an additional texture to render along with the other detail textures
-// specified in room
-// left,right: the xy planes of the left and right walls
-func drawWall(room *Room, floor, left, right mgl32.Mat4, temp_tex *WallTexture, temp_door doorInfo, cstack base.ColorStack, los_tex *LosTexture, los_alpha float64) {
-	gl.Enable(gl.STENCIL_TEST)
-	defer gl.Disable(gl.STENCIL_TEST)
-
-	gl.MatrixMode(gl.MODELVIEW)
-	gl.PushMatrix()
-	defer gl.PopMatrix()
-
-	var dz int
-	if room.Wall.Data().Dx() > 0 {
-		dz = room.Wall.Data().Dy() * (room.Size.Dx + room.Size.Dy) / room.Wall.Data().Dx()
-	}
-	corner := float32(room.Size.Dx) / float32(room.Size.Dx+room.Size.Dy)
-	gl.LoadIdentity()
-	gl.MultMatrixf(&floor[0])
-
-	g_texs = g_texs[0:0]
-	if temp_tex != nil {
-		g_texs = append(g_texs, *temp_tex)
-	}
-	for _, tex := range room.WallTextures {
-		g_texs = append(g_texs, *tex)
-	}
-
-	do_right_wall := func() {
-		gl.Begin(gl.QUADS)
-		gl.TexCoord2f(1, 0)
-		gl.Vertex3i(int32(room.Size.Dx), 0, 0)
-		gl.TexCoord2f(1, -1)
-		gl.Vertex3i(int32(room.Size.Dx), 0, int32(-dz))
-		gl.TexCoord2f(corner, -1)
-		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), int32(-dz))
-		gl.TexCoord2f(corner, 0)
-		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), 0)
-		gl.End()
-	}
-
-	g_doors = g_doors[0:0]
-	for _, door := range room.Doors {
-		g_doors = append(g_doors, door)
-	}
-	if temp_door.Door != nil {
-		g_doors = append(g_doors, temp_door.Door)
-	}
-
-	alpha := 0.2
-
-	do_right_doors := func(opened bool) {
-		for _, door := range g_doors {
-			if door.Facing != FarRight {
-				continue
-			}
-			if door.IsOpened() != opened {
-				continue
-			}
-			door.TextureData().Bind()
-			if door == temp_door.Door {
-				if temp_door.Valid {
-					cstack.Push(0, 0, 1, alpha)
-				} else {
-					cstack.Push(1, 0, 0, alpha)
-				}
-			}
-			cstack.ApplyWithAlpha(alpha * los_alpha)
-			gl.Begin(gl.QUADS)
-			height := float64(door.Width*door.TextureData().Dy()) / float64(door.TextureData().Dx())
-			gl.TexCoord2f(1, 0)
-			gl.Vertex3d(float64(room.Size.Dx), float64(door.Pos), 0)
-			gl.TexCoord2f(1, -1)
-			gl.Vertex3d(float64(room.Size.Dx), float64(door.Pos), -height)
-			gl.TexCoord2f(0, -1)
-			gl.Vertex3d(float64(room.Size.Dx), float64(door.Pos+door.Width), -height)
-			gl.TexCoord2f(0, 0)
-			gl.Vertex3d(float64(room.Size.Dx), float64(door.Pos+door.Width), 0)
-			gl.End()
-			if door == temp_door.Door {
-				cstack.Pop()
-			}
-		}
-	}
-
-	// Right wall
-	gl.StencilFunc(gl.NOTEQUAL, 8, 7)
-	gl.StencilOp(gl.DECR_WRAP, gl.REPLACE, gl.REPLACE)
-	gl.Color4d(0, 0, 0, 0)
-	do_right_wall()
-	gl.Enable(gl.TEXTURE_2D)
-	cstack.ApplyWithAlpha(alpha * los_alpha)
-	gl.StencilFunc(gl.EQUAL, 8, 15)
-	gl.StencilOp(gl.KEEP, gl.ZERO, gl.ZERO)
-	do_right_doors(true)
-	cstack.ApplyWithAlpha(1.0 * los_alpha)
-	gl.StencilFunc(gl.EQUAL, 15, 15)
-	gl.StencilOp(gl.KEEP, gl.ZERO, gl.ZERO)
-	do_right_doors(true)
-	for _, alpha := range []float64{alpha, 1.0} {
-		cstack.ApplyWithAlpha(alpha * los_alpha)
-		if alpha == 1.0 {
-			gl.StencilFunc(gl.EQUAL, 15, 15)
-			gl.StencilOp(gl.KEEP, gl.KEEP, gl.KEEP)
-		} else {
-			gl.StencilFunc(gl.EQUAL, 8, 15)
-			gl.StencilOp(gl.KEEP, gl.KEEP, gl.KEEP)
-		}
-		room.Wall.Data().Bind()
-
-		do_right_wall()
-
-		gl.PushMatrix()
-		gl.LoadIdentity()
-		gl.MultMatrixf(&right[0])
-		for i, tex := range g_texs {
-			dx, dy := float32(room.Size.Dx), float32(room.Size.Dy)
-			if tex.Y > dy {
-				tex.X, tex.Y = dx+tex.Y-dy, dy+dx-tex.X
-			}
-			if tex.X > dx {
-				tex.Rot -= 3.1415926535 / 2
-			}
-			tex.X -= dx
-			if temp_tex != nil && i == 0 {
-				cstack.Push(1, 0.7, 0.7, 0.7)
-			}
-			cstack.ApplyWithAlpha(alpha * los_alpha)
-			tex.Render()
-			if temp_tex != nil && i == 0 {
-				cstack.Pop()
-			}
-		}
-		gl.PopMatrix()
-	}
-	cstack.ApplyWithAlpha(alpha * los_alpha)
-	gl.StencilFunc(gl.EQUAL, 8, 15)
-	do_right_doors(false)
-	cstack.ApplyWithAlpha(1.0 * los_alpha)
-	gl.StencilFunc(gl.EQUAL, 15, 15)
-	do_right_doors(false)
-	// Go back over the area we just drew on and replace it with all b0001
-	gl.StencilFunc(gl.ALWAYS, 1, 1)
-	gl.StencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE)
-	gl.Color4d(0, 0, 0, 0)
-	do_right_wall()
-
-	// Now that the entire wall has been draw we can cast shadows on it if we've
-	// got a los texture
-	if los_tex != nil {
-		los_tex.Bind()
-		gl.BlendFunc(gl.SRC_ALPHA_SATURATE, gl.SRC_ALPHA)
-		gl.Color4d(0, 0, 0, 1)
-
-		tx := (float64(room.X+room.Size.Dx) - 0.5) / float64(los_tex.Size())
-		ty := (float64(room.Y) + 0.5) / float64(los_tex.Size())
-		ty2 := (float64(room.Y+room.Size.Dy) - 0.5) / float64(los_tex.Size())
-		gl.Begin(gl.QUADS)
-		gl.TexCoord2d(ty, tx)
-		gl.Vertex3i(int32(room.Size.Dx), 0, 0)
-		gl.TexCoord2d(ty, tx)
-		gl.Vertex3i(int32(room.Size.Dx), 0, int32(-dz))
-		gl.TexCoord2d(ty2, tx)
-		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), int32(-dz))
-		gl.TexCoord2d(ty2, tx)
-		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), 0)
-		gl.End()
-		gl.BlendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
-	}
-
-	do_left_wall := func() {
-		gl.Begin(gl.QUADS)
-		gl.TexCoord2f(corner, 0)
-		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), 0)
-		gl.TexCoord2f(corner, -1)
-		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), int32(-dz))
-		gl.TexCoord2f(0, -1)
-		gl.Vertex3i(0, int32(room.Size.Dy), int32(-dz))
-		gl.TexCoord2f(0, 0)
-		gl.Vertex3i(0, int32(room.Size.Dy), 0)
-		gl.End()
-	}
-
-	do_left_doors := func(opened bool) {
-		for _, door := range g_doors {
-			if door.Facing != FarLeft {
-				continue
-			}
-			if door.IsOpened() != opened {
-				continue
-			}
-			door.TextureData().Bind()
-			if door == temp_door.Door {
-				if temp_door.Valid {
-					cstack.Push(0, 0, 1, alpha)
-				} else {
-					cstack.Push(1, 0, 0, alpha)
-				}
-			}
-			cstack.ApplyWithAlpha(alpha * los_alpha)
-			gl.Begin(gl.QUADS)
-			height := float64(door.Width*door.TextureData().Dy()) / float64(door.TextureData().Dx())
-			gl.TexCoord2f(0, 0)
-			gl.Vertex3d(float64(door.Pos), float64(room.Size.Dy), 0)
-			gl.TexCoord2f(0, -1)
-			gl.Vertex3d(float64(door.Pos), float64(room.Size.Dy), -height)
-			gl.TexCoord2f(1, -1)
-			gl.Vertex3d(float64(door.Pos+door.Width), float64(room.Size.Dy), -height)
-			gl.TexCoord2f(1, 0)
-			gl.Vertex3d(float64(door.Pos+door.Width), float64(room.Size.Dy), 0)
-			gl.End()
-			if door == temp_door.Door {
-				cstack.Pop()
-			}
-		}
-	}
-
-	gl.StencilFunc(gl.NOTEQUAL, 8, 7)
-	gl.StencilOp(gl.DECR_WRAP, gl.REPLACE, gl.REPLACE)
-	gl.Color4d(0, 0, 0, 0)
-	do_left_wall()
-	gl.Enable(gl.TEXTURE_2D)
-	cstack.ApplyWithAlpha(alpha * los_alpha)
-	gl.StencilFunc(gl.EQUAL, 8, 15)
-	gl.StencilOp(gl.KEEP, gl.ZERO, gl.ZERO)
-	do_left_doors(true)
-	cstack.ApplyWithAlpha(1.0 * los_alpha)
-	gl.StencilFunc(gl.EQUAL, 15, 15)
-	gl.StencilOp(gl.KEEP, gl.ZERO, gl.ZERO)
-	do_left_doors(true)
-	for _, alpha := range []float64{alpha, 1.0} {
-		if alpha == 1.0 {
-			gl.StencilFunc(gl.EQUAL, 15, 15)
-			gl.StencilOp(gl.KEEP, gl.KEEP, gl.KEEP)
-		} else {
-			gl.StencilFunc(gl.EQUAL, 8, 15)
-			gl.StencilOp(gl.KEEP, gl.KEEP, gl.KEEP)
-		}
-		room.Wall.Data().Bind()
-		cstack.ApplyWithAlpha(alpha * los_alpha)
-		do_left_wall()
-
-		gl.PushMatrix()
-		gl.LoadIdentity()
-		gl.MultMatrixf(&left[0])
-		for i, tex := range g_texs {
-			dx, dy := float32(room.Size.Dx), float32(room.Size.Dy)
-			if tex.X > dx {
-				tex.X, tex.Y = dx+dy-tex.Y, dy+tex.X-dx
-			}
-			tex.Y -= dy
-			if temp_tex != nil && i == 0 {
-				cstack.Push(1, 0.7, 0.7, 0.7)
-			}
-			cstack.ApplyWithAlpha(alpha * los_alpha)
-			tex.Render()
-			if temp_tex != nil && i == 0 {
-				cstack.Pop()
-			}
-		}
-		gl.PopMatrix()
-	}
-	cstack.ApplyWithAlpha(alpha * los_alpha)
-	gl.StencilFunc(gl.EQUAL, 8, 15)
-	do_left_doors(false)
-	cstack.ApplyWithAlpha(1.0 * los_alpha)
-	gl.StencilFunc(gl.EQUAL, 15, 15)
-	do_left_doors(false)
-	// Go back over the area we just drew on and replace it with all b0010
-	gl.StencilFunc(gl.ALWAYS, 2, 2)
-	gl.StencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE)
-	gl.Color4d(0, 0, 0, 0)
-	do_left_wall()
-
-	// Now that the entire wall has been draw we can cast shadows on it if we've
-	// got a los texture
-	if los_tex != nil {
-		los_tex.Bind()
-		gl.BlendFunc(gl.SRC_ALPHA_SATURATE, gl.SRC_ALPHA)
-		gl.Color4d(0, 0, 0, 1)
-
-		ty := (float64(room.Y+room.Size.Dy) - 0.5) / float64(los_tex.Size())
-		tx := (float64(room.X) + 0.5) / float64(los_tex.Size())
-		tx2 := (float64(room.X+room.Size.Dx) - 0.5) / float64(los_tex.Size())
-		gl.Begin(gl.QUADS)
-		gl.TexCoord2d(ty, tx)
-		gl.Vertex3i(0, int32(room.Size.Dy), 0)
-		gl.TexCoord2d(ty, tx)
-		gl.Vertex3i(0, int32(room.Size.Dy), int32(-dz))
-		gl.TexCoord2d(ty, tx2)
-		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), int32(-dz))
-		gl.TexCoord2d(ty, tx2)
-		gl.Vertex3i(int32(room.Size.Dx), int32(room.Size.Dy), 0)
-		gl.End()
-		gl.BlendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
-	}
-}
-
-func drawFloor(room *Room, floor mgl32.Mat4, temp *WallTexture, cstack base.ColorStack, los_tex *LosTexture, los_alpha float64, floor_drawer []FloorDrawer) {
-	gl.MatrixMode(gl.MODELVIEW)
-	gl.PushMatrix()
-	gl.LoadIdentity()
-	gl.MultMatrixf(&floor[0])
-	defer gl.PopMatrix()
-
-	gl.Enable(gl.STENCIL_TEST)
-	defer gl.Disable(gl.STENCIL_TEST)
-
-	gl.StencilFunc(gl.ALWAYS, 4, 4)
-	gl.StencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE)
-	gl.Disable(gl.TEXTURE_2D)
-	gl.Begin(gl.QUADS)
-	gl.Vertex2i(0, 0)
-	gl.Vertex2i(0, int32(room.Size.Dy))
-	gl.Vertex2i(int32(room.Size.Dx), int32(room.Size.Dy))
-	gl.Vertex2i(int32(room.Size.Dx), 0)
-	gl.End()
-	gl.StencilFunc(gl.EQUAL, 4, 15)
-	gl.StencilOp(gl.KEEP, gl.KEEP, gl.KEEP)
-
-	// Draw the floor
-	gl.Enable(gl.TEXTURE_2D)
-	cstack.ApplyWithAlpha(los_alpha)
-	room.Floor.Data().Render(0, 0, float64(room.Size.Dx), float64(room.Size.Dy))
-
-	if los_tex != nil {
-		los_tex.Bind()
-		gl.BlendFunc(gl.SRC_ALPHA_SATURATE, gl.SRC_ALPHA)
-		gl.Color4d(0, 0, 0, 1)
-		gl.Begin(gl.QUADS)
-		gl.TexCoord2i(0, 0)
-		gl.Vertex2i(int32(-room.X), int32(-room.Y))
-		gl.TexCoord2i(1, 0)
-		gl.Vertex2i(int32(-room.X), int32(los_tex.Size()-room.Y))
-		gl.TexCoord2i(1, 1)
-		gl.Vertex2i(int32(los_tex.Size()-room.X), int32(los_tex.Size()-room.Y))
-		gl.TexCoord2i(0, 1)
-		gl.Vertex2i(int32(los_tex.Size()-room.X), int32(-room.Y))
-		gl.End()
-		gl.BlendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
-	}
-	cstack.ApplyWithAlpha(los_alpha)
-	{
-		g_texs = g_texs[0:0]
-		if temp != nil {
-			g_texs = append(g_texs, *temp)
-		}
-		for _, tex := range room.WallTextures {
-			g_texs = append(g_texs, *tex)
-		}
-		for i, tex := range g_texs {
-			if tex.X >= float32(room.Size.Dx) {
-				tex.Rot -= 3.1415926535 / 2
-			}
-			if temp != nil && i == 0 {
-				cstack.Push(1, 0.7, 0.7, 0.7)
-			}
-			cstack.ApplyWithAlpha(los_alpha)
-			tex.Render()
-			if temp != nil && i == 0 {
-				cstack.Pop()
-			}
-		}
-	}
-
-	gl.PushMatrix()
-	gl.Translated(-float64(room.X), -float64(room.Y), 0)
-	for _, fd := range floor_drawer {
-		fd.RenderOnFloor()
-	}
-	gl.PopMatrix()
-
-	// Re-enable textures because floor_drawer.RenderOnFloor() might have
-	// disabled them
-	gl.Enable(gl.TEXTURE_2D)
-
-	gl.StencilFunc(gl.ALWAYS, 5, 5)
-	gl.StencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE)
-	gl.Disable(gl.TEXTURE_2D)
-	gl.Color4d(0, 0, 0, 0)
-	gl.Begin(gl.QUADS)
-	gl.Vertex2i(0, 0)
-	gl.Vertex2i(0, int32(room.Size.Dy))
-	gl.Vertex2i(int32(room.Size.Dx), int32(room.Size.Dy))
-	gl.Vertex2i(int32(room.Size.Dx), 0)
-	gl.End()
-}
-
-func (rv *RoomViewer) drawFloor() {
-	gl.MatrixMode(gl.MODELVIEW)
-	gl.PushMatrix()
-	gl.LoadIdentity()
-	gl.MultMatrixf(&rv.mat[0])
-	defer gl.PopMatrix()
-
-	gl.Disable(gl.TEXTURE_2D)
-	gl.Color4f(1, 0, 1, 0.9)
-	if rv.edit_mode == editCells {
-		gl.LineWidth(0.02 * rv.zoom)
-	} else {
-		gl.LineWidth(0.05 * rv.zoom)
-	}
-	gl.Begin(gl.LINES)
-	for i := float32(0); i < float32(rv.room.Size.Dx); i += 1.0 {
-		gl.Vertex2f(i, 0)
-		gl.Vertex2f(i, float32(rv.room.Size.Dy))
-	}
-	for j := float32(0); j < float32(rv.room.Size.Dy); j += 1.0 {
-		gl.Vertex2f(0, j)
-		gl.Vertex2f(float32(rv.room.Size.Dx), j)
-	}
-	gl.End()
-
-	if rv.edit_mode == editCells {
-		gl.Disable(gl.TEXTURE_2D)
-		gl.Color4d(1, 0, 0, 1)
-		gl.LineWidth(0.05 * rv.zoom)
-		gl.Begin(gl.LINES)
-		for _, f := range rv.room.Furniture {
-			x, y := f.Pos()
-			dx, dy := f.Dims()
-			gl.Vertex2i(int32(x), int32(y))
-			gl.Vertex2i(int32(x), int32(y+dy))
-
-			gl.Vertex2i(int32(x), int32(y+dy))
-			gl.Vertex2i(int32(x+dx), int32(y+dy))
-
-			gl.Vertex2i(int32(x+dx), int32(y+dy))
-			gl.Vertex2i(int32(x+dx), int32(y))
-
-			gl.Vertex2i(int32(x+dx), int32(y))
-			gl.Vertex2i(int32(x), int32(y))
-		}
-		gl.End()
-	}
-
-	gl.Disable(gl.STENCIL_TEST)
-}
-
-func drawFurniture(roomx, roomy int, mat mgl32.Mat4, zoom float32, furniture []*Furniture, temp_furniture *Furniture, extras []Drawable, cstack base.ColorStack, los_tex *LosTexture, los_alpha float64) {
-	gl.Enable(gl.TEXTURE_2D)
-	gl.Color4d(1, 1, 1, los_alpha)
-	gl.PushMatrix()
-	gl.LoadIdentity()
-
-	board_to_window := func(mx, my float32) (x, y float32) {
-		return mat.Mul4x1(mgl32.Vec4{mx, my, 0, 1}).Vec2().Elem()
-	}
-
-	g_stuff = g_stuff[0:0]
-	for i := range furniture {
-		g_stuff = append(g_stuff, furniture[i])
-	}
-	if temp_furniture != nil {
-		g_stuff = append(g_stuff, temp_furniture)
-	}
-	for i := range extras {
-		g_stuff = append(g_stuff, extras[i])
-	}
-	g_stuff = OrderRectObjects(g_stuff)
-
-	for i := len(g_stuff) - 1; i >= 0; i-- {
-		f := g_stuff[i]
-		var near_x, near_y, dx, dy float32
-
-		idx, idy := f.Dims()
-		dx = float32(idx)
-		dy = float32(idy)
-		switch d := f.(type) {
-		case *Furniture:
-			ix, iy := d.Pos()
-			near_x = float32(ix)
-			near_y = float32(iy)
-
-		case Drawable:
-			fx, fy := d.FPos()
-			near_x = float32(fx)
-			near_y = float32(fy)
-		}
-
-		vis_tot := 1.0
-		if los_tex != nil {
-			vis_tot = 0.0
-
-			// If we're looking at a piece of furniture that blocks Los then we
-			// can't expect to have Los to all of it, so we will check the squares
-			// around it.  Full visibility will mean that half of the surrounding
-			// cells are visible.
-			blocks_los := false
-			// Also need to check if it is an enemy unit
-			if _, ok := f.(*Furniture); ok {
-				blocks_los = true
-			}
-
-			if blocks_los {
-				for x := near_x - 1; x < near_x+dx+1; x++ {
-					vis_tot += float64(los_tex.Pix()[int(x)+roomx][int(near_y-1)+roomy])
-					vis_tot += float64(los_tex.Pix()[int(x)+roomx][int(near_y+dy+1)+roomy])
-				}
-				for y := near_y; y < near_y+dy; y++ {
-					vis_tot += float64(los_tex.Pix()[int(near_x-1)+roomx][int(y)+roomy])
-					vis_tot += float64(los_tex.Pix()[int(near_x+dx+1)+roomx][int(y)+roomy])
-				}
-				vis_tot /= float64((dx*2 + dy*2 + 4) * 255 / 2)
-				if vis_tot > 1 {
-					vis_tot = 1
-				}
-			} else {
-				for x := near_x; x < near_x+dx; x++ {
-					for y := near_y; y < near_y+dy; y++ {
-						vis_tot += float64(los_tex.Pix()[int(x)+roomx][int(y)+roomy])
-					}
-				}
-				vis_tot /= float64(dx * dy * 255)
-			}
-		}
-
-		leftx, _ := board_to_window(near_x, near_y+dy)
-		rightx, _ := board_to_window(near_x+dx, near_y)
-		_, boty := board_to_window(near_x, near_y)
-		if f == temp_furniture {
-			cstack.Push(1, 0, 0, 0.4)
-		} else {
-			bot := (LosMinVisibility / 255.0)
-			vis := (vis_tot - bot) / (1 - bot)
-			vis = vis * vis
-			vis = vis*(1-bot) + bot
-			vis = vis * vis
-			cstack.Push(vis, vis, vis, 1)
-		}
-		cstack.ApplyWithAlpha(los_alpha)
-		cstack.Pop()
-		switch d := f.(type) {
-		case *Furniture:
-			d.Render(mgl32.Vec2{leftx, boty}, rightx-leftx)
-
-		case Drawable:
-			gl.Enable(gl.TEXTURE_2D)
-			x := (leftx + rightx) / 2
-			d.Render(mgl32.Vec2{x, boty}, rightx-leftx)
-		}
-	}
-	gl.PopMatrix()
-}
-
 func (rv *RoomViewer) Draw(region gui.Region) {
 	region.PushClipPlanes()
 	defer region.PopClipPlanes()
@@ -860,10 +255,9 @@ func (rv *RoomViewer) Draw(region gui.Region) {
 	gl.LoadIdentity()
 	gl.MultMatrixf(&rv.mat[0])
 
-	// rv.room.render(rv.mat, rv.left_wall_mat, rv.right_wall_mat)
-	rv.room.setupGlStuff(0)
+	rv.room.setupGlStuff(rv.turn)
 	rv.room.wall_alpha = [4]byte{255, 255, 255, 255}
-	rv.room.render(rv.mat, rv.left_wall_mat, rv.right_wall_mat, rv.zoom, 0, 255, nil, nil, nil)
+	rv.room.render(rv.mat, rv.zoom, rv.turn, 255, nil, nil, nil)
 }
 
 func (rv *RoomViewer) SetEventHandler(handler gin.EventHandler) {

@@ -46,19 +46,24 @@ func MakeWallPanel(room *roomDef, viewer *RoomViewer) *WallPanel {
 	return &wp
 }
 
+// textureNear returns the wall texture under the window point wx, wy, out of
+// those on the floor and the walls at the back.
 func (w *WallPanel) textureNear(wx, wy int) *WallTexture {
+	rdx, rdy := float32(w.room.Size.Dx), float32(w.room.Size.Dy)
+	left, right := backWalls(w.viewer.turn)
 	for _, tex := range w.room.WallTextures {
-		var xx, yy float32
-		if tex.X > float32(w.room.Size.Dx) {
-			xx, yy, _ = w.viewer.modelviewToRightWall(float32(wx), float32(wy))
-		} else if tex.Y > float32(w.room.Size.Dy) {
-			xx, yy, _ = w.viewer.modelviewToLeftWall(float32(wx), float32(wy))
-		} else {
-			xx, yy, _ = w.viewer.modelviewToBoard(float32(wx), float32(wy))
+		on := surfaceOf(tex.X, tex.Y, rdx, rdy)
+		if on != onFloor && on != left && on != right {
+			continue
 		}
+		p, _ := w.viewer.pointOn(float32(wx), float32(wy), on)
 		dx := float32(tex.Texture.Data().Dx()) / 100 / 2
 		dy := float32(tex.Texture.Data().Dy()) / 100 / 2
-		if xx > tex.X-dx && xx < tex.X+dx && yy > tex.Y-dy && yy < tex.Y+dy {
+		if on == FarRight || on == NearLeft {
+			// Stood up on these walls it is turned a quarter turn.
+			dx, dy = dy, dx
+		}
+		if p.X() > tex.X-dx && p.X() < tex.X+dx && p.Y() > tex.Y-dy && p.Y() < tex.Y+dy {
 			return tex
 		}
 	}

@@ -32,12 +32,14 @@ func (wt *WallTexture) Load() {
 type wallTextureGlIds struct {
 	vbuffer uint32
 
-	left_buffer  uint32
-	left_count   int32
-	right_buffer uint32
-	right_count  int32
 	floor_buffer uint32
 	floor_count  int32
+
+	// The pieces on each wall, by WallFacing.
+	walls [4]struct {
+		buffer uint32
+		count  int32
+	}
 }
 
 type wallTextureState struct {
@@ -53,10 +55,9 @@ type WallTexture struct {
 	Defname string
 	*wallTextureDef
 
-	// Position of the texture in floor coordinates.  If these coordinates exceed
-	// either the dx or dy of the room, then this texture will be drawn, at least
-	// partially, on the wall.  The coordinates should not both exceed the
-	// dimensions of the room.
+	// Position of the texture in floor coordinates.  Past the edges of the
+	// floor it is on a wall, see surfaceOf.  It should not be past two edges at
+	// once.
 	X, Y float32
 	Rot  float32
 
@@ -92,16 +93,14 @@ func (wt *WallTexture) Render() {
 func (wt *WallTexture) setupGlStuff(x, y, dx, dy int, gl_ids *wallTextureGlIds) {
 	if gl_ids.vbuffer != 0 {
 		gl.DeleteBuffers(1, &gl_ids.vbuffer)
-		gl.DeleteBuffers(1, &gl_ids.left_buffer)
-		gl.DeleteBuffers(1, &gl_ids.right_buffer)
 		gl.DeleteBuffers(1, &gl_ids.floor_buffer)
-		gl_ids.vbuffer = 0
-		gl_ids.left_buffer = 0
-		gl_ids.right_buffer = 0
-		gl_ids.floor_buffer = 0
+		for i := range gl_ids.walls {
+			gl.DeleteBuffers(1, &gl_ids.walls[i].buffer)
+		}
+		*gl_ids = wallTextureGlIds{}
 	}
 
-	// All vertices for both walls and the floor will go here and get sent to
+	// All vertices for the walls and the floor will go here and get sent to
 	// opengl all at once
 	var vs []roomVertex
 
@@ -113,16 +112,8 @@ func (wt *WallTexture) setupGlStuff(x, y, dx, dy int, gl_ids *wallTextureGlIds) 
 	tdx := float32(wt.Texture.Data().Dx()) / 100
 	tdy := float32(wt.Texture.Data().Dy()) / 100
 
-	wtx := wt.X
-	wty := wt.Y
-	wtr := wt.Rot
-
-	if wtx > frdx {
-		wtr -= 3.1415926535 / 2
-	}
-
 	// The texture as it lies on the surface it is on, and the way back.
-	surface := mgl32.Translate2D(wtx, wty).Mul3(mgl32.HomogRotate2D(wtr))
+	surface := mgl32.Translate2D(wt.X, wt.Y).Mul3(mgl32.HomogRotate2D(wt.Rot + uprightOn(surfaceOf(wt.X, wt.Y, frdx, frdy))))
 	if wt.Flip {
 		surface = surface.Mul3(mgl32.Scale2D(-1, 1))
 	}
@@ -137,96 +128,66 @@ func (wt *WallTexture) setupGlStuff(x, y, dx, dy int, gl_ids *wallTextureGlIds) 
 		quad[i] = surface.Mul3x1(quad[i].Vec3(1)).Vec2()
 	}
 
-	// The edges of the floor, the textures get clipped to these.
+	// The edges of the floor, the texture gets clipped to these.  Going
+	// backwards along one keeps what is past it, on the wall.
 	xmin := seg{mgl32.Vec2{0, 0}, mgl32.Vec2{0, frdy}}
 	ymax := seg{mgl32.Vec2{0, frdy}, mgl32.Vec2{frdx, frdy}}
 	xmax := seg{mgl32.Vec2{frdx, frdy}, mgl32.Vec2{frdx, 0}}
 	ymin := seg{mgl32.Vec2{frdx, 0}, mgl32.Vec2{0, 0}}
+	back := func(s seg) seg { return seg{s.b, s.a} }
 
-	// Floor
-	p := quad.clip(xmin, ymax, xmax, ymin)
-	if len(p) >= 3 {
-		// floor indices
+	// add puts the part of the texture on surface on, inside edges, into vs
+	// and returns the index buffer for it.
+	add := func(on WallFacing, edges ...seg) (buffer uint32, count int32) {
+		p := quad.clip(edges...)
+		if len(p) < 3 {
+			return 0, 0
+		}
 		var is []uint16
 		for i := 1; i < len(p)-1; i++ {
-			is = append(is, uint16(len(vs)+0))
-			is = append(is, uint16(len(vs)+i))
-			is = append(is, uint16(len(vs)+i+1))
+			is = append(is, uint16(len(vs)), uint16(len(vs)+i), uint16(len(vs)+i+1))
 		}
-		gl.GenBuffers(1, &gl_ids.floor_buffer)
-		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl_ids.floor_buffer)
+		gl.GenBuffers(1, &buffer)
+		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer)
 		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, int(unsafe.Sizeof(is[0]))*len(is), unsafe.Pointer(&is[0]), gl.STATIC_DRAW)
-		gl_ids.floor_count = int32(len(is))
 
-		for i := range p {
-			v := isurface.Mul3x1(p[i].Vec3(1)).Vec2()
+		for _, v := range p {
+			uv := isurface.Mul3x1(v.Vec3(1)).Vec2()
+			b := foldOn(on, v.X(), v.Y(), frdx, frdy)
+			// Light a wall by the cells along it.
+			lx, ly := b.X(), b.Y()
+			switch on {
+			case FarLeft:
+				ly = frdy - 0.5
+			case FarRight:
+				lx = frdx - 0.5
+			case NearRight:
+				ly = 0.5
+			case NearLeft:
+				lx = 0.5
+			}
 			vs = append(vs, roomVertex{
-				x:     p[i].X(),
-				y:     p[i].Y(),
-				u:     v.X()/tdx + 0.5,
-				v:     -(v.Y()/tdy + 0.5),
-				los_u: (fry + p[i].Y()) / LosTextureSize,
-				los_v: (frx + p[i].X()) / LosTextureSize,
+				x:     b.X(),
+				y:     b.Y(),
+				z:     b.Z(),
+				u:     uv.X()/tdx + 0.5,
+				v:     -(uv.Y()/tdy + 0.5),
+				los_u: (fry + ly) / LosTextureSize,
+				los_v: (frx + lx) / LosTextureSize,
 			})
 		}
+		return buffer, int32(len(is))
 	}
 
-	// Left Wall
-	p = quad.clip(xmin, seg{ymax.b, ymax.a}, xmax)
-	if len(p) >= 3 {
-		// floor indices
-		var is []uint16
-		for i := 1; i < len(p)-1; i++ {
-			is = append(is, uint16(len(vs)+0))
-			is = append(is, uint16(len(vs)+i))
-			is = append(is, uint16(len(vs)+i+1))
-		}
-		gl.GenBuffers(1, &gl_ids.left_buffer)
-		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl_ids.left_buffer)
-		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, int(unsafe.Sizeof(is[0]))*len(is), unsafe.Pointer(&is[0]), gl.STATIC_DRAW)
-		gl_ids.left_count = int32(len(is))
-
-		for i := range p {
-			v := isurface.Mul3x1(p[i].Vec3(1)).Vec2()
-			vs = append(vs, roomVertex{
-				x:     p[i].X(),
-				y:     frdy,
-				z:     frdy - p[i].Y(),
-				u:     v.X()/tdx + 0.5,
-				v:     -(v.Y()/tdy + 0.5),
-				los_u: (fry + frdy - 0.5) / LosTextureSize,
-				los_v: (frx + p[i].X()) / LosTextureSize,
-			})
-		}
+	gl_ids.floor_buffer, gl_ids.floor_count = add(onFloor, xmin, ymax, xmax, ymin)
+	walls := [4][]seg{
+		FarLeft:   {xmin, back(ymax), xmax},
+		FarRight:  {ymax, back(xmax), ymin},
+		NearRight: {xmin, xmax, back(ymin)},
+		NearLeft:  {ymin, ymax, back(xmin)},
 	}
-
-	// Right Wall
-	p = quad.clip(ymax, seg{xmax.b, xmax.a}, ymin)
-	if len(p) >= 3 {
-		// floor indices
-		var is []uint16
-		for i := 1; i < len(p)-1; i++ {
-			is = append(is, uint16(len(vs)+0))
-			is = append(is, uint16(len(vs)+i))
-			is = append(is, uint16(len(vs)+i+1))
-		}
-		gl.GenBuffers(1, &gl_ids.right_buffer)
-		gl.BindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl_ids.right_buffer)
-		gl.BufferData(gl.ELEMENT_ARRAY_BUFFER, int(unsafe.Sizeof(is[0]))*len(is), unsafe.Pointer(&is[0]), gl.STATIC_DRAW)
-		gl_ids.right_count = int32(len(is))
-
-		for i := range p {
-			v := isurface.Mul3x1(p[i].Vec3(1)).Vec2()
-			vs = append(vs, roomVertex{
-				x:     frdx,
-				y:     p[i].Y(),
-				z:     frdx - p[i].X(),
-				u:     v.X()/tdx + 0.5,
-				v:     -(v.Y()/tdy + 0.5),
-				los_u: (fry + p[i].Y()) / LosTextureSize,
-				los_v: (frx + frdx - 0.5) / LosTextureSize,
-			})
-		}
+	for f, edges := range walls {
+		gl_ids.walls[f].buffer, gl_ids.walls[f].count = add(WallFacing(f), edges...)
 	}
 
 	if len(vs) > 0 {

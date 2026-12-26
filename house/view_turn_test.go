@@ -57,10 +57,9 @@ func TestMakeRoomMatsTurn(t *testing.T) {
 	// Whatever the turn, the back corner of a room is the highest on screen.
 	region := gui.Region{Dims: gui.Dims{Dx: 1024, Dy: 750}}
 	vec4 := func(x, y float32) mgl32.Vec4 { return mgl32.Vec4{x, y, 0, 1} }
-	room := &roomDef{Size: RoomSize{Dx: 4, Dy: 6}}
 	back := [4][2]float32{{4, 6}, {4, 0}, {0, 0}, {0, 6}}
 	for turn, b := range back {
-		floor, _, _, _, _, _ := makeRoomMats(room, region, 2, 3, 65, 10, turn)
+		floor, _ := makeRoomMats(region, 2, 3, 65, 10, turn)
 		top := floor.Mul4x1(vec4(b[0], b[1])).Y()
 		for _, c := range roomCorners(4, 6) {
 			if y := floor.Mul4x1(vec4(c[0], c[1])).Y(); y > top+0.001 {
@@ -80,7 +79,7 @@ func TestMakeRoomMatsNoTurnIsUnchanged(t *testing.T) {
 		Mul4(mgl32.HomogRotate3D(-mgl32.DegToRad(angle), mgl32.Vec3{-1, 1, 0}.Normalize())).
 		Mul4(mgl32.Scale3D(zoom, zoom, zoom)).
 		Mul4(mgl32.Translate3D(-fx, -fy, 0))
-	floor, _, _, _, _, _ := makeRoomMats(&roomDef{}, region, fx, fy, angle, zoom, 0)
+	floor, _ := makeRoomMats(region, fx, fy, angle, zoom, 0)
 	if !floor.ApproxEqualThreshold(old, 1e-3) {
 		t.Errorf("makeRoomMats without a turn =\n%v\nwant\n%v", floor, old)
 	}
@@ -118,5 +117,63 @@ func TestWallU(t *testing.T) {
 	}
 	if len(seen) != 4 {
 		t.Errorf("only walls %v were drawn", seen)
+	}
+}
+
+func TestFold(t *testing.T) {
+	const dx, dy = 8, 6
+	tests := []struct {
+		p    mgl32.Vec2
+		on   WallFacing
+		want mgl32.Vec3
+	}{
+		{mgl32.Vec2{2, 3}, onFloor, mgl32.Vec3{2, 3, 0}},
+		{mgl32.Vec2{5, dy + 2}, FarLeft, mgl32.Vec3{5, dy, -2}},
+		{mgl32.Vec2{dx + 1.5, 4}, FarRight, mgl32.Vec3{dx, 4, -1.5}},
+		{mgl32.Vec2{3, -2.5}, NearRight, mgl32.Vec3{3, 0, -2.5}},
+		{mgl32.Vec2{-1, 2}, NearLeft, mgl32.Vec3{0, 2, -1}},
+	}
+	for _, tt := range tests {
+		on := surfaceOf(tt.p.X(), tt.p.Y(), dx, dy)
+		got := fold(tt.p.X(), tt.p.Y(), dx, dy)
+		if on != tt.on || got != tt.want {
+			t.Errorf("fold(%v) = %v on %d, want %v on %d", tt.p, got, on, tt.want, tt.on)
+		}
+		if back := unfold(on, got, dx, dy); back != tt.p {
+			t.Errorf("unfold(fold(%v)) = %v", tt.p, back)
+		}
+	}
+}
+
+func TestUprightOn(t *testing.T) {
+	// A wall texture's up goes up its wall, and its right goes right across
+	// the screen when the wall is at the back.
+	const dx, dy = 8, 6
+	region := gui.Region{Dims: gui.Dims{Dx: 1024, Dy: 750}}
+	centers := map[WallFacing]mgl32.Vec2{
+		FarLeft:   {4, dy + 2},
+		FarRight:  {dx + 2, 3},
+		NearRight: {4, -2},
+		NearLeft:  {-2, 3},
+	}
+	for turn := range 4 {
+		floor, _ := makeRoomMats(region, 4, 3, 62, 40, turn)
+		left, right := backWalls(turn)
+		for _, s := range []WallFacing{left, right} {
+			c := centers[s]
+			turned := mgl32.Rotate2D(uprightOn(s))
+			at := func(d mgl32.Vec2) mgl32.Vec3 {
+				p := c.Add(turned.Mul2x1(d).Mul(0.1))
+				return fold(p.X(), p.Y(), dx, dy)
+			}
+			mid := fold(c.X(), c.Y(), dx, dy)
+			if up := at(mgl32.Vec2{0, 1}).Sub(mid); up.Z() >= 0 || up.Vec2().Len() > 1e-5 {
+				t.Errorf("turn %d, wall %d: up goes %v", turn, s, up)
+			}
+			screen := func(p mgl32.Vec3) float32 { return floor.Mul4x1(p.Vec4(1)).X() }
+			if screen(at(mgl32.Vec2{1, 0})) <= screen(mid) {
+				t.Errorf("turn %d, wall %d: right goes left on screen", turn, s)
+			}
+		}
 	}
 }
