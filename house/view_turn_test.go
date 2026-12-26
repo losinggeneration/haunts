@@ -1,6 +1,7 @@
 package house
 
 import (
+	"math"
 	"testing"
 
 	"github.com/MobRulesGames/haunts/gui"
@@ -82,5 +83,40 @@ func TestMakeRoomMatsNoTurnIsUnchanged(t *testing.T) {
 	floor, _, _, _, _, _ := makeRoomMats(&roomDef{}, region, fx, fy, angle, zoom, 0)
 	if !floor.ApproxEqualThreshold(old, 1e-3) {
 		t.Errorf("makeRoomMats without a turn =\n%v\nwant\n%v", floor, old)
+	}
+}
+
+func TestWallU(t *testing.T) {
+	const dx, dy = 4, 6
+	frac := func(u float32) float32 { return u - float32(math.Floor(float64(u))) }
+	near := func(a, b float32) bool { return math.Abs(float64(frac(a)-frac(b))) < 1e-5 }
+
+	// Without a turn it's what it always was: 0 on the left, the back corner
+	// as far along as the left wall is long, 1 on the right.
+	if ul, ub, ur := wallU(dx, dy, 0); ul != 0 || ub != 0.4 || ur != 1 {
+		t.Errorf("wallU(turn 0) = %v, %v, %v, want 0, 0.4, 1", ul, ub, ur)
+	}
+
+	// Each wall gets the same stretch of the texture whenever it's drawn.
+	type stretch struct{ from, to float32 }
+	seen := make(map[WallFacing]stretch)
+	for turn := range 4 {
+		ul, ub, ur := wallU(dx, dy, turn)
+		left, right := backWalls(turn)
+		for _, w := range []struct {
+			facing WallFacing
+			s      stretch
+		}{{left, stretch{ul, ub}}, {right, stretch{ub, ur}}} {
+			if w.s.to-w.s.from <= 0 {
+				t.Errorf("turn %d: wall %d runs backwards, %v", turn, w.facing, w.s)
+			}
+			if old, ok := seen[w.facing]; ok && (!near(old.from, w.s.from) || !near(old.to, w.s.to)) {
+				t.Errorf("turn %d: wall %d shows %v, it showed %v before", turn, w.facing, w.s, old)
+			}
+			seen[w.facing] = w.s
+		}
+	}
+	if len(seen) != 4 {
+		t.Errorf("only walls %v were drawn", seen)
 	}
 }

@@ -546,14 +546,10 @@ func (room *Room) setupGlStuff(turn int) {
 	frdy := float32(room.Size.Dy)
 
 	// The walls go around the back of the room, from the corner on the left
-	// through the back corner to the one on the right.  c is the u-texcoord
-	// of the back corner.
+	// through the back corner to the one on the right.
 	corners := roomCorners(dx, dy)
 	wl, wb, wr := corners[turn%4], corners[(turn+1)%4], corners[(turn+2)%4]
-	c := frdx / (frdx + frdy)
-	if turn%2 == 1 {
-		c = frdy / (frdx + frdy)
-	}
+	ul, ub, ur := wallU(frdx, frdy, turn)
 
 	// lt_llx := frx / LosTextureSize
 	// lt_lly := fry / LosTextureSize
@@ -583,12 +579,12 @@ func (room *Room) setupGlStuff(turn int) {
 
 	vs := []roomVertex{
 		// Walls
-		wall(wl, 0, 0, 1),
-		wall(wb, 0, c, 1),
-		wall(wr, 0, 1, 1),
-		wall(wl, dz, 0, 0),
-		wall(wb, dz, c, 0),
-		wall(wr, dz, 1, 0),
+		wall(wl, 0, ul, 1),
+		wall(wb, 0, ub, 1),
+		wall(wr, 0, ur, 1),
+		wall(wl, dz, ul, 0),
+		wall(wb, dz, ub, 0),
+		wall(wr, dz, ur, 0),
 
 		// Floor
 		// This is the bulk of the floor, containing all but the outer edges of

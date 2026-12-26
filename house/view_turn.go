@@ -11,6 +11,25 @@ func roomCorners(dx, dy float32) [4][2]float32 {
 	return [4][2]float32{{0, dy}, {dx, dy}, {dx, 0}, {0, 0}}
 }
 
+// wallU returns the u-texcoords of the corners on the left, at the back and
+// on the right of a room for turn.  The wall texture is drawn to cover the
+// two back walls of the unturned view, so it spans dx+dy cells, and each
+// wall gets the stretch of it that is as far around the room as the wall
+// is, going on past 1 where the texture repeats.  That way a wall shows the
+// same part of the texture whichever way the view is turned.
+func wallU(dx, dy float32, turn int) (ul, ub, ur float32) {
+	sides := [4]float32{dx, dy, dx, dy} // the walls from roomCorners[i]
+	var start float32
+	for i := range turn % 4 {
+		start += sides[i]
+	}
+	s := dx + dy
+	ul = start / s
+	ub = ul + sides[turn%4]/s
+	ur = ub + sides[(turn+1)%4]/s
+	return ul, ub, ur
+}
+
 // wallFacings are the walls from roomCorners[i] to roomCorners[i+1].
 var wallFacings = [4]WallFacing{FarLeft, FarRight, NearRight, NearLeft}
 
