@@ -5,38 +5,29 @@ function MoveLikeZombie()
 end
 
 function GetTarget()
-  print("targetting1")
-  print("targetting2")
   enemies = Utils.NearestNEntities(3, "intruder")
   if table.getn(enemies) == 0 then
     enemies = Cheat.GetEntsByName("Belascic Purgation Engine")
   end
-  print("targetting4")
   if table.getn(enemies) > 0 then
-    print("targetting5")
     return enemies[1]
   end
   return nil
 end
 
 function GetDevice()
-  print("targetting2")
   enemies = Cheat.GetEntsByName("Belascic Purgation Engine")
-    print("targetting4")
   if table.getn(enemies) > 0 then
-    print("targetting5")
     return enemies[1]
   end
   return nil
 end
 
 function CrushIntruder(debuf, cond, melee, ranged, aoe)
-  print("start crush")
   enemies = Utils.NearestNEntities(3, "intruder")
   if table.getn(enemies) == 0 then
     return false
   end
-  print("crush 2")
   nearest = enemies[1]
   if aoe and Me.Actions[aoe].Ap > Me.ApCur then
     aoe_dist = Me.Actions[aoe].Range
@@ -49,7 +40,6 @@ function CrushIntruder(debuf, cond, melee, ranged, aoe)
       Do.AoeAttack(aoe, pos)
     end
   end
-  print("crush 3")
   attack = ranged
   if not attack then
     attack = melee
@@ -57,11 +47,9 @@ function CrushIntruder(debuf, cond, melee, ranged, aoe)
   if not Me.Actions[attack] then
     return false
   end
-  print("crush 3")
   max_dist = Me.Actions[attack].Range
   lowest_hp = 10000
   lowest_ent = nil
-  print("crush 4")
   for i, enemy in pairs(enemies) do
     dist = Utils.RangedDistBetweenEntities(Me, enemy)
     if dist and dist <= max_dist and enemy.HpCur < lowest_hp then
@@ -96,7 +84,6 @@ function CrushIntruder(debuf, cond, melee, ranged, aoe)
   if dist == 1 then
     attack = melee
   end
-  print("crush 5")
   return Do.BasicAttack(attack, target)
 end
 
