@@ -121,10 +121,12 @@ function denizensSetup()
   BindServitors()
 end
 
--- The servitors' own ais, for when the computer or a bot plays them.
+-- The Denizens' own ais, for when the computer or a bot plays them.
 function BindServitors()
   for _, ent in pairs(Script.GetAllEnts()) do
-    if ent.Name == "Umbral Fury" then
+    if ent.Name == store.MasterName then
+      Script.BindAi(ent, "ch04/orlac.lua")
+    elseif ent.Name == "Umbral Fury" then
       Script.BindAi(ent, "ch04/darkling.lua")
     elseif ent.Name == "Escaped Experiment" then
       Script.BindAi(ent, "ch04/bogeyman.lua")
