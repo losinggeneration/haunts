@@ -106,6 +106,39 @@ function run(wp, radius)
   return moveTo(points)
 end
 
+-- Every door in the house starts shut and no path goes through a shut door,
+-- so a unit that can't get to the middle makes for the door of its room
+-- nearest the middle, opens it if it's shut, and steps through.
+function throughDoor(pos)
+  local room = Utils.RoomContaining(Me)
+  if not room then
+    return false
+  end
+  local door, near
+  for _, d in pairs(Utils.AllDoorsOn(room)) do
+    for _, p in pairs(Utils.DoorPositions(d)) do
+      if not near or dist(p, pos) < dist(near, pos) then
+        door, near = d, p
+      end
+    end
+  end
+  if not door then
+    return false
+  end
+  if Utils.DoorIsOpen(door) then
+    return moveTo({near})
+  end
+  local cells = Utils.DoorPositions(door)
+  for _, p in pairs(cells) do
+    if p.X == Me.Pos.X and p.Y == Me.Pos.Y then
+      local ap = Me.ApCur
+      Do.DoorToggle(door)
+      return not Utils.Exists(Me) or Me.ApCur < ap
+    end
+  end
+  return moveTo(cells)
+end
+
 function Think()
   prepare()
   -- Bohn is a master and Evans isn't, but here neither is worth more than
@@ -120,9 +153,9 @@ function Think()
     if not wp then
       acted = choose() or best(1000)
     elseif minion() then
-      acted = run(wp, 2) or best(1000)
+      acted = run(wp, 2) or throughDoor(wp.Pos) or best(1000)
     else
-      acted = summonToward(wp.Pos) or best(2) or objective() or best(1000)
+      acted = summonToward(wp.Pos) or best(2) or objective() or throughDoor(wp.Pos) or best(1000)
     end
     if not acted then
       return
