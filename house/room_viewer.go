@@ -102,11 +102,8 @@ func MakeRoomViewer(room *roomDef, angle float32) *RoomViewer {
 	rv.EmbeddedWidget = &gui.BasicWidget{CoreWidget: &rv}
 	rv.room = &Room{roomDef: room}
 	rv.angle = angle
-	rv.fx = float32(rv.room.Size.Dx / 2)
-	rv.fy = float32(rv.room.Size.Dy / 2)
 	rv.Zoom(1)
-	rv.size = rv.room.Size
-	rv.makeMat()
+	rv.center()
 	rv.Request_dims.Dx = 100
 	rv.Request_dims.Dy = 100
 	rv.Ex = true
@@ -136,6 +133,14 @@ func dragFocus(floor, ifloor mgl32.Mat4, region gui.Region, fx, fy float32, dx, 
 	cx, cy := float32(region.X)+float32(region.Dx)/2, float32(region.Y)+float32(region.Dy)/2
 	moved := toBoard(cx+float32(dx), cy+float32(dy)).Sub(toBoard(cx, cy))
 	return mgl32.Vec2{fx, fy}.Add(moved)
+}
+
+// center looks at the middle of the room.
+func (rv *RoomViewer) center() {
+	rv.size = rv.room.Size
+	rv.fx = float32(rv.size.Dx) / 2
+	rv.fy = float32(rv.size.Dy) / 2
+	rv.makeMat()
 }
 
 func (rv *RoomViewer) makeMat() {
@@ -266,8 +271,7 @@ func (rv *RoomViewer) SetEventHandler(handler gin.EventHandler) {
 
 func (rv *RoomViewer) Think(*gui.Gui, int64) {
 	if rv.size != rv.room.Size {
-		rv.size = rv.room.Size
-		rv.makeMat()
+		rv.center()
 	}
 	mx, my := rv.WindowToBoard(gin.In().GetCursor("Mouse").Point())
 	rv.mx = int(mx)

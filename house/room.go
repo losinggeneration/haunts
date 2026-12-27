@@ -768,6 +768,7 @@ func (rep *RoomEditorPanel) Load(path string) error {
 		for _, tab := range rep.widgets {
 			tab.Reload()
 		}
+		rep.viewer.center()
 	}
 	return err
 }

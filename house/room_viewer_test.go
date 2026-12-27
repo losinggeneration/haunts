@@ -66,3 +66,32 @@ func TestWindowToBoardRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+func TestCenter(t *testing.T) {
+	region := gui.Region{Point: gui.Point{X: 10, Y: 20}, Dims: gui.Dims{Dx: 724, Dy: 750}}
+	mid := mgl32.Vec2{float32(region.X) + float32(region.Dx)/2, float32(region.Y) + float32(region.Dy)/2}
+	tests := []struct {
+		name string
+		size RoomSize
+		turn int
+	}{
+		{"tiny", RoomSize{"Tiny", 4, 4}, 0},
+		{"long", RoomSize{"Medium_B", 15, 20}, 0},
+		{"long, turned", RoomSize{"Medium_B", 15, 20}, 1},
+		{"hall, turned twice", RoomSize{"Hall", 5, 19}, 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// The viewer starts on an empty room, then a room is loaded into it.
+			rv := RoomViewer{room: &Room{roomDef: &roomDef{}}, angle: 65, zoom: 12, turn: tt.turn}
+			rv.Render_region = region
+			rv.center()
+			rv.room.Size = tt.size
+			rv.center()
+			m := rv.mat.Mul4x1(mgl32.Vec4{float32(tt.size.Dx) / 2, float32(tt.size.Dy) / 2, 0, 1}).Vec2()
+			if !m.ApproxEqualThreshold(mid, 1e-2) {
+				t.Errorf("the middle of the room is at %v, want %v", m, mid)
+			}
+		})
+	}
+}
