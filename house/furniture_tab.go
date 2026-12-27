@@ -13,6 +13,7 @@ type FurniturePanel struct {
 	*gui.VerticalTable
 	name       *gui.TextEditLine
 	room_size  *gui.ComboBox
+	size_index int // what room_size showed when the room last took its size
 	floor_path *gui.FileWidget
 	wall_path  *gui.FileWidget
 
@@ -63,12 +64,10 @@ func makeFurniturePanel(room *roomDef, viewer *RoomViewer) *FurniturePanel {
 	var args []string
 	algorithm.Map(tags.RoomSizes, &args, func(a RoomSize) string { return a.String() })
 	fp.room_size = gui.MakeComboTextBox(args, 300)
-	for i := range tags.RoomSizes {
-		if tags.RoomSizes[i].String() == room.Size.String() {
-			fp.room_size.SetSelectedIndex(i)
-			break
-		}
+	if room.Size.Dx == 0 && room.Size.Dy == 0 {
+		room.Resize(tags.RoomSizes[0])
 	}
+	fp.showSize()
 	fp.VerticalTable = gui.MakeVerticalTable()
 	fp.VerticalTable.Params().Spacing = 3
 	fp.VerticalTable.Params().Background.R = 0.3
@@ -181,13 +180,38 @@ func (w *FurniturePanel) Respond(ui *gui.Gui, group gui.EventGroup) bool {
 	return false
 }
 
-func (w *FurniturePanel) Reload() {
-	for i := range tags.RoomSizes {
-		if tags.RoomSizes[i].String() == w.Room.Size.String() {
-			w.room_size.SetSelectedIndex(i)
-			break
+// sizeIndex returns the index in tags.RoomSizes with the same dimensions
+// as size, or -1.  The names have changed since some rooms were saved.
+func sizeIndex(size RoomSize) int {
+	for i, s := range tags.RoomSizes {
+		if s.Dx == size.Dx && s.Dy == size.Dy {
+			return i
 		}
 	}
+	return -1
+}
+
+// showSize puts the room's size in the dropdown.  The room only takes a
+// size from the dropdown when a different one is picked, so a size that
+// isn't listed is kept.
+func (w *FurniturePanel) showSize() {
+	if i := sizeIndex(w.Room.Size); i >= 0 {
+		w.room_size.SetSelectedIndex(i)
+	}
+	w.size_index = w.room_size.GetComboedIndex()
+}
+
+// takeSize gives the room the size at index picked in tags.RoomSizes, if
+// that's a different one from last time.
+func (w *FurniturePanel) takeSize(picked int) {
+	if picked != w.size_index {
+		w.size_index = picked
+		w.Room.Resize(tags.RoomSizes[picked])
+	}
+}
+
+func (w *FurniturePanel) Reload() {
+	w.showSize()
 	w.name.SetText(w.Room.Name)
 	w.floor_path.SetPath(w.Room.Floor.Path.String())
 	w.wall_path.SetPath(w.Room.Wall.Path.String())
@@ -229,7 +253,7 @@ func (w *FurniturePanel) Think(ui *gui.Gui, t int64) {
 	}
 
 	w.VerticalTable.Think(ui, t)
-	w.Room.Resize(tags.RoomSizes[w.room_size.GetComboedIndex()])
+	w.takeSize(w.room_size.GetComboedIndex())
 	w.Room.Name = w.name.GetText()
 	w.Room.Floor.Path = base.Path(w.floor_path.GetPath())
 	w.Room.Wall.Path = base.Path(w.wall_path.GetPath())
