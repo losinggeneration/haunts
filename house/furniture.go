@@ -124,6 +124,19 @@ func (f *Furniture) Color() (r, g, b, a byte) {
 }
 
 func (f *Furniture) Render(pos mgl32.Vec2, width float32) {
+	f.render(pos, width, 0)
+}
+
+// mirrored returns true if f's art is drawn the other way round for turn.
+// There's only art for the unturned view, but a quarter turn looks like a
+// mirror to the space a piece takes up, so mirroring the art keeps it on
+// that space.  Half the time it's then the piece as you'd see it, the
+// rest it shows the front where you'd see the back.
+func (f *Furniture) mirrored(turn int) bool {
+	return f.Flip != (turn%2 == 1)
+}
+
+func (f *Furniture) render(pos mgl32.Vec2, width float32, turn int) {
 	var rgba [4]float64
 	gl.GetDoublev(gl.CURRENT_COLOR, &rgba[0])
 	gl.PushAttrib(gl.CURRENT_BIT)
@@ -135,6 +148,6 @@ func (f *Furniture) Render(pos mgl32.Vec2, width float32) {
 	orientation := f.Orientations[f.Rotation]
 	dy := width * float32(orientation.Texture.Data().Dy()) / float32(orientation.Texture.Data().Dx())
 	// orientation.Texture.Data().Render(float64(pos.X()), float64(pos.Y()), float64(width), float64(dy))
-	orientation.Texture.Data().RenderAdvanced(float64(pos.X()), float64(pos.Y()), float64(width), float64(dy), 0, !f.Flip)
+	orientation.Texture.Data().RenderAdvanced(float64(pos.X()), float64(pos.Y()), float64(width), float64(dy), 0, !f.mirrored(turn))
 	gl.PopAttrib()
 }

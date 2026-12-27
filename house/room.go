@@ -200,7 +200,11 @@ func (room *Room) renderFurniture(floor mgl32.Mat4, turn int, base_alpha byte, d
 		a = alphaMult(a, vis)
 		a = alphaMult(a, base_alpha)
 		gl.Color4ub(r, g, b, a)
-		d.Render(mgl32.Vec2{leftx, boty}, rightx-leftx)
+		if f, ok := d.(*Furniture); ok {
+			f.render(mgl32.Vec2{leftx, boty}, rightx-leftx, turn)
+		} else {
+			d.Render(mgl32.Vec2{leftx, boty}, rightx-leftx)
+		}
 	}
 }
 
