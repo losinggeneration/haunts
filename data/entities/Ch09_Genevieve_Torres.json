@@ -30,5 +30,6 @@
   "Sounds": {
     "step": "Haunts/SFX/Intruders/Footsteps"
   },
-  "Dissolve": false
+  "Dissolve": false,
+  "Ai_path": "ais/ch09/intruder.lua"
 }

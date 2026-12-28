@@ -69,8 +69,8 @@ function Init(data)
   ent = Script.SpawnEntitySomewhereInSpawnPoints("Belascic Purgation Engine", spawn, false)
   store.DeviceName = "Belascic Purgation Engine"
   Script.SetWaypoint("DeviceDen", "denizens", ent.Pos, 2)
-  -- The computer would just stand guard on the Engine and never see the
-  -- golems coming.  Without the waypoint it goes out and fights.
+  -- Only the player needs to be shown where to stand, the computer's
+  -- Intruders guard the Engine their own way (ais/ch09/intruder.lua).
   if Net.Active() or store.side ~= "Denizens" then
     Script.SetWaypoint("Device", "intruders", ent.Pos, 2)
   end
